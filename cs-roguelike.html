@@ -182,11 +182,12 @@ function drawScene(mvp,fogColor,fogK){
 // ================= mondo =================
 const WORLD=44; // arena quadrata, coordinate -22..22
 let colliders=[]; // {x,z,hx,hz,y0,y1,color}
+let barrels=[]; // barili esplosivi {x,z,hp,flash,col}
 let decorations=[]; // box non collidibili {x,y,z,sx,sy,sz,color,rot}
 const PALETTE=['#e8e3d8','#d8cfc0','#c9b8a3','#f2c14e','#e07a3f','#7fb069','#4e9af1','#e15554','#9b7ede','#f4f1de'];
 function addCollider(x,z,sx,sz,h,color,y0){colliders.push({x,z,hx:sx/2,hz:sz/2,y0:y0||0,y1:(y0||0)+h,color});}
 function genMap(){
-  colliders=[];decorations=[];
+  colliders=[];decorations=[];barrels=[];
   // perimetro
   const H2=WORLD/2;
   addCollider(0,-H2-1,WORLD+4,2,7,'#8d99ae');addCollider(0,H2+1,WORLD+4,2,7,'#8d99ae');
@@ -225,7 +226,41 @@ function genMap(){
   // nuvole
   for(let i=0;i<14;i++)decorations.push({x:rnd(-60,60),y:rnd(20,30),z:rnd(-60,60),
     sx:rnd(6,13),sy:1.2,sz:rnd(4,8),color:'#ffffff'});
+  spawnBarrels(9);
   buildNav();}
+function spawnBarrels(n){
+  for(let i=0;i<n;i++){
+    for(let tr=0;tr<40;tr++){
+      const x=rnd(-WORLD/2+2.5,WORLD/2-2.5),z=rnd(-WORLD/2+2.5,WORLD/2-2.5);
+      if(Math.hypot(x,z)<6||Math.hypot(x-P.x,z-P.z)<7)continue;
+      if(blockedAt(x,z,0,.55)||groundHeightAt(x,z,2)>0)continue;
+      if(barrels.some(b=>Math.hypot(b.x-x,b.z-z)<4))continue;
+      addCollider(x,z,.85,.85,1.15,'#d92b2b');
+      barrels.push({x,z,hp:30,flash:0,col:colliders[colliders.length-1]});
+      break;}}
+  buildNav();}
+function damageBarrel(b,dmg){
+  if(!barrels.includes(b))return;
+  b.hp-=dmg;b.flash=.14;hitmarkT=.14;
+  spawnParts(b.x,.8,b.z,'#ffd23f',5,2.4);
+  if(b.hp<=0)explodeBarrel(b);else sHit();}
+function explodeBarrel(b){
+  const i=barrels.indexOf(b);if(i<0)return;
+  barrels.splice(i,1);
+  const ci=colliders.indexOf(b.col);if(ci>=0)colliders.splice(ci,1);
+  buildNav();
+  booms.push({x:b.x,y:.5,z:b.z,t:0,kind:'he'});
+  noiseBurst(.6,.7,650);beep(48,.6,'sine',.35,-22);
+  shake=Math.min(.8,shake+.35);
+  spawnParts(b.x,.8,b.z,'#ff9f43',34,6.5);spawnParts(b.x,.8,b.z,'#d92b2b',16,4.5);
+  spawnParts(b.x,.8,b.z,'#666',14,4);
+  popup(b.x,1.9,b.z,'🛢 BOOM!','#ff9f43');
+  for(const e of[...enemies]){const d=Math.hypot(e.x-b.x,e.z-b.z);
+    if(d<6&&lineOfSight(b.x,.8,b.z,e.x,e.y+1,e.z))
+      hitEnemy(e,Math.round(175*(1-d/7.5)),false,'barrel');}
+  if(Math.hypot(P.x-b.x,P.z-b.z)<3.4)hurtPlayer(35,'un barile esplosivo');
+  for(const o of[...barrels])
+    if(Math.hypot(o.x-b.x,o.z-b.z)<5)damageBarrel(o,999);}
 function groundHeightAt(x,z,maxY){
   let g=0;
   for(const c of colliders){
@@ -385,6 +420,7 @@ function newRun(){
 function startBuy(){phase='buy';phaseT=20;enemies=[];
   banner('🛒 Round '+(wave+1)+' — Buy time!');updateHud();}
 function startWave(){wave++;phase='fight';sHorn();
+  if(barrels.length<6)spawnBarrels(6-barrels.length);
   const boss=wave%5===0,count=boss?3+wave:3+wave*2;
   enemies=[];
   for(let i=0;i<count;i++){
@@ -497,7 +533,7 @@ function hitEnemy(e,dmg,head,src){
     P.money+=reward;runCoins+=e.type==='boss'?25:e.type==='elite'?8:3;
     if(up.lifesteal)P.hp=Math.min(P.maxhp,P.hp+up.lifesteal);
     popup(e.x,e.y+2*e.scale,e.z,(src==='knife'?'🔪 +$':'+$')+reward,'#8dff6a');sKill();
-    feed((src==='knife'?'🔪 Coltellata a ':'🎯 Hai eliminato ')+(e.type==='boss'?'il BOSS':e.type==='elite'?'un elite':'un soldato')+(head?' (headshot)':''));
+    feed((src==='knife'?'🔪 Coltellata a ':src==='barrel'?'🛢 Barile su ':'🎯 Hai eliminato ')+(e.type==='boss'?'il BOSS':e.type==='elite'?'un elite':'un soldato')+(head?' (headshot)':''));
     spawnParts(e.x,e.y+1,e.z,'#b01a1a',26,4.5);
     spawnParts(e.x,e.y+1,e.z,'#ffd23f',10,3);
     if(enemies.length===0&&phase==='fight')waveCleared();}
@@ -524,6 +560,9 @@ function knifeAttack(now,heavy){
     shake=Math.min(.5,shake+(heavy?.22:.12));
     spawnParts(best.x,best.y+1.3*best.scale,best.z,'#e8f2f8',6,2.6);
     hitEnemy(best,(heavy?115:55)*(back?2:1),false,'knife');}
+  else for(const b of[...barrels]){
+    const t=rayBox(ex,ey,ez,dx,dy,dz,b.x-.55,0,b.z-.55,b.x+.55,1.3,b.z+.55);
+    if(t>0&&t<range){hits++;damageBarrel(b,heavy?115:55);break;}}
   return true;}
 function shoot(now){
   if(weapon==='knife'){knifeAttack(now,false);return;}
@@ -554,7 +593,11 @@ function shoot(now){
     if(best){hits++;
       const falloff=weapon==='nova'?Math.max(.25,1-bestT/16):1;
       hitEnemy(best,w.dmg*falloff,head);}
-    else spawnParts(tx,ty,tz,'#d8d2c4',3,1.6);}
+    else{let hitB=false;
+      for(const b of[...barrels]){
+        const t=rayBox(ex,ey,ez,dx,dy,dz,b.x-.43,0,b.z-.43,b.x+.43,1.15,b.z+.43);
+        if(t>0&&t<=bestT+.02){hits++;damageBarrel(b,w.dmg);hitB=true;break;}}
+      if(!hitB)spawnParts(tx,ty,tz,'#d8d2c4',3,1.6);}}
   if(mags[weapon]===0)reload();
   updateHud();}
 function reload(){if(weapon==='knife')return;const w=WEAPONS[weapon];
@@ -584,6 +627,8 @@ function explode(gr){
   for(const e of[...enemies]){const d=Math.hypot(e.x-gr.x,e.z-gr.z);
     if(d<5.5&&lineOfSight(gr.x,gr.y,gr.z,e.x,e.y+1,e.z))
       hitEnemy(e,Math.round(150*(1-d/7)),false);}
+  for(const b of[...barrels])
+    if(Math.hypot(b.x-gr.x,b.z-gr.z)<5.5)damageBarrel(b,150);
   if(Math.hypot(P.x-gr.x,P.z-gr.z)<3.2)hurtPlayer(30,'la tua granata');}
 function hurtPlayer(dmg,by){
   if(!playing||over)return;
@@ -624,6 +669,7 @@ function update(dt,now){
     if(reloading<=0){mags[weapon]=WEAPONS[weapon].mag;updateHud();}}
   recoil=Math.max(0,recoil-dt*6);flash=Math.max(0,flash-dt*13);
   swingT=Math.max(0,swingT-dt*3.2);
+  for(const b of barrels)b.flash=Math.max(0,b.flash-dt);
   hurtFx=Math.max(0,hurtFx-dt*2.2);hitmarkT=Math.max(0,hitmarkT-dt);
   hurtT=Math.max(0,hurtT-dt*1.6);shake=Math.max(0,shake-dt*2.2);
   $('hurt').style.opacity=Math.max(hurtFx,P.hp<30&&playing?.3+.18*Math.sin(now/160):0);
@@ -806,6 +852,10 @@ function drawViewmodel(now){
 function render(now){
   verts=[];
   buildWorld();
+  for(const b of barrels){ // striscia gialla + tappo: si legge subito come esplosivo
+    addBox(b.x,.82,b.z,.92,.2,.92,b.flash>0?'#ffffff':'#ffd23f');
+    addBox(b.x,.3,b.z,.92,.14,.92,'#8f1d1d');
+    addBox(b.x,1.19,b.z,.68,.08,.68,'#5c1212');}
   for(const e of enemies)drawEnemy(e,now);
   for(const gr of grenades)
     addBox(gr.x,gr.y,gr.z,.24,.24,.24,gr.kind==='he'?'#3f6212':'#e8e3d8',now/120);
@@ -866,6 +916,7 @@ function drawRadar(){
     if(Math.hypot(rx,ry)>R-3)return;
     radarCtx.fillStyle=color;radarCtx.beginPath();
     radarCtx.arc(c+rx,c+ry,size,0,7);radarCtx.fill();};
+  for(const b of barrels)plot(b.x,b.z,'#ff9f43',2.4);
   for(const e of enemies)plot(e.x,e.z,e.type==='boss'?'#c084fc':'#ff5a5a',e.type==='boss'?4.5:3);
   radarCtx.fillStyle='#8dff6a';
   radarCtx.beginPath();radarCtx.moveTo(c,c-7);radarCtx.lineTo(c-5,c+5);radarCtx.lineTo(c+5,c+5);
@@ -995,7 +1046,8 @@ if(typeof module!=='undefined')module.exports={P,genMap,navReachable,groundHeigh
   get over(){return over;},get weapon(){return weapon;},
   get owned(){return owned;},get mags(){return mags;},
   get kills(){return kills;},get up(){return up;},
-  get grenades(){return grenades;}};
+  get grenades(){return grenades;},damageBarrel,explodeBarrel,spawnBarrels,
+  get barrels(){return barrels;}};
 </script>
 </body>
 </html>
