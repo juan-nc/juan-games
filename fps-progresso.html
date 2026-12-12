@@ -117,14 +117,15 @@ let enemies=[],drops=[],weapon=1,wave=0,playing=false,over=false,waveTimer=0,rec
 const keys={};
 const SPAWNS=[[14.5,1.5],[14.5,14.5],[1.5,14.5],[8.5,1.5],[14.5,8.5],[1.5,8.5],[8.5,14.5],[11.5,12.5]];
 function banner(t){const b=document.getElementById('banner');b.textContent=t;b.style.opacity=1;setTimeout(()=>b.style.opacity=0,1800);}
-function startWave(n){wave=n;const count=3+n*2;enemies=[];
+function startWave(n){wave=n;const boss=n%5===0;const count=boss?2+n:3+n*2;enemies=[];
   for(let i=0;i<count;i++){let s=SPAWNS[i%SPAWNS.length],x=s[0]+(Math.random()-.5),y=s[1]+(Math.random()-.5);
     if(solid(x,y)){x=s[0];y=s[1];}
     let type='norm',hp=60,sp=.85+Math.random()*.35+n*.05,dmg=8,scale=1;
-    if(n>=4&&i%6===5){type='tank';hp=170;sp*=.55;dmg=16;scale=1.35;}
+    if(boss&&i===0){type='tank';hp=620;sp*=.5;dmg=22;scale=1.85;}
+    else if(n>=4&&i%6===5){type='tank';hp=170;sp*=.55;dmg=16;scale=1.35;}
     else if(n>=3&&i%4===3){type='fast';hp=34;sp*=1.6;dmg=6;scale=.85;}
     enemies.push({x,y,hp,maxhp:hp,speed:sp,dmg,scale,type,atk:0,ph:Math.random()*7,flash:0,stuckT:0,lx:x,ly:y,side:1,steer:0});}
-  banner('🌊 Ondata '+n);updateHud();}
+  banner(boss?'👹 BOSS — Ondata '+n:'🌊 Ondata '+n);updateHud();}
 function reset(){P.x=1.6;P.y=1.6;P.a=0.6;P.hp=100;P.ammo=12;P.score=0;over=false;reloading=0;drops=[];weapon=1;startWave(1);}
 function updateHud(){document.getElementById('hHealth').textContent='❤ '+Math.max(0,Math.ceil(P.hp));
   document.getElementById('hWave').textContent='🌊 Ondata '+wave;
@@ -149,7 +150,7 @@ function castRay(ang){const dx=Math.cos(ang),dy=Math.sin(ang);
 // ---------- sparo ----------
 function hitEnemy(e,dmg){e.hp-=dmg;e.flash=.12;
   if(e.hp<=0){enemies.splice(enemies.indexOf(e),1);
-    P.score+=e.type==='tank'?300:e.type==='fast'?150:100;sKill();
+    P.score+=e.maxhp>300?1000:e.type==='tank'?300:e.type==='fast'?150:100;sKill();
     if(Math.random()<.28)drops.push({x:e.x,y:e.y,kind:Math.random()<.6?'hp':'gem',ph:Math.random()*7});
     if(enemies.length===0&&playing){P.hp=Math.min(100,P.hp+20);waveTimer=2.2;banner('✅ Ondata pulita! +20 ❤');}}}
 function shoot(now){if(!playing||over||paused||reloading>0)return;
