@@ -229,6 +229,7 @@ function castRay(ang){const dx=Math.cos(ang),dy=Math.sin(ang);
 function angDiff(a,b){let d=a-b;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;return d;}
 
 // ---------- sparo ----------
+function dropKind(r){if(P.hp<35&&r<.55)return 'hp';return r<.34?'hp':r<.58?'gem':r<.74?'rapid':r<.88?'shield':'ammo';}
 function hitEnemy(e,dmg){e.hp-=dmg;e.flash=.12;
   if(e.hp<=0){enemies.splice(enemies.indexOf(e),1);kills++;
     const gained=addScore(e.maxhp>300?1000:e.type==='tank'?300:e.type==='split'?200:e.type==='heal'?250:e.type==='fast'?150:100);sKill();
@@ -240,8 +241,7 @@ function hitEnemy(e,dmg){e.hp-=dmg;e.flash=.12;
     if(e.maxhp>300)achieve('boss','Boss abbattuto!');
     if(kills>=50)achieve('k50','50 uccisioni in una partita');
     if(combo>=5)achieve('combo5','Combo x5');
-    if(Math.random()<.3){const r=Math.random();
-      drops.push({x:e.x,y:e.y,kind:r<.34?'hp':r<.58?'gem':r<.74?'rapid':r<.88?'shield':'ammo',ph:Math.random()*7});}
+    if(Math.random()<.3){drops.push({x:e.x,y:e.y,kind:dropKind(Math.random()),ph:Math.random()*7});}
     if(enemies.length===0&&playing){P.hp=Math.min(100,P.hp+20);P.score+=100*wave;P.mags[4]=Math.min(3,P.mags[4]+1);waveTimer=2.2;sJingle();
       banner('✅ Ondata pulita! +20 ❤ +'+(100*wave)+' ⭐');}}}
 function shoot(now){if(!playing||over||paused||reloading>0)return;
@@ -681,7 +681,7 @@ function pollGamepad(dt){if(!playing||over||paused||!navigator.getGamepads)retur
 let last=performance.now();
 function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;pollGamepad(dt);update(dt,now);render(now);drawMap();requestAnimationFrame(loop);}
 reset();playing=false;requestAnimationFrame(loop);
-if(typeof module!=='undefined')module.exports={P,MAP,castRay,startWave,shoot,update,begin,reset,hitEnemy,dash,swapWeapon,hurtPlayer,mpHandle,remotes,
+if(typeof module!=='undefined')module.exports={P,MAP,castRay,startWave,shoot,update,begin,reset,hitEnemy,dropKind,dash,swapWeapon,hurtPlayer,mpHandle,remotes,
   get enemies(){return enemies;},set enemies(v){enemies=v;},
   get drops(){return drops;},set drops(v){drops=v;},
   get wave(){return wave;},get weapon(){return weapon;},
