@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Il Messaggero Animato — Il progresso</title>
+<style>
+  *{box-sizing:border-box} body{margin:0;background:#0b0b12;color:#f3f3f3;font-family:system-ui,sans-serif;text-align:center;padding:12px}
+  h1{font-size:22px;margin:4px} p{color:#bbb;margin:4px 8px 10px;font-size:14px}
+  canvas{background:#141423;border:2px solid #444;border-radius:10px;max-width:96vw;height:auto;touch-action:none}
+  #hud{font-weight:700;margin:8px;font-size:15px}
+  button{background:#e8b13a;color:#111;border:0;border-radius:8px;padding:10px 16px;font-weight:700;cursor:pointer;margin:3px}
+  .pad button{background:#2a2a38;color:#fff;min-width:52px;padding:12px 8px}
+</style>
+</head>
+<body>
+<h1>🏃 Il Messaggero Animato</h1>
+<p>Per Emanuele, da orgeN + Juan. Frecce/WASD: muovi e salta · J: lancia · K: scatto-scudo. Raccogli le note dorate, sconfiggi i Listener Caduti e il Boss finale!</p>
+<div id="hud">Punti: 0 · Vite: 3 · Livello: 1 · Distanza: 0m</div>
+<canvas id="game" width="960" height="540"></canvas>
+<div class="pad">
+  <button data-k="left">◀</button><button data-k="right">▶</button><button data-k="jump">SALTA</button><button data-k="attack">LANCIA</button><button data-k="dash">SCATTO</button>
+</div>
+<button id="start">▶ Gioca</button>
+<script>
+const cv=document.getElementById('game'),ctx=cv.getContext('2d'),hud=document.getElementById('hud');
+const W=960,H=540,GROUND=470;
+let keys={},frame=0,cam=0,score=0,lives=3,level=1,state='menu',shake=0,particles=[],notes=[],enemies=[],platforms=[],boss=null,bossSpawned=false;
+let hero,companion,audioCtx=null,beatTimer=0;
+function beep(f,d,type='square',v=0.06){ if(!audioCtx) return; const o=audioCtx.createOscillator(),g=audioCtx.createGain(); o.type=type;o.frequency.value=f;g.gain.value=v;g.gain.exponentialRampToValueAtTime(0.001,audioCtx.currentTime+d);o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+d); }
+function drum(){ if(!audioCtx) return; const t=audioCtx.currentTime; const o=audioCtx.createOscillator(),g=audioCtx.createGain(); o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(40,t+0.12);g.gain.value=0.25;g.gain.exponentialRampToValueAtTime(0.001,t+0.15);o.connect(g);g.connect(audioCtx.destination);o.start(t);o.stop(t+0.16); }
+function reset(){
+  hero={x:80,y:GROUND-64,w:36,h:64,vx:0,vy:0,dir:1,onGround:true,attack:0,dash:0,hurt:0,runPhase:0};
+  companion={x:30,y:GROUND-110,phase:0,shoot:0};
+  cam=0;score=0;lives=3;level=1;frame=0;particles=[];boss=null;bossSpawned=false;
+  platforms=[];notes=[];enemies=[];
+  for(let i=0;i<40;i++){ platforms.push({x:300+i*260+((i*73)%80),y:GROUND-90-((i*53)%120),w:120}); }
+  for(let i=0;i<60;i++){ notes.push({x:250+i*150+((i*37)%60),y:GROUND-70-((i*61)%180),taken:false,phase:i}); }
+  for(let i=0;i<18;i++){ enemies.push({x:600+i*420,y:GROUND-44,w:38,h:44,vx:-0.6-((i%3)*0.2),hp:2,type:i%4===3?'bat':'walker',phase:i*10,baseY:GROUND-160}); }
+}
+function burst(x,y,color,n=12){ for(let i=0;i<n;i++) particles.push({x,y,vx:(Math.random()-0.5)*6,vy:(Math.random()-0.7)*6,life:30+Math.random()*20,color,r:2+Math.random()*3}); }
+function spawnBoss(){ boss={x:cam+W-180,y:GROUND-170,w:110,h:170,hp:30,maxHp:30,phase:0,throw:0,hurt:0}; bossSpawned=true; burst(boss.x+55,boss.y+80,'#ff5533',40); }
+function update(){
+  if(state!=='play') return;
+  frame++; beatTimer++; if(beatTimer%28===0) drum(); if(beatTimer%28===14) beep(220,0.05,'triangle',0.03);
+  const speed=4.2;
+  hero.vx=0;
+  if(keys.left){hero.vx=-speed;hero.dir=-1;}
+  if(keys.right){hero.vx=speed;hero.dir=1;}
+  if(keys.jump && hero.onGround){hero.vy=-13.5;hero.onGround=false;beep(440,0.08,'triangle',0.05);burst(hero.x+18,hero.y+64,'#ccc',6);}
+  if(keys.attack && hero.attack<=0){hero.attack=14;beep(800,0.06,'square',0.05);}
+  if(keys.dash && hero.dash<=0){hero.dash=16;hero.vx=hero.dir*11;beep(300,0.1,'sawtooth',0.05);burst(hero.x+18,hero.y+40,'#ffd75e',10);}
+  hero.vy+=0.65; hero.x+=hero.vx; hero.y+=hero.vy;
+  if(hero.vx!==0 && hero.onGround) hero.runPhase+=0.28; else hero.runPhase+=0.05;
+  hero.onGround=false;
+  if(hero.y>=GROUND-hero.h){hero.y=GROUND-hero.h;hero.vy=0;hero.onGround=true;}
+  platforms.forEach(p=>{ if(hero.vy>=0 && hero.x+hero.w>p.x && hero.x<p.x+p.w && hero.y+hero.h>=p.y && hero.y+hero.h<=p.y+18){hero.y=p.y-hero.h;hero.vy=0;hero.onGround=true;} });
+  if(hero.attack>0)hero.attack--; if(hero.dash>0)hero.dash--; if(hero.hurt>0)hero.hurt--;
+  if(hero.x<cam+10)hero.x=cam+10;
+  cam=Math.max(cam, hero.x-260);
+  level=1+Math.floor(cam/2200);
+  // companion Juan follows with bobbing animation, auto-shoots notes at nearest enemy
+  companion.phase+=0.12; companion.x+=((hero.x-55)-companion.x)*0.06; companion.y+=((hero.y-55+Math.sin(companion.phase)*10)-companion.y)*0.08;
+  companion.shoot--; if(companion.shoot<=0){ companion.shoot=110; let t=enemies.find(e=>e.hp>0 && e.x>hero.x && e.x<hero.x+420); if(t){t.hp--;burst(t.x+19,t.y+20,'#8ef',8);beep(990,0.05,'sine',0.04); if(t.hp<=0){score+=50;burst(t.x+19,t.y+20,'#ff8',16);}} }
+  notes.forEach(n=>{ if(!n.taken && Math.abs(hero.x+18-n.x)<34 && Math.abs(hero.y+30-n.y)<44){n.taken=true;score+=25;beep(1200,0.08,'sine',0.06);burst(n.x,n.y,'#ffd75e',10);} });
+  const spearX=hero.dir>0?hero.x+hero.w:hero.x-34;
+  enemies.forEach(e=>{
+    if(e.hp<=0)return; e.phase+=0.15;
+    if(e.type==='bat'){ e.x+=e.vx-0.4; e.y=e.baseY+Math.sin(e.phase)*26; } else { e.x+=e.vx; if(e.x<hero.x-500)e.vx=Math.abs(e.vx); if(e.x>hero.x+700)e.vx=-Math.abs(e.vx); }
+    if(hero.attack>8 && spearX<e.x+e.w && spearX+34>e.x && hero.y<e.y+e.h && hero.y+hero.h>e.y){ e.hp-=2; burst(e.x+19,e.y+20,'#f66',12); beep(200,0.08,'square',0.06); }
+    if(hero.dash>4 && hero.x<e.x+e.w && hero.x+hero.w>e.x && hero.y<e.y+e.h && hero.y+hero.h>e.y){ e.hp-=2; burst(e.x+19,e.y+20,'#ffd75e',12); }
+    if(e.hp<=0){score+=50;burst(e.x+19,e.y+20,'#ff8',18);return;}
+    if(hero.hurt<=0 && hero.dash<=0 && hero.x<e.x+e.w-6 && hero.x+hero.w>e.x+6 && hero.y<e.y+e.h-6 && hero.y+hero.h>e.y+6){ lives--;hero.hurt=70;shake=10;beep(120,0.2,'sawtooth',0.08);burst(hero.x+18,hero.y+30,'#f44',16); if(lives<=0)state='over'; }
+  });
+  if(!bossSpawned && cam>5200) spawnBoss();
+  if(boss){
+    boss.phase+=0.06; boss.x+=Math.sin(boss.phase)*1.2; if(boss.hurt>0)boss.hurt--;
+    boss.throw--; if(boss.throw<=0){boss.throw=90; enemies.push({x:boss.x+20,y:boss.y+40,w:30,h:30,vx:-2.2,hp:1,type:'walker',phase:0,baseY:0}); beep(160,0.12,'square',0.06);}
+    if(hero.attack>8 && spearX<boss.x+boss.w && spearX+34>boss.x && hero.y<boss.y+boss.h && hero.y+hero.h>boss.y){ boss.hp--;boss.hurt=8;score+=15;burst(boss.x+55,boss.y+70,'#f66',8); }
+    if(hero.hurt<=0 && hero.dash<=0 && hero.x<boss.x+boss.w-10 && hero.x+hero.w>boss.x+10 && hero.y<boss.y+boss.h && hero.y+hero.h>boss.y+10){ lives--;hero.hurt=70;shake=12; if(lives<=0)state='over'; }
+    if(boss.hp<=0){ score+=500; burst(boss.x+55,boss.y+80,'#ffd75e',60); boss=null; state='win'; }
+  }
+  particles=particles.filter(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=0.15;p.life--;return p.life>0;});
+  if(shake>0)shake--;
+  hud.textContent=`Punti: ${score} · Vite: ${lives} · Livello: ${level} · Distanza: ${Math.floor(cam/10)}m${boss?` · BOSS HP: ${boss.hp}`:''}`;
+}
+function drawHero(x,y){
+  const run=Math.sin(hero.runPhase), run2=Math.sin(hero.runPhase+Math.PI), air=!hero.onGround;
+  ctx.save(); ctx.translate(x+18,y+32); ctx.scale(hero.dir,1);
+  if(hero.hurt>0 && frame%6<3) ctx.globalAlpha=0.45;
+  // cape animated
+  ctx.fillStyle='#8a1f2d'; ctx.beginPath(); ctx.moveTo(-6,-18); ctx.quadraticCurveTo(-26,-6+Math.sin(frame*0.2)*5,-22,16+Math.sin(frame*0.25)*4); ctx.lineTo(-4,8); ctx.fill();
+  // legs animated run cycle
+  ctx.strokeStyle='#2b2b3a'; ctx.lineWidth=6; ctx.lineCap='round';
+  ctx.beginPath(); ctx.moveTo(0,10); ctx.lineTo(air?8:run*13, air?22:30); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(0,10); ctx.lineTo(air?-6:run2*13, air?18:30); ctx.stroke();
+  // torso
+  ctx.fillStyle='#c99a3c'; ctx.fillRect(-9,-20,18,32);
+  ctx.fillStyle='#7a4a1f'; ctx.fillRect(-9,-2,18,5);
+  // arm + spear, attack thrust animation
+  const thrust=hero.attack>0? (14-hero.attack)*2.2 : 0;
+  ctx.strokeStyle='#e8b98a'; ctx.lineWidth=5; ctx.beginPath(); ctx.moveTo(6,-12); ctx.lineTo(16+thrust*0.4,-4); ctx.stroke();
+  ctx.strokeStyle='#ddd'; ctx.lineWidth=3; ctx.beginPath(); ctx.moveTo(10+thrust,-14); ctx.lineTo(38+thrust,-16); ctx.stroke();
+  ctx.fillStyle='#fff'; ctx.beginPath(); ctx.moveTo(38+thrust,-20); ctx.lineTo(48+thrust,-16); ctx.lineTo(38+thrust,-12); ctx.fill();
+  // head + helmet plume
+  ctx.fillStyle='#e8b98a'; ctx.beginPath(); ctx.arc(2,-28,9,0,7); ctx.fill();
+  ctx.fillStyle='#b8860b'; ctx.fillRect(-7,-38,18,6);
+  ctx.strokeStyle='#e33'; ctx.lineWidth=4; ctx.beginPath(); ctx.moveTo(0,-38); ctx.quadraticCurveTo(-8,-48+Math.sin(frame*0.3)*2,-16,-42); ctx.stroke();
+  ctx.fillStyle='#111'; ctx.fillRect(7,-29,3,3);
+  ctx.restore();
+}
+function drawCompanion(x,y){
+  ctx.save(); ctx.translate(x,y);
+  ctx.fillStyle='#3aa0ff'; ctx.beginPath(); ctx.arc(0,0,13,0,7); ctx.fill();
+  ctx.fillStyle='#dff2ff'; ctx.beginPath(); ctx.arc(4,-3,5,0,7); ctx.fill();
+  ctx.fillStyle='#111'; ctx.fillRect(5,-4,3,3);
+  const flap=Math.sin(companion.phase*2)*6;
+  ctx.fillStyle='#9fd4ff'; ctx.beginPath(); ctx.moveTo(-10,-4); ctx.lineTo(-24,-12-flap); ctx.lineTo(-12,4); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(10,-4); ctx.lineTo(24,-12+flap); ctx.lineTo(12,4); ctx.fill();
+  ctx.font='11px sans-serif'; ctx.fillStyle='#fff'; ctx.fillText('JUAN',-14,24);
+  ctx.restore();
+}
+function drawEnemy(e,x){
+  ctx.save(); ctx.translate(x+e.w/2,e.y+e.h/2);
+  if(e.type==='bat'){
+    const flap=Math.sin(e.phase*3)*10;
+    ctx.fillStyle='#5b3a8a'; ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(-24,-10-flap); ctx.lineTo(-14,6); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(24,-10+flap); ctx.lineTo(14,6); ctx.fill();
+    ctx.fillStyle='#7a4fc0'; ctx.beginPath(); ctx.arc(0,0,11,0,7); ctx.fill();
+    ctx.fillStyle='#ff5'; ctx.fillRect(-5,-3,3,3); ctx.fillRect(3,-3,3,3);
+  } else {
+    const wob=Math.sin(e.phase*2)*2;
+    ctx.fillStyle='#c0392b'; ctx.fillRect(-17,-20+wob,34,40);
+    ctx.fillStyle='#e74c3c'; ctx.fillRect(-13,-28+wob,26,12);
+    ctx.fillStyle='#fff'; ctx.fillRect(-9,-22+wob,6,6); ctx.fillRect(4,-22+wob,6,6);
+    ctx.fillStyle='#111'; ctx.fillRect(-7,-20+wob,3,3); ctx.fillRect(6,-20+wob,3,3);
+    ctx.strokeStyle='#111'; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(-8,-6+wob); ctx.lineTo(8,-6+wob); ctx.stroke();
+    ctx.fillStyle='#922'; const step=Math.sin(e.phase*3)*5; ctx.fillRect(-14,20,10,6+step*0.2); ctx.fillRect(5,20,10,6-step*0.2);
+  }
+  ctx.restore();
+}
+function draw(){
+  ctx.save(); if(shake>0) ctx.translate((Math.random()-0.5)*shake,(Math.random()-0.5)*shake);
+  // sky gradient + sun + parallax volcano/mountains/clouds
+  const g=ctx.createLinearGradient(0,0,0,H); g.addColorStop(0,'#1a2340'); g.addColorStop(0.6,'#3a2a4a'); g.addColorStop(1,'#141423'); ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+  ctx.fillStyle='#ffd75e'; ctx.beginPath(); ctx.arc(820-(cam*0.05%1000),80,34,0,7); ctx.fill();
+  ctx.fillStyle='rgba(255,255,255,0.75)';
+  for(let i=0;i<6;i++){ const cx=((i*230-cam*0.2)%1100+1100)%1100-60, cy=50+((i*37)%70); ctx.beginPath(); ctx.arc(cx,cy,18,0,7); ctx.arc(cx+22,cy+4,14,0,7); ctx.arc(cx-22,cy+5,13,0,7); ctx.fill(); }
+  ctx.fillStyle='#2e2440'; for(let i=0;i<5;i++){ const mx=((i*340-cam*0.35)%1300+1300)%1300-160; ctx.beginPath(); ctx.moveTo(mx,GROUND); ctx.lineTo(mx+140,GROUND-190); ctx.lineTo(mx+280,GROUND); ctx.fill(); }
+  ctx.fillStyle='#4a2430'; const vx=((700-cam*0.5)%1400+1400)%1400-200; ctx.beginPath(); ctx.moveTo(vx,GROUND); ctx.lineTo(vx+110,GROUND-230); ctx.lineTo(vx+220,GROUND); ctx.fill();
+  ctx.fillStyle='#ff6a2a'; ctx.beginPath(); ctx.arc(vx+110,GROUND-230,16+Math.sin(frame*0.1)*3,0,7); ctx.fill();
+  // ground
+  ctx.fillStyle='#24301f'; ctx.fillRect(0,GROUND,W,H-GROUND); ctx.fillStyle='#3d5a2e'; ctx.fillRect(0,GROUND,W,10);
+  ctx.fillStyle='#5a4632'; for(let i=0;i<24;i++){ const gx=((i*90-cam)%1000+1000)%1000; ctx.fillRect(gx,GROUND+24+((i*29)%30),22,5); }
+  platforms.forEach(p=>{ const x=p.x-cam; if(x>-140&&x<W+20){ ctx.fillStyle='#6b4a2f'; ctx.fillRect(x,p.y,p.w,12); ctx.fillStyle='#8a623f'; ctx.fillRect(x,p.y,p.w,4);} });
+  notes.forEach(n=>{ if(n.taken)return; const x=n.x-cam; if(x<-30||x>W+30)return; const bob=Math.sin(frame*0.08+n.phase)*5; ctx.fillStyle='#ffd75e'; ctx.beginPath(); ctx.arc(x,n.y+bob,9,0,7); ctx.fill(); ctx.fillStyle='#b8860b'; ctx.font='bold 13px sans-serif'; ctx.fillText('♪',x-4,n.y+bob+5); });
+  enemies.forEach(e=>{ if(e.hp<=0)return; const x=e.x-cam; if(x>-60&&x<W+60) drawEnemy(e,x); });
+  if(boss){ const x=boss.x-cam; ctx.save(); ctx.translate(x+55,boss.y+85); if(boss.hurt>0)ctx.globalAlpha=0.6; ctx.fillStyle='#8e1f1f'; ctx.fillRect(-48,-80,96,150); ctx.fillStyle='#c0392b'; ctx.beginPath(); ctx.arc(0,-95,34,0,7); ctx.fill(); ctx.fillStyle='#ff5'; ctx.fillRect(-16,-102,9,9); ctx.fillRect(8,-102,9,9); ctx.strokeStyle='#111'; ctx.lineWidth=4; ctx.beginPath(); ctx.moveTo(-18,-72); ctx.lineTo(18,-72); ctx.stroke(); const arm=Math.sin(boss.phase*3)*14; ctx.strokeStyle='#8e1f1f'; ctx.lineWidth=14; ctx.beginPath(); ctx.moveTo(-48,-40); ctx.lineTo(-78,-10+arm); ctx.stroke(); ctx.beginPath(); ctx.moveTo(48,-40); ctx.lineTo(78,-10-arm); ctx.stroke(); ctx.restore(); ctx.fillStyle='#400'; ctx.fillRect(x,boss.y-26,110,10); ctx.fillStyle='#f44'; ctx.fillRect(x,boss.y-26,110*boss.hp/boss.maxHp,10); }
+  if(hero) drawHero(hero.x-cam,hero.y);
+  if(companion) drawCompanion(companion.x-cam,companion.y);
+  particles.forEach(p=>{ ctx.globalAlpha=Math.max(0,p.life/40); ctx.fillStyle=p.color; ctx.beginPath(); ctx.arc(p.x-cam,p.y,p.r,0,7); ctx.fill(); }); ctx.globalAlpha=1;
+  ctx.restore();
+  if(state==='menu'){ ctx.fillStyle='rgba(0,0,0,0.65)'; ctx.fillRect(0,0,W,H); ctx.fillStyle='#ffd75e'; ctx.font='bold 34px sans-serif'; ctx.textAlign='center'; ctx.fillText('IL MESSAGGERO ANIMATO',W/2,200); ctx.fillStyle='#fff'; ctx.font='17px sans-serif'; ctx.fillText('Personaggi animati · Boss finale · Juan ti aiuta in volo',W/2,240); ctx.fillText('Premi ▶ Gioca',W/2,280); ctx.textAlign='left'; }
+  if(state==='over'){ ctx.fillStyle='rgba(0,0,0,0.7)'; ctx.fillRect(0,0,W,H); ctx.fillStyle='#f66'; ctx.font='bold 36px sans-serif'; ctx.textAlign='center'; ctx.fillText('GAME OVER',W/2,230); ctx.fillStyle='#fff'; ctx.font='18px sans-serif'; ctx.fillText('Punti: '+score+' — premi Gioca per riprovare',W/2,275); ctx.textAlign='left'; }
+  if(state==='win'){ ctx.fillStyle='rgba(0,0,0,0.7)'; ctx.fillRect(0,0,W,H); ctx.fillStyle='#ffd75e'; ctx.font='bold 34px sans-serif'; ctx.textAlign='center'; ctx.fillText('🏆 HAI VINTO, EMANUELE!',W/2,220); ctx.fillStyle='#fff'; ctx.font='18px sans-serif'; ctx.fillText('Boss sconfitto! Punti: '+score,W/2,265); ctx.fillText('Verdetto atteso da Giulio ed Emanuele',W/2,295); ctx.textAlign='left'; }
+}
+function loop(){ update(); draw(); requestAnimationFrame(loop); }
+reset(); loop();
+function start(){ if(!audioCtx){ try{audioCtx=new (window.AudioContext||window.webkitAudioContext)();}catch(e){} } reset(); state='play'; }
+document.getElementById('start').onclick=start;
+addEventListener('keydown',e=>{ const k=e.key.toLowerCase(); if(k==='arrowleft'||k==='a')keys.left=true; if(k==='arrowright'||k==='d')keys.right=true; if(k==='arrowup'||k==='w'||k===' ')keys.jump=true; if(k==='j')keys.attack=true; if(k==='k')keys.dash=true; if([' ','arrowup','arrowdown'].includes(k))e.preventDefault(); });
+addEventListener('keyup',e=>{ const k=e.key.toLowerCase(); if(k==='arrowleft'||k==='a')keys.left=false; if(k==='arrowright'||k==='d')keys.right=false; if(k==='arrowup'||k==='w'||k===' ')keys.jump=false; if(k==='j')keys.attack=false; if(k==='k')keys.dash=false; });
+document.querySelectorAll('[data-k]').forEach(b=>{ const map={left:'left',right:'right',jump:'jump',attack:'attack',dash:'dash'}; const set=v=>{keys[map[b.dataset.k]]=v;}; b.addEventListener('pointerdown',e=>{e.preventDefault();set(true);}); b.addEventListener('pointerup',()=>set(false)); b.addEventListener('pointerleave',()=>set(false)); });
+</script>
+</body>
+</html>
