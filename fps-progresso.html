@@ -21,8 +21,9 @@
   #joy{position:absolute;left:18px;bottom:18px;width:120px;height:120px;border:2px solid rgba(126,231,135,.5);border-radius:50%;z-index:4;display:none}
   #stick{position:absolute;left:35px;top:35px;width:50px;height:50px;border-radius:50%;background:rgba(126,231,135,.45)}
   #fire{position:absolute;right:22px;bottom:34px;width:92px;height:92px;border-radius:50%;border:2px solid rgba(255,90,90,.8);background:rgba(120,10,10,.45);color:#ffb3b3;font-size:17px;font-weight:800;z-index:4;display:none}
-  body.touch #joy,body.touch #fire{display:block}
-  #map{position:absolute;top:44px;right:10px;width:96px;height:96px;background:rgba(5,5,12,.55);border:1px solid rgba(126,231,135,.4);border-radius:8px;z-index:3;pointer-events:none}
+  body.touch #joy,body.touch #fire,body.touch #swap{display:block}
+  #swap{position:absolute;right:34px;bottom:140px;width:68px;height:44px;border-radius:10px;border:2px solid rgba(126,231,135,.7);background:rgba(10,30,18,.55);color:#b7f4c0;font-size:14px;font-weight:800;z-index:4;display:none}
+  #map{position:absolute;top:46px;right:10px;width:112px;height:112px;background:rgba(8,10,20,.78);border:2px solid rgba(126,231,135,.75);border-radius:8px;z-index:3;pointer-events:none}
 </style>
 </head>
 <body>
@@ -31,14 +32,15 @@
 <div id="hud"><span id="hHealth">❤ 100</span><span id="hWave">🌊 Ondata 1</span><span id="hScore">⭐ 0</span><span id="hAmmo">🔫 12</span></div>
 <div id="banner"></div>
 <div id="cross">+</div>
-<canvas id="map" width="96" height="96"></canvas>
+<canvas id="map" width="112" height="112"></canvas>
 <div id="joy"><div id="stick"></div></div>
 <button id="fire">FUOCO</button>
+<button id="swap">🔫 ARMA</button>
 
 <div id="start" class="overlay">
   <h1>🔫 FPS — Il progresso</h1>
   <p>Le ombre stanno invadendo il gruppo. Difendi Il progresso: spara alle ombre, sopravvivi alle ondate.<br><br>
-  Desktop: WASD muovi · mouse guarda · click spara · Shift corri · R ricarica<br>
+  Desktop: WASD muovi · mouse guarda · click spara · Shift corri · R ricarica · 1/2 o Q cambia arma (pompa!)<br>
   Telefono: joystick muovi · trascina a destra per guardare · FUOCO spara (tieni premuto)<br><br>Occhi rossi: ombre normali · arancioni: veloci · viola: corazzate. La minimappa in alto a destra mostra dove sono.</p>
   <button class="bigbtn" id="playBtn">▶ Gioca</button>
 </div>
@@ -111,19 +113,19 @@ const sReload=()=>{beep(300,.06,'square',.1);setTimeout(()=>beep(460,.06,'square
 
 // ---------- stato ----------
 const P={x:1.6,y:1.6,a:0.6,hp:100,ammo:12,score:0};
-let enemies=[],wave=0,playing=false,over=false,waveTimer=0,recoil=0,flash=0,hurtFx=0,lastShot=0,reloading=0,firing=false,paused=false;
+let enemies=[],drops=[],weapon=1,wave=0,playing=false,over=false,waveTimer=0,recoil=0,flash=0,hurtFx=0,lastShot=0,reloading=0,firing=false,paused=false;
 const keys={};
 const SPAWNS=[[14.5,1.5],[14.5,14.5],[1.5,14.5],[8.5,1.5],[14.5,8.5],[1.5,8.5],[8.5,14.5],[11.5,12.5]];
 function banner(t){const b=document.getElementById('banner');b.textContent=t;b.style.opacity=1;setTimeout(()=>b.style.opacity=0,1800);}
 function startWave(n){wave=n;const count=3+n*2;enemies=[];
   for(let i=0;i<count;i++){let s=SPAWNS[i%SPAWNS.length],x=s[0]+(Math.random()-.5),y=s[1]+(Math.random()-.5);
     if(solid(x,y)){x=s[0];y=s[1];}
-    let type='norm',hp=60,sp=.85+Math.random()*.35+n*.05,dmg=9,scale=1;
+    let type='norm',hp=60,sp=.85+Math.random()*.35+n*.05,dmg=8,scale=1;
     if(n>=4&&i%6===5){type='tank';hp=170;sp*=.55;dmg=16;scale=1.35;}
     else if(n>=3&&i%4===3){type='fast';hp=34;sp*=1.6;dmg=6;scale=.85;}
     enemies.push({x,y,hp,maxhp:hp,speed:sp,dmg,scale,type,atk:0,ph:Math.random()*7,flash:0,stuckT:0,lx:x,ly:y,side:1,steer:0});}
   banner('🌊 Ondata '+n);updateHud();}
-function reset(){P.x=1.6;P.y=1.6;P.a=0.6;P.hp=100;P.ammo=12;P.score=0;over=false;reloading=0;startWave(1);}
+function reset(){P.x=1.6;P.y=1.6;P.a=0.6;P.hp=100;P.ammo=12;P.score=0;over=false;reloading=0;drops=[];weapon=1;startWave(1);}
 function updateHud(){document.getElementById('hHealth').textContent='❤ '+Math.max(0,Math.ceil(P.hp));
   document.getElementById('hWave').textContent='🌊 Ondata '+wave;
   document.getElementById('hScore').textContent='⭐ '+P.score;
@@ -145,28 +147,42 @@ function castRay(ang){const dx=Math.cos(ang),dy=Math.sin(ang);
   return{dist:Math.max(dist,.0001),side,type,wallX};}
 
 // ---------- sparo ----------
-function shoot(now){if(!playing||over||reloading>0||now-lastShot<190)return;
-  if(P.ammo<=0){reload();return;}
-  lastShot=now;P.ammo--;recoil=1;flash=1;sShoot();
-  let best=null,bestScore=1e9;
-  for(const e of enemies){const dx=e.x-P.x,dy=e.y-P.y,d=Math.hypot(dx,dy);
-    let da=Math.atan2(dy,dx)-P.a;while(da>Math.PI)da-=2*Math.PI;while(da<-Math.PI)da+=2*Math.PI;
-    const cone=Math.atan2(.42,d);
-    if(Math.abs(da)<cone&&d<bestScore){const wall=castRay(Math.atan2(dy,dx)).dist;
-      if(d<wall+.3){best=e;bestScore=d;}}}
-  if(best){best.hp-=34;best.flash=.12;if(best.hp<=0){enemies.splice(enemies.indexOf(best),1);P.score+=best.type==='tank'?300:best.type==='fast'?150:100;sKill();
+function hitEnemy(e,dmg){e.hp-=dmg;e.flash=.12;
+  if(e.hp<=0){enemies.splice(enemies.indexOf(e),1);
+    P.score+=e.type==='tank'?300:e.type==='fast'?150:100;sKill();
+    if(Math.random()<.28)drops.push({x:e.x,y:e.y,kind:Math.random()<.6?'hp':'gem',ph:Math.random()*7});
     if(enemies.length===0&&playing){P.hp=Math.min(100,P.hp+20);waveTimer=2.2;banner('✅ Ondata pulita! +20 ❤');}}}
+function shoot(now){if(!playing||over||paused||reloading>0)return;
+  const rate=weapon===2?620:190;
+  if(now-lastShot<rate)return;
+  if(P.ammo<=0){reload();return;}
+  lastShot=now;P.ammo--;recoil=weapon===2?1.8:1;flash=1;sShoot();
+  const pellets=weapon===2?6:1;
+  for(let p=0;p<pellets;p++){
+    const spread=weapon===2?(Math.random()-.5)*.16:0;
+    let best=null,bestScore=1e9,bestDa=0;
+    for(const e of enemies){const dx=e.x-P.x,dy=e.y-P.y,d=Math.hypot(dx,dy);
+      let da=Math.atan2(dy,dx)-(P.a+spread);while(da>Math.PI)da-=2*Math.PI;while(da<-Math.PI)da+=2*Math.PI;
+      const cone=Math.atan2(.42*e.scale,d);
+      if(Math.abs(da)<cone&&d<bestScore){const wall=castRay(Math.atan2(dy,dx)).dist;
+        if(d<wall+.3){best=e;bestScore=d;bestDa=Math.abs(da);}}}
+    if(best){const head=weapon===1&&bestDa<Math.atan2(.42*best.scale,bestScore)*.35;
+      hitEnemy(best,weapon===2?13:head?68:34);
+      if(head&&best.hp>0)banner('🎯 Headshot!');}}
   if(P.ammo===0)reload();
   updateHud();}
 function reload(){if(reloading>0||P.ammo===12)return;reloading=1.1;sReload();updateHud();}
 
 // ---------- input ----------
-addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='KeyR')reload();});
+addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='KeyR')reload();
+  if(e.code==='Digit1')weapon=1;if(e.code==='Digit2')weapon=2;
+  if(e.code==='KeyQ')weapon=weapon===1?2:1;});
 addEventListener('keyup',e=>keys[e.code]=false);
 cv.addEventListener('mousedown',()=>{if(!playing)return;
   if(document.pointerLockElement===cv)firing=true;
   else if(!document.body.classList.contains('touch'))cv.requestPointerLock&&cv.requestPointerLock();});
 addEventListener('mouseup',()=>firing=false);
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&playing&&!over){paused=true;firing=false;}});
 document.addEventListener('pointerlockchange',()=>{
   paused=playing&&!over&&!document.body.classList.contains('touch')&&document.pointerLockElement!==cv;
   if(paused)banner('⏸ Pausa — clicca per continuare');});
@@ -189,6 +205,7 @@ addEventListener('touchend',touchEnd);addEventListener('touchcancel',touchEnd);
 const fireBtn=document.getElementById('fire');
 fireBtn.addEventListener('touchstart',e=>{e.preventDefault();audio();firing=true;},{passive:false});
 fireBtn.addEventListener('touchend',e=>{e.preventDefault();firing=false;},{passive:false});
+document.getElementById('swap').addEventListener('touchstart',e=>{e.preventDefault();weapon=weapon===1?2:1;banner(weapon===2?'💥 Fucile a pompa':'🔫 Pistola');},{passive:false});
 
 function begin(){audio();document.getElementById('start').classList.add('hidden');
   document.getElementById('over').classList.add('hidden');
@@ -249,10 +266,17 @@ function update(dt,now){
       e.stuckT+=dt;
       if(e.stuckT>1.2){if(Math.hypot(e.x-e.lx,e.y-e.ly)<.08){e.steer=.7;e.side*=-1;}
         e.stuckT=0;e.lx=e.x;e.ly=e.y;}}
-    else{e.atk-=dt;if(e.atk<=0){e.atk=.8;P.hp-=e.dmg;hurtFx=1;sHurt();updateHud();
+    else{e.atk-=dt;if(e.atk<=0){e.atk=.95;P.hp-=e.dmg;hurtFx=1;sHurt();updateHud();
       if(P.hp<=0){over=true;playing=false;document.exitPointerLock&&document.exitPointerLock();
-        document.getElementById('overText').textContent='Hai resistito fino all\'ondata '+wave+' con '+P.score+' punti. Le ombre hanno vinto stavolta.';
+        let bestScore=0;try{bestScore=+localStorage.getItem('fps-progresso-best')||0;
+          if(P.score>bestScore){bestScore=P.score;localStorage.setItem('fps-progresso-best',bestScore);}}catch(err){}
+        document.getElementById('overText').textContent='Hai resistito fino all\'ondata '+wave+' con '+P.score+' punti. Record: '+bestScore+'. Le ombre hanno vinto stavolta.';
         document.getElementById('over').classList.remove('hidden');}}}}
+  for(let i=drops.length-1;i>=0;i--){const dr=drops[i];
+    if(Math.hypot(dr.x-P.x,dr.y-P.y)<.55){drops.splice(i,1);
+      if(dr.kind==='hp'){P.hp=Math.min(100,P.hp+25);banner('❤ +25');}
+      else{P.score+=250;banner('💎 +250');}
+      beep(880,.15,'sine',.14,300);updateHud();}}
   for(let i=0;i<enemies.length;i++)for(let j=i+1;j<enemies.length;j++){
     const a=enemies[i],b=enemies[j],dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy);
     if(d>0&&d<.55){const push=(.55-d)/2;moveActor(a,-dx/d*push,-dy/d*push,.3);moveActor(b,dx/d*push,dy/d*push,.3);}}
@@ -287,11 +311,21 @@ function render(now){
       ctx.drawImage(spr,sx,sy,size,size);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';}
     if(e.hp<e.maxhp){ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(sx,sy-9,size,5);
       ctx.fillStyle='#ff2a2a';ctx.fillRect(sx,sy-9,size*Math.max(0,e.hp/e.maxhp),5);}}
+  // drop a terra
+  for(const dr of drops){const dx=dr.x-P.x,dy=dr.y-P.y,d=Math.hypot(dx,dy);
+    let da=Math.atan2(dy,dx)-P.a;while(da>Math.PI)da-=2*Math.PI;while(da<-Math.PI)da+=2*Math.PI;
+    if(Math.abs(da)>1.25||d<.3)continue;
+    const col=Math.floor((W/2+Math.tan(da)/Math.tan(FOV/2)*(W/2))/colW);
+    if(col<0||col>=cols||zbuf[col]<d-.2)continue;
+    const size=H/Math.max(d,.1)*.34,sx=W/2+Math.tan(da)/Math.tan(FOV/2)*(W/2)-size/2,
+      sy=horizon+size*.55+Math.sin(now/300+dr.ph)*4;
+    ctx.font=size+'px system-ui';ctx.textAlign='center';
+    ctx.fillText(dr.kind==='hp'?'❤️':'💎',sx+size/2,sy);}
   // arma
   const gx=W/2,gy=H+recoil*26,bob=Math.sin(now/190)*(playing?3:0);
   ctx.save();ctx.translate(gx,gy+bob);
   ctx.fillStyle='#15151f';ctx.beginPath();ctx.moveTo(-16,0);ctx.lineTo(-9,-118);ctx.lineTo(9,-118);ctx.lineTo(20,0);ctx.closePath();ctx.fill();
-  ctx.fillStyle='#23232f';ctx.fillRect(-5,-150,10,42);
+  ctx.fillStyle='#23232f';ctx.fillRect(weapon===2?-9:-5,-150,weapon===2?18:10,42);
   ctx.fillStyle='#2ee6a8';ctx.fillRect(-2,-158,4,10);
   ctx.fillStyle='#3a2a1c';ctx.beginPath();ctx.moveTo(-30,0);ctx.lineTo(-14,-52);ctx.lineTo(2,-46);ctx.lineTo(6,0);ctx.closePath();ctx.fill();
   if(flash>0){ctx.fillStyle='rgba(255,214,90,'+(flash*.95)+')';
@@ -301,12 +335,12 @@ function render(now){
     ctx.fillText('Ricarica…',W/2,H*.68);}
 }
 const mapCv=document.getElementById('map'),mapCtx=mapCv.getContext('2d');
-function drawMap(){const s=96/MW;mapCtx.clearRect(0,0,96,96);
+function drawMap(){const s=112/MW;mapCtx.clearRect(0,0,112,112);
   mapCtx.fillStyle='rgba(140,150,170,.75)';
   for(let y=0;y<MH;y++)for(let x=0;x<MW;x++)if(MAP[y][x])mapCtx.fillRect(x*s,y*s,s,s);
   mapCtx.fillStyle='#ff2a2a';
-  for(const e of enemies){mapCtx.beginPath();mapCtx.arc(e.x*s,e.y*s,2.4,0,7);mapCtx.fill();}
-  mapCtx.fillStyle='#7ee787';mapCtx.beginPath();mapCtx.arc(P.x*s,P.y*s,3,0,7);mapCtx.fill();
+  for(const e of enemies){mapCtx.beginPath();mapCtx.arc(e.x*s,e.y*s,3,0,7);mapCtx.fill();}
+  mapCtx.fillStyle='#7ee787';mapCtx.beginPath();mapCtx.arc(P.x*s,P.y*s,3.6,0,7);mapCtx.fill();
   mapCtx.strokeStyle='#7ee787';mapCtx.beginPath();mapCtx.moveTo(P.x*s,P.y*s);
   mapCtx.lineTo((P.x+Math.cos(P.a)*.9)*s,(P.y+Math.sin(P.a)*.9)*s);mapCtx.stroke();}
 let last=performance.now();
