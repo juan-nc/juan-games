@@ -18,6 +18,8 @@
   #mpInfo{position:absolute;top:38px;left:0;right:132px;text-align:center;font-size:13px;color:#9fd8ff;text-shadow:0 1px 3px #000;z-index:3;pointer-events:none}
   #banner{position:absolute;top:22%;left:0;right:0;text-align:center;font-size:34px;font-weight:800;color:#7ee787;text-shadow:0 0 16px rgba(126,231,135,.7);z-index:3;pointer-events:none;opacity:0;transition:opacity .3s}
   #cross{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:26px;transition:font-size .08s;color:#7ee787;text-shadow:0 0 6px #000;z-index:3;pointer-events:none}
+  #comboBar{position:absolute;left:50%;top:calc(50% + 30px);transform:translateX(-50%);width:120px;height:6px;background:rgba(0,0,0,.55);border:1px solid rgba(255,170,60,.7);border-radius:4px;z-index:3;pointer-events:none;opacity:0}
+  #comboFill{height:100%;width:100%;background:linear-gradient(90deg,#ff7b1c,#ffd23c);border-radius:3px}
   #hurt{position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 55%,rgba(255,0,0,.55));opacity:0;z-index:2;pointer-events:none}
   #shieldFx{position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 62%,rgba(46,230,230,.4));opacity:0;z-index:2;pointer-events:none}
   #joy{position:absolute;left:18px;bottom:18px;width:120px;height:120px;border:2px solid rgba(126,231,135,.5);border-radius:50%;z-index:4;display:none}
@@ -51,6 +53,7 @@
 <div id="board"></div><div id="feed"></div>
 <div id="banner"></div>
 <div id="cross">+</div>
+<div id="comboBar"><div id="comboFill"></div></div>
 <canvas id="map" width="112" height="112"></canvas>
 <div id="joy"><div id="stick"></div></div>
 <button id="fire">FUOCO</button>
@@ -202,7 +205,9 @@ function updateHud(){$('hHealth').textContent='❤ '+Math.max(0,Math.ceil(P.hp))
   $('hAmmo').textContent=WEAPONS[weapon].icon+' '+(reloading>0?'…':P.mags[weapon]);}
 function popup(x,y,txt){popups.push({x,y,txt,t:0});}
 function comboTitle(c){return c>=20?'🏆 Leggenda del Progresso':c===12?'👹 Massacro':c===8?'🌋 Furia':c===5?'⚡ Scatenato':c===3?'🔥 Combo':'';}
-function addScore(base){combo++;comboT=3;maxCombo=Math.max(maxCombo,combo);
+const COMBO_WINDOW=3;
+function comboFrac(){return Math.max(0,Math.min(1,comboT/COMBO_WINDOW));}
+function addScore(base){combo++;comboT=COMBO_WINDOW;maxCombo=Math.max(maxCombo,combo);
   const mult=1+Math.min(combo-1,10)*.5,gained=Math.round(base*mult);P.score+=gained;
   const title=comboTitle(combo);if(title)banner(title+' x'+combo+'!');
   return gained;}
@@ -485,6 +490,7 @@ function update(dt,now){
   if(shieldT>0){shieldT-=dt;if(shieldT<=0)updateHud();}
   dashCd=Math.max(0,dashCd-dt);
   if(comboT>0){comboT-=dt;if(comboT<=0){combo=0;updateHud();}}
+  $('comboBar').style.opacity=combo>=2?1:0;$('comboFill').style.width=(comboFrac()*100)+'%';
   recoil=Math.max(0,recoil-dt*7);flash=Math.max(0,flash-dt*14);hurtFx=Math.max(0,hurtFx-dt*2.4);hurtDirT=Math.max(0,hurtDirT-dt*1.6);hitmarkT=Math.max(0,hitmarkT-dt);
   $('hurt').style.opacity=Math.max(hurtFx,P.hp<30&&playing?.3+.18*Math.sin(now/160):0);
   $('shieldFx').style.opacity=shieldT>0?.8:0;
@@ -682,7 +688,7 @@ if(typeof module!=='undefined')module.exports={P,MAP,castRay,startWave,shoot,upd
   get playing(){return playing;},set playing(v){playing=v;},
   get over(){return over;},get combo(){return combo;},
   get grenades(){return grenades;},explode,setMapVariant,xformPt,
-  get mapVariant(){return mapVariant;},get ACH(){return ACH;},parseRoom,comboTitle,addScore,
+  get mapVariant(){return mapVariant;},get ACH(){return ACH;},parseRoom,comboTitle,addScore,comboFrac,
   get kills(){return kills;},get deaths(){return deaths;},
   set mpOn(v){mpOn=v;},get mpOn(){return mpOn;},
   set shieldT(v){shieldT=v;},set invuln(v){invuln=v;}};
