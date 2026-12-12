@@ -178,7 +178,7 @@ const WEAPONS={1:{name:'Pistola',icon:'🔫',rate:190,mag:12,dmg:34,pellets:1,sp
   3:{name:'Mitra',icon:'⚙️',rate:105,mag:30,dmg:13,pellets:1,spread:.025},
   4:{name:'Granate',icon:'🧨',rate:900,mag:3,dmg:120,pellets:0,spread:0}};
 const P={x:1.6,y:1.6,a:0.6,hp:100,score:0,mags:{1:12,2:6,3:30,4:3}};
-let enemies=[],drops=[],grenades=[],booms=[],popups=[],hitmarkT=0,weapon=1,wave=0,playing=false,over=false,waveTimer=0,recoil=0,flash=0,hurtFx=0,lastShot=0,reloading=0,firing=false,paused=false,invuln=0;
+let enemies=[],drops=[],grenades=[],booms=[],popups=[],hitmarkT=0,killMarkT=0,weapon=1,wave=0,playing=false,over=false,waveTimer=0,recoil=0,flash=0,hurtFx=0,lastShot=0,reloading=0,firing=false,paused=false,invuln=0;
 let hurtDir=0,hurtDirT=0,combo=0,comboT=0,maxCombo=0,kills=0,shots=0,hits=0,deaths=0,startAt=0,rapidT=0,shieldT=0,dashT=0,dashCd=0,dashDx=0,dashDy=0,sens=1,colW=2;
 const keys={};
 const SPAWNS=[[14.5,1.5],[14.5,14.5],[1.5,14.5],[8.5,1.5],[14.5,8.5],[1.5,8.5],[8.5,14.5],[11.5,12.5]];
@@ -231,7 +231,7 @@ function angDiff(a,b){let d=a-b;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+
 // ---------- sparo ----------
 function dropKind(r){if(P.hp<35&&r<.55)return 'hp';return r<.34?'hp':r<.58?'gem':r<.74?'rapid':r<.88?'shield':'ammo';}
 function hitEnemy(e,dmg){e.hp-=dmg;e.flash=.12;
-  if(e.hp<=0){enemies.splice(enemies.indexOf(e),1);kills++;
+  if(e.hp<=0){enemies.splice(enemies.indexOf(e),1);kills++;killMarkT=.28;
     const gained=addScore(e.maxhp>300?1000:e.type==='tank'?300:e.type==='split'?200:e.type==='heal'?250:e.type==='fast'?150:100);sKill();
     popup(e.x,e.y,'+'+gained);
     if(e.type==='split'){for(let k=0;k<2;k++)enemies.push({x:e.x+(k?.35:-.35),y:e.y+(k?-.3:.3),
@@ -491,7 +491,7 @@ function update(dt,now){
   dashCd=Math.max(0,dashCd-dt);
   if(comboT>0){comboT-=dt;if(comboT<=0){combo=0;updateHud();}}
   $('comboBar').style.opacity=combo>=2?1:0;$('comboFill').style.width=(comboFrac()*100)+'%';
-  recoil=Math.max(0,recoil-dt*7);flash=Math.max(0,flash-dt*14);hurtFx=Math.max(0,hurtFx-dt*2.4);hurtDirT=Math.max(0,hurtDirT-dt*1.6);hitmarkT=Math.max(0,hitmarkT-dt);
+  recoil=Math.max(0,recoil-dt*7);flash=Math.max(0,flash-dt*14);hurtFx=Math.max(0,hurtFx-dt*2.4);hurtDirT=Math.max(0,hurtDirT-dt*1.6);hitmarkT=Math.max(0,hitmarkT-dt);killMarkT=Math.max(0,killMarkT-dt);
   $('hurt').style.opacity=Math.max(hurtFx,P.hp<30&&playing?.3+.18*Math.sin(now/160):0);
   $('shieldFx').style.opacity=shieldT>0?.8:0;
   $('cross').style.fontSize=(26+recoil*14)+'px';
@@ -630,9 +630,11 @@ function render(now){
     ctx.font='800 '+Math.max(13,H/Math.max(d,.1)*.09)+'px system-ui';
     ctx.fillStyle='rgba(255,214,90,'+(1-pp.t)+')';ctx.shadowColor='#000';ctx.shadowBlur=4;
     ctx.fillText(pp.txt,sx,sy);ctx.shadowBlur=0;}
-  if(hitmarkT>0){ctx.strokeStyle='rgba(255,255,255,'+(hitmarkT/.14)+')';ctx.lineWidth=3;ctx.lineCap='round';
+  if(hitmarkT>0||killMarkT>0){const kill=killMarkT>0;
+    ctx.strokeStyle=kill?'rgba(255,42,42,'+(killMarkT/.28)+')':'rgba(255,255,255,'+(hitmarkT/.14)+')';
+    ctx.lineWidth=kill?4:3;ctx.lineCap='round';const r1=kill?11:9,r2=kill?24:17;
     for(const[ox,oy]of[[-1,-1],[1,-1],[-1,1],[1,1]]){ctx.beginPath();
-      ctx.moveTo(W/2+ox*9,H/2+oy*9);ctx.lineTo(W/2+ox*17,H/2+oy*17);ctx.stroke();}}
+      ctx.moveTo(W/2+ox*r1,H/2+oy*r1);ctx.lineTo(W/2+ox*r2,H/2+oy*r2);ctx.stroke();}}
   const gx=W/2,gy=H+recoil*26,bob=Math.sin(now/190)*(playing?3:0);
   ctx.save();ctx.translate(gx,gy+bob);
   ctx.fillStyle='#15151f';ctx.beginPath();ctx.moveTo(-16,0);ctx.lineTo(-9,-118);ctx.lineTo(9,-118);ctx.lineTo(20,0);ctx.closePath();ctx.fill();
@@ -689,7 +691,7 @@ if(typeof module!=='undefined')module.exports={P,MAP,castRay,startWave,shoot,upd
   get over(){return over;},get combo(){return combo;},
   get grenades(){return grenades;},explode,setMapVariant,xformPt,
   get mapVariant(){return mapVariant;},get ACH(){return ACH;},parseRoom,comboTitle,addScore,comboFrac,
-  get kills(){return kills;},get deaths(){return deaths;},
+  get kills(){return kills;},get killMarkT(){return killMarkT;},get deaths(){return deaths;},
   set mpOn(v){mpOn=v;},get mpOn(){return mpOn;},
   set shieldT(v){shieldT=v;},set invuln(v){invuln=v;}};
 </script>
