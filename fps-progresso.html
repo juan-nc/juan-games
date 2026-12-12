@@ -28,8 +28,8 @@
   #dashBtn{position:absolute;left:150px;bottom:34px;width:64px;height:64px;border-radius:50%;border:2px solid rgba(255,214,90,.8);background:rgba(80,60,5,.5);color:#ffe9a8;font-size:12px;font-weight:800;z-index:4;display:none}
   #tauntBtn{position:absolute;left:150px;bottom:110px;width:52px;height:44px;border-radius:10px;border:2px solid rgba(159,216,255,.7);background:rgba(8,25,45,.55);font-size:18px;z-index:4;display:none}
   #map{position:absolute;top:46px;right:10px;width:112px;height:112px;background:rgba(8,10,20,.78);border:2px solid rgba(126,231,135,.75);border-radius:8px;z-index:3;pointer-events:none}
-  #board{position:absolute;top:46px;left:10px;z-index:3;font-size:13px;font-weight:700;color:#cfe9ff;text-shadow:0 1px 3px #000;pointer-events:none;line-height:1.5}
-  #feed{position:absolute;top:170px;left:10px;z-index:3;font-size:13px;color:#ffd7d7;text-shadow:0 1px 3px #000;pointer-events:none;line-height:1.5}
+  #board{position:absolute;top:66px;left:10px;z-index:3;font-size:13px;font-weight:700;color:#cfe9ff;text-shadow:0 1px 3px #000;pointer-events:none;line-height:1.5}
+  #feed{position:absolute;top:196px;left:10px;z-index:3;font-size:13px;color:#ffd7d7;text-shadow:0 1px 3px #000;pointer-events:none;line-height:1.5}
   #muteBtn{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);z-index:5;background:rgba(10,20,14,.6);border:1px solid rgba(126,231,135,.5);border-radius:8px;color:#b7f4c0;font-size:16px;padding:4px 10px;cursor:pointer}
   .mpbox{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;max-width:540px}
   .mpbox input{font-size:16px;padding:10px;border-radius:10px;border:2px solid rgba(126,231,135,.6);background:#0a1410;color:#eee;text-align:center}
@@ -229,13 +229,14 @@ function reload(){if(reloading>0||P.mags[weapon]===WEAPONS[weapon].mag)return;re
 function swapWeapon(n){weapon=n||weapon%3+1;reloading=0;banner(WEAPONS[weapon].icon+' '+WEAPONS[weapon].name);updateHud();}
 
 // ---------- multiplayer (MQTT su broker pubblico gratuito) ----------
-const BROKERS=['wss://broker.hivemq.com:8884/mqtt','wss://broker.emqx.io:8084/mqtt','wss://test.mosquitto.org:8081/mqtt'];
+const BROKERS=['wss://broker.hivemq.com:8884/mqtt','wss://broker.emqx.io:8084/mqtt','wss://test.mosquitto.org:8081/mqtt','wss://broker.hivemq.com:8884/mqtt'];
 const myId=Math.random().toString(36).slice(2,9);
-let myName='Juan',mpRoom='',mpWs=null,mpTopic='',mpOn=false,mpSendT=0,mpPingT=null;
+let myName='Juan',mpRoom='',mpWs=null,mpTopic='',mpOn=false,mpFailed=false,mpSendT=0,mpPingT=null;
 const remotes=new Map();
 function mpStatus(t){$('mpStatus').textContent=t;}
 function mpInfo(){const el=$('mpInfo');
-  el.textContent=mpOn?('🌐 Stanza '+mpRoom+' · '+(remotes.size+1)+' giocatori'):(mpRoom?'🌐 connessione…':'');}
+  const n=remotes.size+1;
+  el.textContent=mpOn?('🌐 Stanza '+mpRoom+' · '+n+(n===1?' giocatore':' giocatori')):(mpFailed?'🌐 multiplayer non raggiungibile':mpRoom?'🌐 connessione…':'');}
 function feed(t){const f=$('feed');const d=document.createElement('div');d.textContent=t;f.appendChild(d);
   while(f.children.length>4)f.removeChild(f.firstChild);
   setTimeout(()=>{if(d.parentNode)d.parentNode.removeChild(d);},6000);}
@@ -262,8 +263,8 @@ function mpParse(data){const d=new Uint8Array(data);let i=1,mult=1,len=0;
 function mpConnect(room,brokerIdx){
   if(typeof WebSocket==='undefined')return;
   brokerIdx=brokerIdx||0;
-  if(brokerIdx>=BROKERS.length){mpStatus('🌐 Multiplayer non raggiungibile: giochi da solo.');mpInfo();return;}
-  mpRoom=room;mpTopic='juan-games/fps/'+room;
+  if(brokerIdx>=BROKERS.length){mpFailed=true;mpStatus('🌐 Multiplayer non raggiungibile: giochi da solo.');mpInfo();return;}
+  mpRoom=room;mpFailed=false;mpTopic='juan-games/fps/'+room;
   let settled=false;
   try{mpWs=new WebSocket(BROKERS[brokerIdx],'mqtt');}catch(e){mpConnect(room,brokerIdx+1);return;}
   mpWs.binaryType='arraybuffer';
