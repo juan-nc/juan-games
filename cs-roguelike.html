@@ -20,6 +20,7 @@
   #hudBR{position:absolute;right:14px;bottom:12px;z-index:3;text-align:right;font-weight:800;text-shadow:0 2px 4px rgba(0,0,0,.55);pointer-events:none}
   #hudBR .ammo{font-size:36px;color:#fff}#hudBR .money{font-size:21px;color:#8dff6a}
   #hudTop{position:absolute;top:8px;left:0;right:0;text-align:center;z-index:3;font-size:18px;font-weight:800;color:#fff;text-shadow:0 2px 4px rgba(0,0,0,.6);pointer-events:none}
+  #fps{position:absolute;left:12px;top:134px;z-index:3;font-size:12px;font-weight:700;color:rgba(255,255,255,.85);text-shadow:0 1px 3px rgba(0,0,0,.7);pointer-events:none}
   #radar{position:absolute;top:10px;left:10px;width:118px;height:118px;background:rgba(8,20,28,.55);border:2px solid rgba(255,255,255,.7);border-radius:50%;z-index:3;pointer-events:none}
   #feed{position:absolute;top:10px;right:12px;z-index:3;font-size:13px;font-weight:700;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.7);pointer-events:none;text-align:right;line-height:1.5}
   #banner{position:absolute;top:19%;left:0;right:0;text-align:center;font-size:38px;font-weight:800;color:#ffd23f;text-shadow:0 3px 0 rgba(0,0,0,.35);z-index:3;pointer-events:none;opacity:0;transition:opacity .3s}
@@ -68,7 +69,7 @@
 <body>
 <canvas id="game"></canvas>
 <div id="hurt"></div><div id="scope"></div><div id="flashFx"></div>
-<canvas id="radar" width="118" height="118"></canvas>
+<canvas id="radar" width="118" height="118"></canvas><div id="fps"></div>
 <div id="hudTop"></div><div id="feed"></div><div id="mpInfo"></div><div id="board"></div><div id="labels"></div><div id="banner"></div><div id="cross">+</div>
 <div id="hudBL"><div class="hp" id="hHp">100</div><div class="ar" id="hAr">🛡 0</div></div>
 <div id="hudBR"><div class="money" id="hMoney">$800</div><div class="ammo" id="hAmmo">12 / 12</div></div>
@@ -136,8 +137,8 @@ if('ontouchstart' in window)document.body.classList.add('touch');
 // ================= WebGL mini-engine (box low-poly stile Krunker) =================
 const cv=$('game');
 const gl=cv.getContext('webgl',{alpha:true,antialias:true});
-let W=0,H=0;
-function resize(){const d=Math.min(window.devicePixelRatio||1,1.75);
+let W=0,H=0,dprCap=1.75,fpsEMA=60; // qualita' adattiva: DPR scende se gli fps calano
+function resize(){const d=Math.min(window.devicePixelRatio||1,dprCap);
   W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;
   cv.style.width=W+'px';cv.style.height=H+'px';
   if(gl)gl.viewport(0,0,cv.width,cv.height);}
@@ -163,9 +164,16 @@ function initGL(){if(!gl)return;
   gl.vertexAttribPointer(ac,3,gl.FLOAT,false,24,12);
   gl.enable(gl.DEPTH_TEST);gl.clearColor(0,0,0,0);}
 initGL();resize();
-function hexRGB(h){return[parseInt(h.slice(1,3),16)/255,parseInt(h.slice(3,5),16)/255,parseInt(h.slice(5,7),16)/255];}
-// geometria dinamica: vertici pos+colore
-let verts=[];
+const hexCache=new Map();
+function hexRGB(h){let c=hexCache.get(h);
+  if(!c){c=[parseInt(h.slice(1,3),16)/255,parseInt(h.slice(3,5),16)/255,parseInt(h.slice(5,7),16)/255];hexCache.set(h,c);}
+  return c;}
+// geometria: buffer vertici preallocato (pos+colore), zero allocazioni per frame
+let vbuf=new Float32Array(1<<18),vn=0;
+function vEnsure(n){if(vn+n<=vbuf.length)return;
+  const nb=new Float32Array(Math.max(vbuf.length*2,vn+n));nb.set(vbuf.subarray(0,vn));vbuf=nb;}
+const _pts=new Float32Array(24); // scratch 8 angoli del box
+const _idx=[0,1,2,0,2,3];
 const FACES=[ // normale, 4 vertici unitari, shading
  [[0,1,0],[[0,1,0],[1,1,0],[1,1,1],[0,1,1]],1.0],
  [[0,-1,0],[[0,0,1],[1,0,1],[1,0,0],[0,0,0]],.55],
@@ -174,20 +182,26 @@ const FACES=[ // normale, 4 vertici unitari, shading
  [[1,0,0],[[1,0,1],[1,0,0],[1,1,0],[1,1,1]],.9],
  [[-1,0,0],[[0,0,0],[0,0,1],[0,1,1],[0,1,0]],.74]];
 function addBox(cx,cy,cz,sx,sy,sz,color,rotY){
-  const[r,g,b]=typeof color==='string'?hexRGB(color):color;
+  const c=typeof color==='string'?hexRGB(color):color,r=c[0],g=c[1],b=c[2];
   const cos=rotY?Math.cos(rotY):1,sin=rotY?Math.sin(rotY):0;
+  vEnsure(216); // 36 vertici * 6 float
   for(const[,corners,shade]of FACES){
-    const pts=corners.map(([ux,uy,uz])=>{
-      let x=(ux-.5)*sx,z=(uz-.5)*sz;const y=(uy-.5)*sy;
+    for(let i=0;i<4;i++){const u=corners[i];
+      let x=(u[0]-.5)*sx,z=(u[2]-.5)*sz;const y=(u[1]-.5)*sy;
       if(rotY){const rx=x*cos+z*sin,rz=-x*sin+z*cos;x=rx;z=rz;}
-      return[cx+x,cy+y,cz+z];});
-    for(const i of[0,1,2,0,2,3]){
-      verts.push(pts[i][0],pts[i][1],pts[i][2],r*shade,g*shade,b*shade);}}}
+      _pts[i*3]=cx+x;_pts[i*3+1]=cy+y;_pts[i*3+2]=cz+z;}
+    const sr=r*shade,sg=g*shade,sb=b*shade;
+    for(let k=0;k<6;k++){const i=_idx[k]*3;
+      vbuf[vn++]=_pts[i];vbuf[vn++]=_pts[i+1];vbuf[vn++]=_pts[i+2];
+      vbuf[vn++]=sr;vbuf[vn++]=sg;vbuf[vn++]=sb;}}}
 function addQuad(x,y,z,w,h,color,rotY){ // piano verticale (flash, effetti)
-  const[r,g,b]=hexRGB(color),cos=Math.cos(rotY),sin=Math.sin(rotY);
-  const pts=[[-w/2,-h/2],[w/2,-h/2],[w/2,h/2],[-w/2,h/2]].map(([lx,ly])=>
-    [x+lx*cos,y+ly,z-lx*sin]);
-  for(const i of[0,1,2,0,2,3])verts.push(pts[i][0],pts[i][1],pts[i][2],r,g,b);}
+  const c=hexRGB(color),cos=Math.cos(rotY),sin=Math.sin(rotY);
+  vEnsure(36);
+  const lx=[-w/2,w/2,w/2,-w/2],ly=[-h/2,-h/2,h/2,h/2];
+  for(let i=0;i<4;i++){_pts[i*3]=x+lx[i]*cos;_pts[i*3+1]=y+ly[i];_pts[i*3+2]=z-lx[i]*sin;}
+  for(let k=0;k<6;k++){const i=_idx[k]*3;
+    vbuf[vn++]=_pts[i];vbuf[vn++]=_pts[i+1];vbuf[vn++]=_pts[i+2];
+    vbuf[vn++]=c[0];vbuf[vn++]=c[1];vbuf[vn++]=c[2];}}
 function persp(fov,asp,n,f){const t=1/Math.tan(fov/2);
   return[t/asp,0,0,0, 0,t,0,0, 0,0,(f+n)/(n-f),-1, 0,0,2*f*n/(n-f),0];}
 function mulMat(a,b){const o=new Array(16).fill(0);
@@ -205,8 +219,8 @@ function drawScene(mvp,fogColor,fogK){
   gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
   gl.uniformMatrix4fv(uM,false,mvp);
   gl.uniform3fv(uFog,fogColor);gl.uniform1f(uFogK,fogK);
-  gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(verts),gl.DYNAMIC_DRAW);
-  gl.drawArrays(gl.TRIANGLES,0,verts.length/6);}
+  gl.bufferData(gl.ARRAY_BUFFER,vbuf.subarray(0,vn),gl.DYNAMIC_DRAW);
+  gl.drawArrays(gl.TRIANGLES,0,vn/6);}
 
 // ================= mondo =================
 const WORLD=44; // arena quadrata, coordinate -22..22
@@ -306,7 +320,8 @@ function genMap(seed){
   spawnBarrels(9,!!seed);
   placeSites(); // siti A/B deterministici: uguali per tutta la stanza MP
   buildNav();
-  seededRng=null;}
+  seededRng=null;
+  rebuildStatic();} // pavimento+edifici+decorazioni: costruiti una volta, riusati ogni frame
 function spawnBarrels(n,shared){
   for(let i=0;i<n;i++){
     for(let tr=0;tr<40;tr++){
@@ -315,6 +330,7 @@ function spawnBarrels(n,shared){
       if(blockedAt(x,z,0,.55)||groundHeightAt(x,z,2)>0)continue;
       if(barrels.some(b=>Math.hypot(b.x-x,b.z-z)<4))continue;
       addCollider(x,z,.85,.85,1.15,'#d92b2b');
+      colliders[colliders.length-1].dyn=true; // corpo disegnato in dinamico, non in cache statica
       barrels.push({x,z,hp:30,flash:0,col:colliders[colliders.length-1]});
       break;}}
   buildNav();}
@@ -356,6 +372,7 @@ function spawnChests(n){
       if(chests.some(c=>Math.hypot(c.x-x,c.z-z)<7))continue;
       if(barrels.some(b=>Math.hypot(b.x-x,b.z-z)<3))continue;
       addCollider(x,z,1.15,.85,.8,'#8a5a2b');
+      colliders[colliders.length-1].dyn=true;
       chests.push({x,z,cost:chestCost(),col:colliders[colliders.length-1]});
       break;}}
   buildNav();}
@@ -1103,6 +1120,9 @@ function update(dt,now){
 }
 
 // ================= render 3D =================
+let staticVerts=null,staticCount=0,frameVerts=0; // vertici ultimo frame (statico+dinamico)
+function rebuildStatic(){vn=0;buildWorld();
+  staticVerts=vbuf.slice(0,vn);staticCount=vn;vn=0;}
 function buildWorld(){
   // pavimento a scacchiera
   const tile=2.2;
@@ -1110,8 +1130,8 @@ function buildWorld(){
     const odd=((x/tile|0)+(z/tile|0))%2===0;
     addBox(x+tile/2,-.26,z+tile/2,tile,.5,tile,odd?'#9db38a':'#8aa578');}
   addBox(0,-.6,0,WORLD+70,.4,WORLD+70,'#7d9b6a');
-  for(const c of colliders)
-    addBox(c.x,(c.y0+c.y1)/2,c.z,c.hx*2,c.y1-c.y0,c.hz*2,c.color);
+  for(const c of colliders){if(c.dyn)continue; // barili/chest: dinamici
+    addBox(c.x,(c.y0+c.y1)/2,c.z,c.hx*2,c.y1-c.y0,c.hz*2,c.color);}
   for(const d of decorations)
     addBox(d.x,d.y,d.z,d.sx,d.sy,d.sz,d.color,d.rot||0);}
 function drawEnemy(e,now){
@@ -1198,14 +1218,17 @@ function drawViewmodel(now){
     addBox(gx,gy+.03,gz+fz,.3*flash+.1,.3*flash+.1,.3*flash+.1,'#ffd23f',now/90);
     addBox(gx,gy+.03,gz+fz,.16*flash+.05,.16*flash+.05,.16*flash+.05,'#fff3c4',-now/70);}}
 function render(now){
-  verts=[];
-  buildWorld();
-  for(const b of barrels){ // striscia gialla + tappo: si legge subito come esplosivo
+  vn=0;
+  if(staticVerts){vEnsure(staticCount);vbuf.set(staticVerts);vn=staticCount;}
+  else buildWorld();
+  for(const b of barrels){ // corpo + striscia gialla + tappo: si legge subito come esplosivo
+    addBox(b.x,.575,b.z,.85,1.15,.85,'#d92b2b');
     addBox(b.x,.82,b.z,.92,.2,.92,b.flash>0?'#ffffff':'#ffd23f');
     addBox(b.x,.3,b.z,.92,.14,.92,'#8f1d1d');
     addBox(b.x,1.19,b.z,.68,.08,.68,'#5c1212');}
   for(const c of chests){ // chest dorata che luccica: si vede da lontano
     const bob=Math.sin(now/350+c.x)*.05;
+    addBox(c.x,.4,c.z,1.15,.8,.85,'#8a5a2b');
     addBox(c.x,.55+bob,c.z,1.25,.32,.95,'#b8860b');
     addBox(c.x,.95+bob,c.z,1.3,.16,1.0,'#ffd23f');
     addBox(c.x,.62+bob,c.z,.22,.55,.98,'#5c3a12');
@@ -1251,16 +1274,17 @@ function render(now){
   const eye=eyePos();
   if(shake>0){eye[0]+=rnd(-1,1)*shake*.08;eye[1]+=rnd(-1,1)*shake*.08;}
   const mvp=mulMat(persp(fov,W/Math.max(H,1),.08,220),viewMat(eye,P.yaw,P.pitch));
+  frameVerts=vn;
   drawScene(mvp,hexRGB('#bfe6fb'),.006);
   // viewmodel: seconda passata senza depth
-  if(gl&&playing){verts=[];drawViewmodel(now);
+  if(gl&&playing){vn=0;drawViewmodel(now);
     gl.clear(gl.DEPTH_BUFFER_BIT);
     const vm=mulMat(persp(1.15,W/Math.max(H,1),.05,10),
       [1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1]);
     gl.uniformMatrix4fv(uM,false,vm);
     gl.uniform3fv(uFog,[0,0,0]);gl.uniform1f(uFogK,0);
-    gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(verts),gl.DYNAMIC_DRAW);
-    gl.drawArrays(gl.TRIANGLES,0,verts.length/6);}
+    gl.bufferData(gl.ARRAY_BUFFER,vbuf.subarray(0,vn),gl.DYNAMIC_DRAW);
+    gl.drawArrays(gl.TRIANGLES,0,vn/6);}
   drawOverlays(now);drawLabels();}
 function project(x,y,z){
   const eye=eyePos();
@@ -1561,8 +1585,18 @@ try{const q=new URLSearchParams(location.search);
 $('againBtn').addEventListener('click',begin);
 renderMeta();
 genMap();P.x=0;P.z=14;P.y=0;
-let last=performance.now();
-function loop(now){let dt=Math.min(.05,(now-last)/1000);last=now;
+let last=performance.now(),qualT=0;
+function adaptQuality(fps){ // DPR giu' se lento, su' se c'e' margine (mai sotto .75)
+  if(fps<45&&dprCap>.75)dprCap=Math.max(.75,dprCap-.25);
+  else if(fps>57&&dprCap<1.75)dprCap=Math.min(1.75,dprCap+.25);
+  else return dprCap;
+  resize();return dprCap;}
+function loop(now){const rawDt=(now-last)/1000;
+  let dt=Math.min(.05,rawDt);last=now;
+  if(rawDt>0&&rawDt<.5)fpsEMA+=(1/rawDt-fpsEMA)*.05;
+  qualT+=dt;
+  if(qualT>2){qualT=0;adaptQuality(fpsEMA);
+    $('fps').textContent=Math.round(fpsEMA)+' fps · x'+dprCap.toFixed(2);}
   if(hitstopT>0){hitstopT-=dt;dt*=.18;} // hitstop: micro rallenty sulla kill
   pollGamepad(dt);update(dt,now);render(now);
   requestAnimationFrame(loop);}
@@ -1595,7 +1629,10 @@ if(typeof module!=='undefined')module.exports={P,genMap,navReachable,groundHeigh
   get sites(){return sites;},get bomb(){return bomb;},siteAt,plantBomb,bombExplode,roundLost,lossBonus,KILL_REWARD,
   get roundT(){return roundT;},set roundT(v){roundT=v;},
   get lossStreak(){return lossStreak;},get plantT(){return plantT;},
-  get familiars(){return familiars;},updateFamiliars,syncFamiliars};
+  get familiars(){return familiars;},updateFamiliars,syncFamiliars,
+  render,rebuildStatic,adaptQuality,
+  get staticCount(){return staticCount;},get vn(){return vn;},get frameVerts(){return frameVerts;},
+  get dprCap(){return dprCap;},get fpsEMA(){return fpsEMA;}};
 </script>
 </body>
 </html>
