@@ -88,7 +88,7 @@
 
 <div id="start" class="overlay">
   <h1>🎯 Counter Progresso 3D</h1>
-  <p>FPS 3D vero, stile Krunker × Counter-Strike, anima roguelike: arena a blocchi nuova a ogni run, salta sui tetti, scivola, compra armi tra un round e l'altro e scegli 1 upgrade su 3 (o il 😈 devil deal: potere vero pagato in vita massima; certe coppie di upgrade sbloccano sinergie; il 🤖 familiare drone ti orbita intorno e spara da solo). Se cadi, la run finisce: i 🪙 Progresso Coins restano per i vantaggi permanenti.<br><br>
+  <p>FPS 3D vero, stile Krunker × Counter-Strike, anima roguelike: arena a blocchi nuova a ogni run, salta sui tetti, scivola, compra armi tra un round e l'altro e scegli 1 upgrade su 3 (o il 😈 devil deal: potere vero pagato in vita massima; certe coppie di upgrade sbloccano sinergie; il 🤖 familiare drone ti orbita intorno e spara da solo; elite e boss hanno affissi casuali ⚡ veloce 🛡️ corazzato 💣 esplosivo 💚 rigenerante 🔥 furioso — colore del giubbotto = affisso, l'esplosivo salta in aria morendo — e pagano di più). Se cadi, la run finisce: i 🪙 Progresso Coins restano per i vantaggi permanenti.<br><br>
   Desktop: WASD · mouse · click spara · destro mira (Scout/AWP = mirino) · Spazio salta · C scivola (salta a fine slide = slide-jump, rimbalza appena tocchi terra = bhop: accumuli velocità!) · Shift corri · B compra · G granata · F flashbang · X smoke (blocca la vista nemica) · Q molotov (area di fuoco) · R ricarica · 1-5 armi · 6/V coltello (kill = +$1500, destro = affondo pesante, alle spalle = x2) · 7 Deagle · 8 Scout · 9 P90 · T sfottò · E apri chest 🧰 (costa $, upgrade impilabile) · 💣 BOMBA: hai 105s a round, pianta in un sito A (arancio) o B (azzurro) tenendo premuto E per 3.2s (+$500), difendi la miccia di 35s: se esplode vinci grosso, se ti disinnescano o scade il tempo perdi il round ma incassi il loss bonus (streak crescente, stile CS). Kill reward per arma: Nova $900, SMG $600, coltello $1500, AWP/Scout $100.<br>
   ⏱ La difficoltà sale col tempo (stile Risk of Rain 2): non fermarti a farmare!<br>
   Telefono: joystick · trascina per guardare · FUOCO · ⬆ salta · 🎯 mira · 🛒 compra · 🧨 granata · 💨 smoke · 🔥 molotov · 🔪 coltello · 💣 tieni premuto in un sito per piantare</p>
@@ -604,6 +604,29 @@ function newRun(){
   wave=0;kills=0;shots=0;hits=0;runCoins=0;over=false;startAt=performance.now();
   runTime=0;chestsOpened=0;chests=[];bomb=null;plantT=0;roundT=0;lossStreak=0;
   startBuy();}
+// affissi elite/boss (Megabonk): modificatori casuali, il colore del
+// giubbotto dice l'affisso principale. Elite 1 affisso (2 dal round 8),
+// boss sempre 2. Ogni affisso paga +50% di reward e +4 coins.
+const AFFIXES=[
+ {id:'swift',icon:'⚡',name:'Veloce',vest:'#22d3ee'},
+ {id:'armored',icon:'🛡️',name:'Corazzato',vest:'#94a3b8'},
+ {id:'explosive',icon:'💣',name:'Esplosivo',vest:'#f97316'},
+ {id:'regen',icon:'💚',name:'Rigenerante',vest:'#4ade80'},
+ {id:'berserk',icon:'🔥',name:'Furioso',vest:'#ef4444'}];
+function rollAffixes(n){const pool=[...AFFIXES],out=[];
+  while(out.length<n&&pool.length)
+    out.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0].id);
+  return out;}
+function applyAffixes(st,ids){ // st:{hp,sp,dmg,scale,acc} mutato in place
+  for(const id of ids){
+    if(id==='swift'){st.sp*=1.45;st.acc+=.06;}
+    else if(id==='armored'){st.hp*=1.35;st.scale*=1.12;st.sp*=.88;}
+    else if(id==='berserk'){st.dmg*=1.6;st.sp*=1.12;}
+    else if(id==='regen'){st.hp*=1.2;}}
+  return st;}
+function hasAffix(e,id){return !!(e.affixes&&e.affixes.includes(id));}
+function affixLabel(e){return (e.affixes||[]).map(id=>{
+  const a=AFFIXES.find(x=>x.id===id);return a?a.icon+' '+a.name:'';}).join(' ');}
 function startBuy(){phase='buy';phaseT=20;enemies=[];
   if(chests.length<3)spawnChests(3-chests.length); // nuove chest ogni round
   banner('🛒 Round '+(wave+1)+' — Buy time!');updateHud();}
@@ -619,10 +642,18 @@ function startWave(){wave++;phase='fight';sHorn();roundT=ROUND_TIME;bomb=null;pl
     let type='norm',hp=(70+wave*9)*diffMul(),sp=(rnd(2.6,3.4)+wave*.12)*(1+Math.min(.35,runTime/900)),dmg=(7+wave*.7)*(1+runTime/450),scale=1,acc=.3;
     if(boss&&i===0){type='boss';hp=950+wave*60;sp*=.55;dmg=20;scale=1.65;acc=.48;}
     else if(wave>=3&&i%5===4){type='elite';hp*=2.1;sp*=1.12;dmg*=1.5;scale=1.18;acc=.44;}
-    enemies.push({x,z,y:groundHeightAt(x,z,2),vy:0,hp,maxhp:hp,speed:sp,dmg,scale,type,acc,
+    const affixes=type==='boss'?rollAffixes(2)
+      :type==='elite'?rollAffixes(wave>=8&&Math.random()<.5?2:1):[];
+    if(affixes.length){const st=applyAffixes({hp,sp,dmg,scale,acc},affixes);
+      hp=st.hp;sp=st.sp;dmg=st.dmg;scale=st.scale;acc=st.acc;}
+    enemies.push({x,z,y:groundHeightAt(x,z,2),vy:0,hp,maxhp:hp,speed:sp,dmg,scale,type,acc,affixes,
+      vest:affixes.length?AFFIXES.find(a=>a.id===affixes[0]).vest:undefined,
       atk:rnd(.6,1.6),ph:rnd(0,7),flash:0,stuckT:0,lx:x,lz:z,side:1,steer:0,spawnT:.6,
       blindT:0,strafe:rnd(-1,1),strafeT:rnd(1,2.5),yaw:0,walkPh:rnd(0,7),moving:0});}
   banner(boss?'👑 BOSS — Round '+wave:'⚔ Round '+wave);
+  const aff=enemies.filter(e=>e.affixes&&e.affixes.length);
+  if(aff.length)feed('⭐ Affissi: '+aff.map(e=>
+    (e.type==='boss'?'BOSS ':'elite ')+affixLabel(e)).join(' · '));
   computeFlow(P.x,P.z);updateHud();}
 function waveCleared(how){
   const bonus=Math.round(((how==='bomb'?2300:2000)+wave*100)*up.moneyMul);
@@ -737,24 +768,39 @@ function popup(x,y,z,txt,color,scale){popups.push({x:x+rnd(-.35,.35),y,z,txt,col
 function spawnParts(x,y,z,color,n,spd){for(let i=0;i<n;i++){
   const a=rnd(0,6.28),e=rnd(-.5,1),v=rnd(.4,1)*(spd||3);
   parts.push({x,y,z,vx:Math.cos(a)*v,vy:e*v,vz:Math.sin(a)*v,t:0,life:rnd(.3,.7),color});}}
+function explodeAffix(e){ // affisso esplosivo: salta in aria morendo, a catena
+  booms.push({x:e.x,y:e.y+.8,z:e.z,t:0,kind:'he'});
+  noiseBurst(.5,.6,700);beep(55,.5,'sine',.3,-25);shake=Math.min(.8,shake+.35);
+  spawnParts(e.x,e.y+1,e.z,'#ff9f43',34,6.5);spawnParts(e.x,e.y+1,e.z,'#666',16,4);
+  feed('💣 L\'esplosivo salta in aria!');
+  for(const o of[...enemies]){if(!enemies.includes(o))continue;
+    const d=Math.hypot(o.x-e.x,o.z-e.z);
+    if(d<5)hitEnemy(o,Math.round(130*(1-d/6.5)),false,'he');}
+  for(const b of[...barrels])
+    if(Math.hypot(b.x-e.x,b.z-e.z)<5)damageBarrel(b,150);
+  const dp=Math.hypot(P.x-e.x,P.z-e.z);
+  if(dp<4.2)hurtPlayer(Math.round(34*(1-dp/5.5)),'un elite esplosivo');}
 function hitEnemy(e,dmg,head,src){
   const crit=Math.random()<up.crit;
-  const total=dmg*up.dmg*(head?2.2:1)*(crit?2:1);
+  const total=dmg*up.dmg*(head?2.2:1)*(crit?2:1)*(hasAffix(e,'armored')?.55:1); // corazzato: -45% danni
   e.hp-=total;e.flash=.12;hitmarkT=.14;
   spawnParts(e.x,e.y+1.4*e.scale,e.z,'#d92626',head?12:7,3.4);
   popup(e.x,e.y+(head?2.15:1.85)*e.scale,e.z,String(Math.round(total)),
     crit?'#ff9f43':head?'#ffd23f':'#ffffff',crit?1.7:head?1.35:1); // numeri di danno flottanti
   if(crit)popup(e.x,e.y+2.45*e.scale,e.z,'CRIT!','#ff9f43',1.2);
   if(e.hp<=0){enemies.splice(enemies.indexOf(e),1);kills++;hitmarkKill=true;
-    const reward=Math.round((e.type==='boss'?2500:(src in KILL_REWARD?KILL_REWARD[src]:300)*(e.type==='elite'?2:1))*up.moneyMul);
-    P.money+=reward;runCoins+=e.type==='boss'?25:e.type==='elite'?8:3;
+    const affN=e.affixes?e.affixes.length:0;
+    const reward=Math.round((e.type==='boss'?2500:(src in KILL_REWARD?KILL_REWARD[src]:300)*(e.type==='elite'?2:1))*up.moneyMul*(1+.5*affN));
+    P.money+=reward;runCoins+=(e.type==='boss'?25:e.type==='elite'?8:3)+affN*4;
     if(up.lifesteal)P.hp=Math.min(P.maxhp,P.hp+up.lifesteal);
     popup(e.x,e.y+2.5*e.scale,e.z,(src==='knife'?'🔪 +$':'+$')+reward,'#8dff6a',1.25);sKill();
     hitstopT=Math.max(hitstopT,head?.07:.04);fovKick=Math.min(.16,fovKick+(head?.09:.05));
     shake=Math.min(.6,shake+(head?.18:.1)); // juice: hitstop + FOV kick + shake sulla kill
-    feed((src==='knife'?'🔪 Coltellata a ':src==='barrel'?'🛢 Barile su ':src==='molotov'?'🔥 Molotov su ':'🎯 Hai eliminato ')+(e.type==='boss'?'il BOSS':e.type==='elite'?'un elite':'un soldato')+(head?' (headshot)':''));
+    feed((src==='knife'?'🔪 Coltellata a ':src==='barrel'?'🛢 Barile su ':src==='molotov'?'🔥 Molotov su ':'🎯 Hai eliminato ')+(e.type==='boss'?'il BOSS':e.type==='elite'?'un elite':'un soldato')
+      +(e.affixes&&e.affixes.length?' ['+affixLabel(e)+']':'')+(head?' (headshot)':''));
     spawnParts(e.x,e.y+1,e.z,'#b01a1a',26,4.5);
     spawnParts(e.x,e.y+1,e.z,'#ffd23f',10,3);
+    if(hasAffix(e,'explosive'))explodeAffix(e);
     if(enemies.length===0&&phase==='fight')waveCleared(bombExploding?'bomb':undefined);}
   else sHit();
   updateHud();}
@@ -1079,6 +1125,8 @@ function update(dt,now){
     e.flash=Math.max(0,e.flash-dt);
     if(e.spawnT>0){e.spawnT-=dt;continue;}
     e.blindT=Math.max(0,e.blindT-dt);
+    if(hasAffix(e,'regen')&&e.hp<e.maxhp) // rigenerante: 2.5% vita max/s
+      e.hp=Math.min(e.maxhp,e.hp+e.maxhp*.025*dt);
     const sees=d<34&&lineOfSight(e.x,e.y+1.6*e.scale,e.z,ex,ey,ez)&&e.blindT<=0;
     let vx=0,vz=0;
     const fire=zones.find(zn=>zn.kind==='molotov'&&Math.hypot(e.x-zn.x,e.z-zn.z)<zn.r+.6&&Math.abs(e.y-zn.y)<2.6);
@@ -1104,7 +1152,7 @@ function update(dt,now){
         if(e.grounded)e.vy=7;}
       e.stuckT=0;e.lx=e.x;e.lz=e.z;}
     e.atk-=dt;
-    if(sees&&e.atk<=0){e.atk=rnd(.85,1.5)*(e.type==='boss'?.6:1);
+    if(sees&&e.atk<=0){e.atk=rnd(.85,1.5)*(e.type==='boss'?.6:1)*(hasAffix(e,'berserk')?.62:1); // furioso spara più in fretta
       const gunY=e.y+1.35*e.scale;
       tracers.push({x1:e.x,y1:gunY,z1:e.z,x2:ex+rnd(-.5,.5),y2:ey+rnd(-.3,.3),z2:ez+rnd(-.5,.5),
         t:0,color:'#ff8a5a'});
@@ -1630,7 +1678,7 @@ if(typeof module!=='undefined')module.exports={P,genMap,navReachable,groundHeigh
   get roundT(){return roundT;},set roundT(v){roundT=v;},
   get lossStreak(){return lossStreak;},get plantT(){return plantT;},
   get familiars(){return familiars;},updateFamiliars,syncFamiliars,
-  render,rebuildStatic,adaptQuality,
+  render,rebuildStatic,adaptQuality,AFFIXES,rollAffixes,applyAffixes,hasAffix,affixLabel,explodeAffix,
   get staticCount(){return staticCount;},get vn(){return vn;},get frameVerts(){return frameVerts;},
   get dprCap(){return dprCap;},get fpsEMA(){return fpsEMA;}};
 </script>
