@@ -113,7 +113,7 @@ const sReload=()=>{beep(300,.06,'square',.1);setTimeout(()=>beep(460,.06,'square
 
 // ---------- stato ----------
 const P={x:1.6,y:1.6,a:0.6,hp:100,ammo:12,score:0};
-let enemies=[],drops=[],weapon=1,wave=0,playing=false,over=false,waveTimer=0,recoil=0,flash=0,hurtFx=0,lastShot=0,reloading=0,firing=false,paused=false;
+let enemies=[],drops=[],weapon=1,wave=0,playing=false,over=false,waveTimer=0,recoil=0,flash=0,hurtFx=0,lastShot=0,reloading=0,firing=false,paused=false,invuln=0;
 const keys={};
 const SPAWNS=[[14.5,1.5],[14.5,14.5],[1.5,14.5],[8.5,1.5],[14.5,8.5],[1.5,8.5],[8.5,14.5],[11.5,12.5]];
 function banner(t){const b=document.getElementById('banner');b.textContent=t;b.style.opacity=1;setTimeout(()=>b.style.opacity=0,1800);}
@@ -239,6 +239,7 @@ function moveActor(o,dx,dy,r){if(!solid(o.x+dx+Math.sign(dx)*r,o.y))o.x+=dx;
   if(!solid(o.x,o.y+dy+Math.sign(dy)*r))o.y+=dy;}
 function update(dt,now){
   if(reloading>0){reloading-=dt;if(reloading<=0){P.ammo=12;updateHud();}}
+  invuln=Math.max(0,invuln-dt);
   recoil=Math.max(0,recoil-dt*7);flash=Math.max(0,flash-dt*14);hurtFx=Math.max(0,hurtFx-dt*2.4);
   document.getElementById('hurt').style.opacity=hurtFx;
   if(!playing||over||paused)return;
@@ -266,7 +267,7 @@ function update(dt,now){
       e.stuckT+=dt;
       if(e.stuckT>1.2){if(Math.hypot(e.x-e.lx,e.y-e.ly)<.08){e.steer=.7;e.side*=-1;}
         e.stuckT=0;e.lx=e.x;e.ly=e.y;}}
-    else{e.atk-=dt;if(e.atk<=0){e.atk=.95;P.hp-=e.dmg;hurtFx=1;sHurt();updateHud();
+    else{e.atk-=dt;if(e.atk<=0){e.atk=.95;if(invuln<=0){invuln=.35;P.hp-=e.dmg;hurtFx=1;sHurt();updateHud();}
       if(P.hp<=0){over=true;playing=false;document.exitPointerLock&&document.exitPointerLock();
         let bestScore=0;try{bestScore=+localStorage.getItem('fps-progresso-best')||0;
           if(P.score>bestScore){bestScore=P.score;localStorage.setItem('fps-progresso-best',bestScore);}}catch(err){}
