@@ -41,6 +41,9 @@
   .cards{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;max-width:660px}
   .card{width:176px;padding:16px 12px;border:3px solid rgba(255,210,63,.85);border-radius:16px;background:rgba(16,26,38,.92);cursor:pointer}
   .card:hover,.card:active{background:rgba(34,52,74,.95)}
+  .card.devil{border-color:rgba(255,60,60,.9);background:rgba(38,10,14,.94)}
+  .card.devil:hover,.card.devil:active{background:rgba(64,16,22,.96)}
+  .card.devil .nm{color:#ff6b6b}
   .card .ic{font-size:38px}.card .nm{font-weight:800;margin:6px 0 4px;color:#ffd23f}.card .ds{font-size:13px;color:#d8e8f2;line-height:1.4}
   .shop{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;max-width:640px;width:100%}
   .item{padding:12px;border:3px solid rgba(141,255,106,.6);border-radius:14px;background:rgba(12,30,20,.92);cursor:pointer;text-align:left}
@@ -76,7 +79,7 @@
 
 <div id="start" class="overlay">
   <h1>🎯 Counter Progresso 3D</h1>
-  <p>FPS 3D vero, stile Krunker × Counter-Strike, anima roguelike: arena a blocchi nuova a ogni run, salta sui tetti, scivola, compra armi tra un round e l'altro e scegli 1 upgrade su 3. Se cadi, la run finisce: i 🪙 Progresso Coins restano per i vantaggi permanenti.<br><br>
+  <p>FPS 3D vero, stile Krunker × Counter-Strike, anima roguelike: arena a blocchi nuova a ogni run, salta sui tetti, scivola, compra armi tra un round e l'altro e scegli 1 upgrade su 3 (o il 😈 devil deal: potere vero pagato in vita massima; certe coppie di upgrade sbloccano sinergie). Se cadi, la run finisce: i 🪙 Progresso Coins restano per i vantaggi permanenti.<br><br>
   Desktop: WASD · mouse · click spara · destro mira (AWP = mirino) · Spazio salta · C scivola · Shift corri · B compra · G granata · F flashbang · R ricarica · 1-5 armi · 6/V coltello (kill = +$700, destro = affondo pesante, alle spalle = x2)<br>
   Telefono: joystick · trascina per guardare · FUOCO · ⬆ salta · 🎯 mira · 🛒 compra · 🧨 granata · 🔪 coltello</p>
   <div id="metaBox"></div>
@@ -397,6 +400,32 @@ const UPGRADES=[
  {id:'armor',icon:'🛡',name:'Piastre rinforzate',ds:'Armatura a 100',apply:()=>P.armor=100},
  {id:'nade',icon:'🧨',name:'Zaino esplosivo',ds:'+2 granate HE e +1 flash',apply:()=>{he+=2;flashN+=1;}},
  {id:'jump',icon:'🦘',name:'Gambe a molla',ds:'Salti più alti, doppio salto',apply:()=>up.doubleJump=true}];
+// Binding of Isaac: devil deal = upgrade forte pagato in vita massima, per sempre (nella run)
+const DEVILS=[
+ {id:'devil_dmg',icon:'😈',name:'Patto di sangue',cost:25,ds:'+60% danni a tutte le armi',apply:()=>up.dmg*=1.6},
+ {id:'devil_multi',icon:'👹',name:'Bocca dell\'inferno',cost:30,ds:'+2 proiettili a ogni sparo',apply:()=>up.multishot+=2},
+ {id:'devil_crit',icon:'🩸',name:'Occhio del diavolo',cost:20,ds:'+35% probabilità di critico x2',apply:()=>up.crit+=.35},
+ {id:'devil_speed',icon:'🦇',name:'Ali di pipistrello',cost:20,ds:'+35% velocità e doppio salto',apply:()=>{up.speed*=1.35;up.doubleJump=true;}}];
+// Sinergie: coppie di upgrade che insieme danno un bonus extra, una volta per run
+const SYNERGIES=[
+ {id:'syn_rain',a:'crit',b:'multi',name:'🌧 Pioggia critica',ds:'+10% critico',apply:()=>up.crit+=.10},
+ {id:'syn_blood',a:'leech',b:'regen',name:'🧛 Sangue verde',ds:'+4 vampirismo, +1 regen/s',apply:()=>{up.lifesteal+=4;up.regen+=1;}},
+ {id:'syn_parkour',a:'speed',b:'jump',name:'🏃 Parkour',ds:'+10% velocità',apply:()=>up.speed*=1.10},
+ {id:'syn_killer',a:'dmg',b:'money',name:'💼 Contratto killer',ds:'+10% danni, +25% soldi',apply:()=>{up.dmg*=1.10;up.moneyMul*=1.25;}},
+ {id:'syn_bunker',a:'hp',b:'armor',name:'🏰 Bunker',ds:'+20 vita max, armatura a 100',apply:()=>{P.maxhp+=20;P.hp=Math.min(P.maxhp,P.hp+20);P.armor=100;}}];
+let upCount={},synDone={};
+function checkSynergies(){const got=[];
+  for(const sy of SYNERGIES){if(synDone[sy.id])continue;
+    if(upCount[sy.a]&&upCount[sy.b]){synDone[sy.id]=1;sy.apply();got.push(sy);
+      feed('✨ SINERGIA: '+sy.name+' ('+sy.ds+')');}}
+  return got;}
+function takeUpgrade(u){u.apply();upCount[u.id]=(upCount[u.id]||0)+1;
+  const got=checkSynergies();updateHud();return got;}
+function takeDevil(d){if(P.maxhp-d.cost<40)return false; // mai scendere sotto 40 vita max
+  P.maxhp-=d.cost;P.hp=Math.min(P.hp,P.maxhp);d.apply();
+  upCount[d.id]=(upCount[d.id]||0)+1;
+  feed('😈 Devil deal: '+d.name+' (-'+d.cost+' vita max)');
+  beep(140,.5,'sawtooth',.16,-70);updateHud();return true;}
 
 // ================= stato =================
 const P={x:0,y:0,z:8,yaw:Math.PI,pitch:0,vy:0,hp:100,maxhp:100,armor:0,money:800,
@@ -433,6 +462,7 @@ function newRun(){
   P.money=800+(meta.perks.money?700:0);
   owned={usp:true,knife:true};mags={usp:12,knife:1};weapon='usp';he=1;flashN=1;swingT=0;lastKnife=0;
   up={dmg:1,speed:1,crit:.05,lifesteal:0,multishot:0,regen:0,moneyMul:1,doubleJump:false};
+  upCount={};synDone={};
   enemies=[];parts=[];tracers=[];grenades=[];booms=[];popups=[];
   wave=0;kills=0;shots=0;hits=0;runCoins=0;over=false;startAt=performance.now();
   startBuy();}
@@ -465,13 +495,26 @@ function showDraft(){
   $('draftInfo').textContent='Round '+wave+' vinto. Scegli il tuo potenziamento per il prossimo round:';
   const n=meta.perks.choice?4:3;
   const picks=[...UPGRADES].sort(()=>Math.random()-.5).slice(0,n);
+  const devil=DEVILS[Math.floor(Math.random()*DEVILS.length)];
+  const devilOk=P.maxhp-devil.cost>=40;
+  $('draftInfo').textContent+=' Coppie giuste = sinergia ✨.';
   $('draftCards').innerHTML=picks.map((u,i)=>
     '<div class="card" data-up="'+u.id+'"><div class="ic">'+u.icon+'</div><div class="nm">'+u.name+
-    '</div><div class="ds">'+u.ds+'</div><div class="ds" style="margin-top:6px;color:#9db8c8">tasto '+(i+1)+'</div></div>').join('');
+    '</div><div class="ds">'+u.ds+'</div><div class="ds" style="margin-top:6px;color:#9db8c8">tasto '+(i+1)+'</div></div>').join('')+
+    '<div class="card devil" data-devil="'+devil.id+'"><div class="ic">'+devil.icon+'</div><div class="nm">'+devil.name+'</div>'+
+    '<div class="ds">'+devil.ds+'<br><b style="color:#ff6b6b">Prezzo: -'+devil.cost+' vita massima</b>'+
+    (devilOk?'':'<br>(vita max troppo bassa)')+'</div>'+
+    '<div class="ds" style="margin-top:6px;color:#9db8c8">tasto '+(n+1)+' · devil deal 😈</div></div>';
   $('draft').classList.remove('hidden');
   document.exitPointerLock&&document.exitPointerLock();
+  $('draftCards').querySelectorAll('[data-devil]').forEach(el=>el.addEventListener('click',()=>{
+    const d=DEVILS.find(x=>x.id===el.dataset.devil);
+    if(!takeDevil(d)){banner('😈 Il diavolo rifiuta: vita max troppo bassa');return;}
+    $('draft').classList.add('hidden');sBuy();startBuy();
+    if(!document.body.classList.contains('touch'))cv.requestPointerLock&&cv.requestPointerLock();
+  }));
   $('draftCards').querySelectorAll('[data-up]').forEach(el=>el.addEventListener('click',()=>{
-    const u=UPGRADES.find(x=>x.id===el.dataset.up);u.apply();
+    const u=UPGRADES.find(x=>x.id===el.dataset.up);takeUpgrade(u);
     $('draft').classList.add('hidden');sBuy();startBuy();
     if(!document.body.classList.contains('touch'))cv.requestPointerLock&&cv.requestPointerLock();
   }));
@@ -983,7 +1026,7 @@ let joyVec={x:0,y:0},joyId=null,lookId=null,lookX=0,lookY=0;
 addEventListener('keydown',e=>{keys[e.code]=true;
   if(e.target&&e.target.tagName==='INPUT')return;
   if(phase==='draft'){const cards=$('draftCards').children;
-    const idx={'Digit1':0,'Digit2':1,'Digit3':2,'Digit4':3}[e.code];
+    const idx={'Digit1':0,'Digit2':1,'Digit3':2,'Digit4':3,'Digit5':4}[e.code];
     if(idx!==undefined&&cards[idx])cards[idx].click();return;}
   if(e.code==='KeyR')reload();
   if(e.code==='KeyB'&&playing)toggleBuy();
@@ -1221,6 +1264,8 @@ requestAnimationFrame(loop);
 if(typeof module!=='undefined')module.exports={P,genMap,navReachable,groundHeightAt,blockedAt,
   rayBox,rayWorld,lineOfSight,newRun,startWave,shoot,update,begin,buyItem,hitEnemy,
   hurtPlayer,throwNade,explode,jump,knifeAttack,swapWeapon,UPGRADES,WEAPONS,meta,
+  DEVILS,SYNERGIES,takeUpgrade,takeDevil,
+  get upCount(){return upCount;},get synDone(){return synDone;},
   get colliders(){return colliders;},
   get enemies(){return enemies;},set enemies(v){enemies=v;},
   get wave(){return wave;},get phase(){return phase;},
