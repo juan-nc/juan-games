@@ -178,7 +178,7 @@ const WEAPONS={1:{name:'Pistola',icon:'🔫',rate:190,mag:12,dmg:34,pellets:1,sp
   3:{name:'Mitra',icon:'⚙️',rate:105,mag:30,dmg:13,pellets:1,spread:.025},
   4:{name:'Granate',icon:'🧨',rate:900,mag:3,dmg:120,pellets:0,spread:0}};
 const P={x:1.6,y:1.6,a:0.6,hp:100,score:0,mags:{1:12,2:6,3:30,4:3}};
-let enemies=[],drops=[],grenades=[],booms=[],popups=[],hitmarkT=0,killMarkT=0,weapon=1,wave=0,playing=false,over=false,waveTimer=0,recoil=0,flash=0,hurtFx=0,lastShot=0,reloading=0,firing=false,paused=false,invuln=0;
+let enemies=[],drops=[],grenades=[],booms=[],popups=[],hitmarkT=0,killMarkT=0,weapon=1,wave=0,playing=false,over=false,waveTimer=0,recoil=0,flash=0,hurtFx=0,lastShot=0,reloading=0,reloadTotal=1,firing=false,paused=false,invuln=0;
 let hurtDir=0,hurtDirT=0,combo=0,comboT=0,maxCombo=0,kills=0,shots=0,hits=0,deaths=0,startAt=0,rapidT=0,shieldT=0,dashT=0,dashCd=0,dashDx=0,dashDy=0,sens=1,colW=2;
 const keys={};
 const SPAWNS=[[14.5,1.5],[14.5,14.5],[1.5,14.5],[8.5,1.5],[14.5,8.5],[1.5,8.5],[8.5,14.5],[11.5,12.5]];
@@ -277,7 +277,8 @@ function explode(gr){booms.push({x:gr.x,y:gr.y,t:0});noiseBurst(.5,.6);beep(60,.
   const ds=Math.hypot(P.x-gr.x,P.y-gr.y);
   if(ds<1.6&&shieldT<=0){P.hp-=25;hurtFx=1;updateHud();if(P.hp<=0)die('la tua granata','');}}
 function reload(){if(weapon===4){if(P.mags[4]===0)banner('🧨 Granate finite! Cerca un drop 🔋');return;}
-  if(reloading>0||P.mags[weapon]===WEAPONS[weapon].mag)return;reloading=weapon===3?1.4:1.1;sReload();updateHud();}
+  if(reloading>0||P.mags[weapon]===WEAPONS[weapon].mag)return;reloading=reloadTotal=weapon===3?1.4:1.1;sReload();updateHud();}
+function reloadFrac(){return reloading>0?Math.max(0,Math.min(1,1-reloading/reloadTotal)):0;}
 function swapWeapon(n){weapon=n||weapon%4+1;reloading=0;banner(WEAPONS[weapon].icon+' '+WEAPONS[weapon].name);updateHud();}
 
 // ---------- multiplayer (MQTT su broker pubblico gratuito) ----------
@@ -653,7 +654,9 @@ function render(now){
     ctx.strokeStyle='rgba(255,60,60,'+(hurtDirT*.9)+')';ctx.lineWidth=9;ctx.lineCap='round';
     ctx.beginPath();ctx.arc(W/2,H/2,R,rel-.45,rel+.45);ctx.stroke();}
   if(reloading>0){ctx.fillStyle='#eee';ctx.font='700 20px system-ui';ctx.textAlign='center';
-    ctx.fillText('Ricarica…',W/2,H*.68);}
+    ctx.fillText('Ricarica…',W/2,H*.68);
+    ctx.fillStyle='rgba(255,255,255,.25)';ctx.fillRect(W/2-60,H*.68+12,120,6);
+    ctx.fillStyle='#2ee6a8';ctx.fillRect(W/2-60,H*.68+12,120*reloadFrac(),6);}
   if(dashCd>0&&playing){ctx.fillStyle='rgba(255,233,168,.85)';ctx.font='700 13px system-ui';ctx.textAlign='center';
     ctx.fillText('⚡ scatto tra '+dashCd.toFixed(1)+'s',W/2,H-14);}
 }
@@ -691,7 +694,7 @@ if(typeof module!=='undefined')module.exports={P,MAP,castRay,startWave,shoot,upd
   get over(){return over;},get combo(){return combo;},
   get grenades(){return grenades;},explode,setMapVariant,xformPt,
   get mapVariant(){return mapVariant;},get ACH(){return ACH;},parseRoom,comboTitle,addScore,comboFrac,
-  get kills(){return kills;},get killMarkT(){return killMarkT;},get deaths(){return deaths;},
+  get kills(){return kills;},get killMarkT(){return killMarkT;},reload,reloadFrac,get deaths(){return deaths;},
   set mpOn(v){mpOn=v;},get mpOn(){return mpOn;},
   set shieldT(v){shieldT=v;},set invuln(v){invuln=v;}};
 </script>
