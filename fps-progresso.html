@@ -179,7 +179,7 @@ const WEAPONS={1:{name:'Pistola',icon:'🔫',rate:190,mag:12,dmg:34,pellets:1,sp
   4:{name:'Granate',icon:'🧨',rate:900,mag:3,dmg:120,pellets:0,spread:0}};
 const P={x:1.6,y:1.6,a:0.6,hp:100,score:0,mags:{1:12,2:6,3:30,4:3}};
 let enemies=[],drops=[],grenades=[],booms=[],popups=[],hitmarkT=0,killMarkT=0,weapon=1,wave=0,playing=false,over=false,waveTimer=0,recoil=0,flash=0,hurtFx=0,lastShot=0,reloading=0,reloadTotal=1,firing=false,paused=false,invuln=0;
-let hurtDir=0,hurtDirT=0,combo=0,comboT=0,maxCombo=0,kills=0,shots=0,hits=0,deaths=0,startAt=0,rapidT=0,shieldT=0,dashT=0,dashCd=0,dashDx=0,dashDy=0,sens=1,colW=2;
+let hurtDir=0,hurtDirT=0,combo=0,comboT=0,maxCombo=0,kills=0,shots=0,hits=0,deaths=0,startAt=0,rapidT=0,shieldT=0,dashT=0,dashCd=0,dashReadyT=0,dashDx=0,dashDy=0,sens=1,colW=2;
 const keys={};
 const SPAWNS=[[14.5,1.5],[14.5,14.5],[1.5,14.5],[8.5,1.5],[14.5,8.5],[1.5,8.5],[8.5,14.5],[11.5,12.5]];
 function banner(t){const b=$('banner');b.textContent=t;b.style.opacity=1;clearTimeout(banner._t);banner._t=setTimeout(()=>b.style.opacity=0,1800);}
@@ -198,7 +198,7 @@ function startWave(n){wave=n;const boss=n%5===0;
   if(n>=10)achieve('wave10','Ondata 10 raggiunta');
   banner(boss?'👹 BOSS — Ondata '+n:'🌊 Ondata '+n);updateHud();}
 function reset(){setMapVariant(0);P.x=1.6;P.y=1.6;P.a=0.6;P.hp=100;P.score=0;P.mags={1:12,2:6,3:30,4:3};over=false;reloading=0;drops=[];grenades=[];booms=[];popups=[];weapon=1;
-  combo=0;maxCombo=0;kills=0;shots=0;hits=0;deaths=0;rapidT=0;shieldT=0;dashT=0;dashCd=0;invuln=0;startAt=performance.now();startWave(1);}
+  combo=0;maxCombo=0;kills=0;shots=0;hits=0;deaths=0;rapidT=0;shieldT=0;dashT=0;dashCd=0;dashReadyT=0;invuln=0;startAt=performance.now();startWave(1);}
 function ammoLow(){return reloading<=0&&P.mags[weapon]<=Math.ceil(WEAPONS[weapon].mag*.25);}
 function updateHud(){$('hHealth').textContent='❤ '+Math.max(0,Math.ceil(P.hp))+(shieldT>0?' 🛡':'');
   $('hWave').textContent='🌊 Ondata '+wave+(enemies.length?' · 👻 '+enemies.length:'');
@@ -492,7 +492,8 @@ function update(dt,now){
   if(reloading>0){reloading-=dt;if(reloading<=0){P.mags[weapon]=WEAPONS[weapon].mag;updateHud();}}
   invuln=Math.max(0,invuln-dt);rapidT=Math.max(0,rapidT-dt);
   if(shieldT>0){shieldT-=dt;if(shieldT<=0)updateHud();}
-  dashCd=Math.max(0,dashCd-dt);
+  if(dashCd>0){dashCd-=dt;if(dashCd<=0){dashCd=0;dashReadyT=.9;beep(880,.08,'sine',.07);}}
+  dashReadyT=Math.max(0,dashReadyT-dt);
   if(comboT>0){comboT-=dt;if(comboT<=0){combo=0;updateHud();}}
   $('comboBar').style.opacity=combo>=2?1:0;$('comboFill').style.width=(comboFrac()*100)+'%';
   recoil=Math.max(0,recoil-dt*7);flash=Math.max(0,flash-dt*14);hurtFx=Math.max(0,hurtFx-dt*2.4);hurtDirT=Math.max(0,hurtDirT-dt*1.6);hitmarkT=Math.max(0,hitmarkT-dt);killMarkT=Math.max(0,killMarkT-dt);
@@ -660,8 +661,9 @@ function render(now){
     ctx.fillText('Ricarica…',W/2,H*.68);
     ctx.fillStyle='rgba(255,255,255,.25)';ctx.fillRect(W/2-60,H*.68+12,120,6);
     ctx.fillStyle='#2ee6a8';ctx.fillRect(W/2-60,H*.68+12,120*reloadFrac(),6);}
-  if(dashCd>0&&playing){ctx.fillStyle='rgba(255,233,168,.85)';ctx.font='700 13px system-ui';ctx.textAlign='center';
-    ctx.fillText('⚡ scatto tra '+dashCd.toFixed(1)+'s',W/2,H-14);}
+  if(playing&&(dashCd>0||dashReadyT>0)){ctx.font='700 13px system-ui';ctx.textAlign='center';
+    ctx.fillStyle=dashCd>0?'rgba(255,233,168,.85)':'rgba(126,231,135,.95)';
+    ctx.fillText(dashCd>0?'⚡ scatto tra '+dashCd.toFixed(1)+'s':'⚡ scatto pronto!',W/2,H-14);}
 }
 const mapCv=$('map'),mapCtx=mapCv.getContext('2d');
 function drawMap(){const s=112/MW;mapCtx.clearRect(0,0,112,112);
@@ -697,7 +699,7 @@ if(typeof module!=='undefined')module.exports={P,MAP,castRay,startWave,shoot,upd
   get over(){return over;},get combo(){return combo;},
   get grenades(){return grenades;},explode,setMapVariant,xformPt,
   get mapVariant(){return mapVariant;},get ACH(){return ACH;},parseRoom,comboTitle,addScore,comboFrac,
-  get kills(){return kills;},get killMarkT(){return killMarkT;},reload,reloadFrac,ammoLow,updateHud,get deaths(){return deaths;},
+  get kills(){return kills;},get killMarkT(){return killMarkT;},reload,reloadFrac,ammoLow,updateHud,get dashReadyT(){return dashReadyT;},get dashCd(){return dashCd;},get deaths(){return deaths;},
   set mpOn(v){mpOn=v;},get mpOn(){return mpOn;},
   set shieldT(v){shieldT=v;},set invuln(v){invuln=v;}};
 </script>
