@@ -15,7 +15,7 @@
   .bigbtn:active{background:#7ee787;color:#07130a}
   .hidden{display:none!important}
   #hud{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;padding:10px 14px;font-size:18px;font-weight:700;text-shadow:0 1px 3px #000;z-index:3;pointer-events:none}
-  #mpInfo{position:absolute;top:38px;left:0;right:0;text-align:center;font-size:13px;color:#9fd8ff;text-shadow:0 1px 3px #000;z-index:3;pointer-events:none}
+  #mpInfo{position:absolute;top:38px;left:0;right:132px;text-align:center;font-size:13px;color:#9fd8ff;text-shadow:0 1px 3px #000;z-index:3;pointer-events:none}
   #banner{position:absolute;top:22%;left:0;right:0;text-align:center;font-size:34px;font-weight:800;color:#7ee787;text-shadow:0 0 16px rgba(126,231,135,.7);z-index:3;pointer-events:none;opacity:0;transition:opacity .3s}
   #cross{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:26px;color:#7ee787;text-shadow:0 0 6px #000;z-index:3;pointer-events:none}
   #hurt{position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 55%,rgba(255,0,0,.55));opacity:0;z-index:2;pointer-events:none}
@@ -189,7 +189,7 @@ function startWave(n){wave=n;const boss=n%5===0;
 function reset(){setMapVariant(0);P.x=1.6;P.y=1.6;P.a=0.6;P.hp=100;P.score=0;P.mags={1:12,2:6,3:30,4:3};over=false;reloading=0;drops=[];grenades=[];booms=[];popups=[];weapon=1;
   combo=0;maxCombo=0;kills=0;shots=0;hits=0;deaths=0;rapidT=0;shieldT=0;dashT=0;dashCd=0;invuln=0;startAt=performance.now();startWave(1);}
 function updateHud(){$('hHealth').textContent='❤ '+Math.max(0,Math.ceil(P.hp))+(shieldT>0?' 🛡':'');
-  $('hWave').textContent='🌊 Ondata '+wave;
+  $('hWave').textContent='🌊 Ondata '+wave+(enemies.length?' · 👻 '+enemies.length:'');
   $('hScore').textContent='⭐ '+P.score+(combo>=2?' 🔥x'+combo:'');
   $('hAmmo').textContent=WEAPONS[weapon].icon+' '+(reloading>0?'…':P.mags[weapon]);}
 function popup(x,y,txt){popups.push({x,y,txt,t:0});}
