@@ -36,6 +36,7 @@
   #adsBtn{right:36px;bottom:204px;width:58px;height:58px;background:rgba(20,60,110,.55);font-size:20px}
   #buyBtn{right:110px;bottom:196px;width:58px;height:58px;background:rgba(30,160,70,.55);font-size:20px}
   #nadeBtn{left:146px;bottom:96px;width:58px;height:58px;background:rgba(230,160,20,.55);font-size:20px}
+  #knifeBtn{right:118px;bottom:268px;width:58px;height:58px;background:rgba(120,90,200,.55);font-size:22px}
   #muteBtn{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);z-index:5;background:rgba(10,20,30,.55);border:1px solid rgba(255,255,255,.5);border-radius:8px;color:#fff;font-size:16px;padding:4px 10px;cursor:pointer}
   .cards{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;max-width:660px}
   .card{width:176px;padding:16px 12px;border:3px solid rgba(255,210,63,.85);border-radius:16px;background:rgba(16,26,38,.92);cursor:pointer}
@@ -62,13 +63,14 @@
 <button class="tbtn" id="adsBtn">🎯</button>
 <button class="tbtn" id="buyBtn">🛒</button>
 <button class="tbtn" id="nadeBtn">🧨</button>
+<button class="tbtn" id="knifeBtn">🔪</button>
 <button id="muteBtn">🔊</button>
 
 <div id="start" class="overlay">
   <h1>🎯 Counter Progresso 3D</h1>
   <p>FPS 3D vero, stile Krunker × Counter-Strike, anima roguelike: arena a blocchi nuova a ogni run, salta sui tetti, scivola, compra armi tra un round e l'altro e scegli 1 upgrade su 3. Se cadi, la run finisce: i 🪙 Progresso Coins restano per i vantaggi permanenti.<br><br>
-  Desktop: WASD · mouse · click spara · destro mira (AWP = mirino) · Spazio salta · C scivola · Shift corri · B compra · G granata · F flashbang · R ricarica · 1-5 armi<br>
-  Telefono: joystick · trascina per guardare · FUOCO · ⬆ salta · 🎯 mira · 🛒 compra · 🧨 granata</p>
+  Desktop: WASD · mouse · click spara · destro mira (AWP = mirino) · Spazio salta · C scivola · Shift corri · B compra · G granata · F flashbang · R ricarica · 1-5 armi · 6/V coltello (kill = +$700, destro = affondo pesante, alle spalle = x2)<br>
+  Telefono: joystick · trascina per guardare · FUOCO · ⬆ salta · 🎯 mira · 🛒 compra · 🧨 granata · 🔪 coltello</p>
   <div id="metaBox"></div>
   <div class="sensrow">Sensibilità <input type="range" id="sens" min="50" max="200" value="100"></div>
   <button class="bigbtn" id="playBtn">▶ Nuova run</button>
@@ -321,7 +323,8 @@ const WEAPONS={
  mp5:{name:'MP5',icon:'⚙️',price:1500,rate:95,mag:30,dmg:17,pellets:1,spread:.03,auto:true,zoom:1.25},
  ak:{name:'AK-47',icon:'🔥',price:2700,rate:130,mag:30,dmg:34,pellets:1,spread:.022,auto:true,zoom:1.3},
  nova:{name:'Nova',icon:'💥',price:1200,rate:800,mag:6,dmg:11,pellets:8,spread:.09,auto:false,zoom:1.15},
- awp:{name:'AWP',icon:'🎯',price:4750,rate:1450,mag:5,dmg:115,pellets:1,spread:.001,auto:false,zoom:3.2}};
+ awp:{name:'AWP',icon:'🎯',price:4750,rate:1450,mag:5,dmg:115,pellets:1,spread:.001,auto:false,zoom:3.2},
+ knife:{name:'Coltello',icon:'🔪',price:0,rate:380,mag:1,dmg:55,pellets:1,spread:0,auto:false,zoom:1,melee:true}};
 const SHOP=[
  {id:'mp5',kind:'weapon'},{id:'ak',kind:'weapon'},{id:'nova',kind:'weapon'},{id:'awp',kind:'weapon'},
  {id:'armor',kind:'item',name:'Armatura + Elmetto',icon:'🛡',price:1000,ds:'Assorbe il 50% dei danni'},
@@ -345,7 +348,8 @@ const UPGRADES=[
 const P={x:0,y:0,z:8,yaw:Math.PI,pitch:0,vy:0,hp:100,maxhp:100,armor:0,money:800,
   grounded:true,sliding:0,jumps:0};
 let enemies=[],parts=[],tracers=[],grenades=[],booms=[],popups=[];
-let owned={usp:true},mags={usp:12},weapon='usp',he=1,flashN=1;
+let owned={usp:true,knife:true},mags={usp:12,knife:1},weapon='usp',he=1,flashN=1;
+let swingT=0,lastKnife=0;
 let wave=0,playing=false,over=false,paused=false,phase='menu',phaseT=0;
 let recoil=0,flash=0,hurtFx=0,hitmarkT=0,hitmarkKill=false,lastShot=0,reloading=0,firing=false,ads=false;
 let kills=0,shots=0,hits=0,runCoins=0,startAt=0,sens=1;
@@ -363,7 +367,7 @@ function updateHud(){
   $('hAr').textContent='🛡 '+Math.max(0,Math.ceil(P.armor));
   $('hMoney').textContent='$'+P.money;
   const w=WEAPONS[weapon];
-  $('hAmmo').textContent=w.icon+' '+(reloading>0?'…':mags[weapon])+' / '+w.mag;
+  $('hAmmo').textContent=w.melee?w.icon+' ∞ (V/6, kill +$700)':w.icon+' '+(reloading>0?'…':mags[weapon])+' / '+w.mag;
   $('hudTop').textContent=phase==='buy'?('🛒 Buy time — Round '+(wave+1)+' tra '+Math.ceil(phaseT)+'s (B per comprare)')
     :phase==='fight'?('⚔ Round '+wave+' · 👻 '+enemies.length+' nemici')
     :phase==='draft'?'🃏 Scegli un upgrade':'';}
@@ -373,7 +377,7 @@ function newRun(){
   P.maxhp=100+(meta.perks.hp?25:0);P.hp=P.maxhp;
   P.armor=meta.perks.armor?50:0;
   P.money=800+(meta.perks.money?700:0);
-  owned={usp:true};mags={usp:12};weapon='usp';he=1;flashN=1;
+  owned={usp:true,knife:true};mags={usp:12,knife:1};weapon='usp';he=1;flashN=1;swingT=0;lastKnife=0;
   up={dmg:1,speed:1,crit:.05,lifesteal:0,multishot:0,regen:0,moneyMul:1,doubleJump:false};
   enemies=[];parts=[];tracers=[];grenades=[];booms=[];popups=[];
   wave=0;kills=0;shots=0;hits=0;runCoins=0;over=false;startAt=performance.now();
@@ -482,24 +486,47 @@ function popup(x,y,z,txt,color){popups.push({x,y,z,txt,color:color||'#ffd23f',t:
 function spawnParts(x,y,z,color,n,spd){for(let i=0;i<n;i++){
   const a=rnd(0,6.28),e=rnd(-.5,1),v=rnd(.4,1)*(spd||3);
   parts.push({x,y,z,vx:Math.cos(a)*v,vy:e*v,vz:Math.sin(a)*v,t:0,life:rnd(.3,.7),color});}}
-function hitEnemy(e,dmg,head){
+function hitEnemy(e,dmg,head,src){
   const crit=Math.random()<up.crit;
   const total=dmg*up.dmg*(head?2.2:1)*(crit?2:1);
   e.hp-=total;e.flash=.12;hitmarkT=.14;
   spawnParts(e.x,e.y+1.4*e.scale,e.z,'#d92626',head?12:7,3.4);
   if(crit)popup(e.x,e.y+2.2*e.scale,e.z,'CRIT!','#ff9f43');
   if(e.hp<=0){enemies.splice(enemies.indexOf(e),1);kills++;hitmarkKill=true;
-    const reward=Math.round((e.type==='boss'?2500:e.type==='elite'?600:300)*up.moneyMul);
+    const reward=Math.round(((e.type==='boss'?2500:e.type==='elite'?600:300)+(src==='knife'?700:0))*up.moneyMul);
     P.money+=reward;runCoins+=e.type==='boss'?25:e.type==='elite'?8:3;
     if(up.lifesteal)P.hp=Math.min(P.maxhp,P.hp+up.lifesteal);
-    popup(e.x,e.y+2*e.scale,e.z,'+$'+reward,'#8dff6a');sKill();
-    feed('🎯 Hai eliminato '+(e.type==='boss'?'il BOSS':e.type==='elite'?'un elite':'un soldato')+(head?' (headshot)':''));
+    popup(e.x,e.y+2*e.scale,e.z,(src==='knife'?'🔪 +$':'+$')+reward,'#8dff6a');sKill();
+    feed((src==='knife'?'🔪 Coltellata a ':'🎯 Hai eliminato ')+(e.type==='boss'?'il BOSS':e.type==='elite'?'un elite':'un soldato')+(head?' (headshot)':''));
     spawnParts(e.x,e.y+1,e.z,'#b01a1a',26,4.5);
     spawnParts(e.x,e.y+1,e.z,'#ffd23f',10,3);
     if(enemies.length===0&&phase==='fight')waveCleared();}
   else sHit();
   updateHud();}
+function knifeAttack(now,heavy){
+  if(!playing||over||paused||phase!=='fight')return false;
+  if(now-lastKnife<(heavy?760:380))return false;
+  lastKnife=now;swingT=1;ads=false;
+  noiseBurst(.12,.18,3200);beep(heavy?300:520,.09,'sine',.06,heavy?-180:-260);
+  const[ex,ey,ez]=eyePos();const[dx,dy,dz]=lookDir(P.yaw,P.pitch);
+  const range=heavy?2.9:2.6,wallT=rayWorld(ex,ey,ez,dx,dy,dz);
+  let best=null,bestT=range;
+  for(const e of enemies){if(e.spawnT>0)continue;const sc=e.scale;
+    let t=rayBox(ex,ey,ez,dx,dy,dz,e.x-.55*sc,e.y-.1,e.z-.55*sc,e.x+.55*sc,e.y+2.1*sc,e.z+.55*sc);
+    if(t<0){const cx=e.x-ex,cy=e.y+sc-ey,cz=e.z-ez,d=Math.hypot(cx,cy,cz);
+      if(d<range&&(cx*dx+cy*dy+cz*dz)/(d||1)>.72)t=d;}
+    if(t>0&&t<bestT&&t<wallT+.4){bestT=t;best=e;}}
+  if(best){hits++;
+    const fx=-Math.sin(best.yaw),fz=-Math.cos(best.yaw);
+    const tx=P.x-best.x,tz=P.z-best.z,td=Math.hypot(tx,tz)||1;
+    const back=(fx*tx+fz*tz)/td<-.3;
+    if(back)popup(best.x,best.y+2.3*best.scale,best.z,'BACKSTAB x2!','#c084fc');
+    shake=Math.min(.5,shake+(heavy?.22:.12));
+    spawnParts(best.x,best.y+1.3*best.scale,best.z,'#e8f2f8',6,2.6);
+    hitEnemy(best,(heavy?115:55)*(back?2:1),false,'knife');}
+  return true;}
 function shoot(now){
+  if(weapon==='knife'){knifeAttack(now,false);return;}
   if(!playing||over||paused||phase!=='fight'||reloading>0)return;
   const w=WEAPONS[weapon];
   if(now-lastShot<w.rate)return;
@@ -530,10 +557,10 @@ function shoot(now){
     else spawnParts(tx,ty,tz,'#d8d2c4',3,1.6);}
   if(mags[weapon]===0)reload();
   updateHud();}
-function reload(){const w=WEAPONS[weapon];
+function reload(){if(weapon==='knife')return;const w=WEAPONS[weapon];
   if(reloading>0||mags[weapon]===w.mag)return;
   reloading=weapon==='awp'?2.2:weapon==='nova'?1.8:1.4;sReload();updateHud();}
-function swapWeapon(id){if(!owned[id])return;weapon=id;reloading=0;
+function swapWeapon(id){if(!owned[id])return;weapon=id;reloading=0;ads=false;
   banner(WEAPONS[id].icon+' '+WEAPONS[id].name);updateHud();}
 function throwNade(kind){
   if(phase!=='fight')return;
@@ -596,6 +623,7 @@ function update(dt,now){
   if(reloading>0){reloading-=dt;
     if(reloading<=0){mags[weapon]=WEAPONS[weapon].mag;updateHud();}}
   recoil=Math.max(0,recoil-dt*6);flash=Math.max(0,flash-dt*13);
+  swingT=Math.max(0,swingT-dt*3.2);
   hurtFx=Math.max(0,hurtFx-dt*2.2);hitmarkT=Math.max(0,hitmarkT-dt);
   hurtT=Math.max(0,hurtT-dt*1.6);shake=Math.max(0,shake-dt*2.2);
   $('hurt').style.opacity=Math.max(hurtFx,P.hp<30&&playing?.3+.18*Math.sin(now/160):0);
@@ -627,7 +655,7 @@ function update(dt,now){
   if(wantSlide&&P.sliding<=0){P.sliding=.55;beep(220,.2,'sine',.05,-120);}
   P.sliding=Math.max(0,P.sliding-dt);
   const run=(keys.ShiftLeft||keys.ShiftRight)?1.45:1;
-  const sp=6.4*up.speed*run*(ads?.55:1)*(P.sliding>0?1.75:1);
+  const sp=6.4*up.speed*run*(ads?.55:1)*(P.sliding>0?1.75:1)*(weapon==='knife'?1.18:1);
   const m=Math.hypot(f,s);
   if(m>0){f/=Math.max(1,m);s/=Math.max(1,m);
     const dx=(-Math.sin(P.yaw)*f+Math.cos(P.yaw)*s)*sp*dt;
@@ -751,6 +779,14 @@ function drawViewmodel(now){
   const B=(x,y,z,sx,sy,sz,c)=>addBox(gx+x,gy+y,gz+z,sx,sy,sz,c,0);
   // mani/manicotto
   B(.02,-.16,.16,.16,.16,.3,'#4a5d43');
+  if(weapon==='knife'||swingT>0){
+    const sw=Math.sin((1-swingT)*Math.PI); // 0 riposo -> 1 meta fendente
+    const kx=gx-.05-sw*.22,ky=gy+.02-sw*.1,kz=gz+.05-sw*.18,rot=.5-sw*1.5;
+    addBox(kx,ky,kz,.07,.09,.22,'#3a2a1a',rot);            // manico
+    addBox(kx-Math.sin(rot)*.14,ky,kz-Math.cos(rot)*.14,.16,.05,.05,accent,rot); // guardia
+    addBox(kx-Math.sin(rot)*.38,ky+.01,kz-Math.cos(rot)*.38,.035,.11,.44,'#dfe9f2',rot); // lama
+    addBox(kx-Math.sin(rot)*.64,ky+.01,kz-Math.cos(rot)*.64,.03,.07,.14,'#f4f9ff',rot); // punta
+    return;}
   if(weapon==='usp'){B(0,0,-.05,.09,.13,.34,body);B(0,.05,-.2,.07,.07,.12,dark);
     B(0,-.13,.08,.1,.2,.13,dark);}
   else if(weapon==='mp5'){B(0,0,-.08,.1,.15,.5,body);B(0,.03,-.38,.06,.06,.18,dark);
@@ -848,12 +884,13 @@ addEventListener('keydown',e=>{keys[e.code]=true;
   if(e.code==='KeyF')throwNade('flash');
   if(e.code==='Space'){e.preventDefault();jump();}
   if(e.code==='KeyM')toggleMute();
-  const slot={Digit1:'usp',Digit2:'mp5',Digit3:'ak',Digit4:'nova',Digit5:'awp'}[e.code];
+  if(e.code==='KeyV')knifeAttack(performance.now(),false);
+  const slot={Digit1:'usp',Digit2:'mp5',Digit3:'ak',Digit4:'nova',Digit5:'awp',Digit6:'knife'}[e.code];
   if(slot)swapWeapon(slot);});
 addEventListener('keyup',e=>keys[e.code]=false);
 cv.addEventListener('mousedown',e=>{if(!playing)return;
   if(document.pointerLockElement===cv){
-    if(e.button===2)ads=true;
+    if(e.button===2){if(weapon==='knife')knifeAttack(performance.now(),true);else ads=true;}
     else{firing=true;if(!WEAPONS[weapon].auto)shoot(performance.now());}}
   else if(!document.body.classList.contains('touch'))
     cv.requestPointerLock&&cv.requestPointerLock();});
@@ -880,7 +917,7 @@ addEventListener('touchstart',e=>{audio();for(const t of e.changedTouches){
   const id=t.target.id;
   if(t.clientX<innerWidth*.45&&joyId===null&&!['nadeBtn','muteBtn'].includes(id)){
     joyId=t.identifier;joyMove(t);}
-  else if(lookId===null&&!['fire','jumpBtn','adsBtn','buyBtn','nadeBtn','muteBtn'].includes(id)){
+  else if(lookId===null&&!['fire','jumpBtn','adsBtn','buyBtn','nadeBtn','knifeBtn','muteBtn'].includes(id)){
     lookId=t.identifier;lookX=t.clientX;lookY=t.clientY;}}},{passive:false});
 addEventListener('touchmove',e=>{if(e.target.tagName==='INPUT')return;
   e.preventDefault();for(const t of e.changedTouches){
@@ -908,6 +945,7 @@ tapBtn('jumpBtn',()=>jump());
 tapBtn('adsBtn',()=>{ads=!ads;banner(ads?'🎯 Mira':'👀 Vista libera');});
 tapBtn('buyBtn',()=>{if(playing)toggleBuy();});
 tapBtn('nadeBtn',()=>throwNade('he'));
+tapBtn('knifeBtn',()=>{audio();if(weapon!=='knife')swapWeapon('knife');else knifeAttack(performance.now(),false);});
 function toggleMute(){muted=!muted;$('muteBtn').textContent=muted?'🔇':'🔊';
   if(musicGain)musicGain.gain.value=muted?0:.024;}
 $('muteBtn').addEventListener('click',()=>{audio();toggleMute();});
@@ -920,7 +958,7 @@ function pollGamepad(dt){if(!playing||over||paused||!navigator.getGamepads)retur
   const mx=dz(gp.axes[0]||0),my=dz(gp.axes[1]||0),lx=dz(gp.axes[2]||0),ly=dz(gp.axes[3]||0);
   if(lx)P.yaw-=lx*2.6*dt*sens/(ads?1.8:1);
   if(ly)P.pitch=clamp(P.pitch-ly*2.2*dt*sens,-1.45,1.45);
-  if(mx||my){const sp=6.4*up.speed*dt;
+  if(mx||my){const sp=6.4*up.speed*(weapon==='knife'?1.18:1)*dt;
     moveActor(P,(-Math.sin(P.yaw)*-my+Math.cos(P.yaw)*mx)*sp,
                 (-Math.cos(P.yaw)*-my-Math.sin(P.yaw)*mx)*sp,.38);}
   const btn=i=>gp.buttons[i]&&gp.buttons[i].pressed;
@@ -928,9 +966,10 @@ function pollGamepad(dt){if(!playing||over||paused||!navigator.getGamepads)retur
   if(firing&&!wasFiring&&!WEAPONS[weapon].auto)shoot(performance.now());
   ads=btn(6);
   if(btn(1)&&!pollGamepad._b1)jump();pollGamepad._b1=btn(1);
-  if(btn(3)&&!pollGamepad._b3){const order=['usp','mp5','ak','nova','awp'].filter(w=>owned[w]);
+  if(btn(3)&&!pollGamepad._b3){const order=['usp','mp5','ak','nova','awp','knife'].filter(w=>owned[w]);
     swapWeapon(order[(order.indexOf(weapon)+1)%order.length]);}pollGamepad._b3=btn(3);
-  if(btn(2)&&!pollGamepad._b2)reload();pollGamepad._b2=btn(2);}
+  if(btn(2)&&!pollGamepad._b2)reload();pollGamepad._b2=btn(2);
+  if(btn(5)&&!pollGamepad._b5)knifeAttack(performance.now(),false);pollGamepad._b5=btn(5);}
 function begin(){audio();startMusic();
   $('start').classList.add('hidden');$('over').classList.add('hidden');
   $('buy').classList.add('hidden');$('draft').classList.add('hidden');
@@ -948,7 +987,7 @@ function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;
 requestAnimationFrame(loop);
 if(typeof module!=='undefined')module.exports={P,genMap,navReachable,groundHeightAt,blockedAt,
   rayBox,rayWorld,lineOfSight,newRun,startWave,shoot,update,begin,buyItem,hitEnemy,
-  hurtPlayer,throwNade,explode,jump,UPGRADES,WEAPONS,meta,
+  hurtPlayer,throwNade,explode,jump,knifeAttack,swapWeapon,UPGRADES,WEAPONS,meta,
   get colliders(){return colliders;},
   get enemies(){return enemies;},set enemies(v){enemies=v;},
   get wave(){return wave;},get phase(){return phase;},
