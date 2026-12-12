@@ -17,7 +17,7 @@
   #hud{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;padding:10px 14px;font-size:18px;font-weight:700;text-shadow:0 1px 3px #000;z-index:3;pointer-events:none}
   #mpInfo{position:absolute;top:38px;left:0;right:132px;text-align:center;font-size:13px;color:#9fd8ff;text-shadow:0 1px 3px #000;z-index:3;pointer-events:none}
   #banner{position:absolute;top:22%;left:0;right:0;text-align:center;font-size:34px;font-weight:800;color:#7ee787;text-shadow:0 0 16px rgba(126,231,135,.7);z-index:3;pointer-events:none;opacity:0;transition:opacity .3s}
-  #cross{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:26px;color:#7ee787;text-shadow:0 0 6px #000;z-index:3;pointer-events:none}
+  #cross{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:26px;transition:font-size .08s;color:#7ee787;text-shadow:0 0 6px #000;z-index:3;pointer-events:none}
   #hurt{position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 55%,rgba(255,0,0,.55));opacity:0;z-index:2;pointer-events:none}
   #shieldFx{position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 62%,rgba(46,230,230,.4));opacity:0;z-index:2;pointer-events:none}
   #joy{position:absolute;left:18px;bottom:18px;width:120px;height:120px;border:2px solid rgba(126,231,135,.5);border-radius:50%;z-index:4;display:none}
@@ -28,6 +28,9 @@
   #dashBtn{position:absolute;left:150px;bottom:34px;width:64px;height:64px;border-radius:50%;border:2px solid rgba(255,214,90,.8);background:rgba(80,60,5,.5);color:#ffe9a8;font-size:12px;font-weight:800;z-index:4;display:none}
   #tauntBtn{position:absolute;left:150px;bottom:110px;width:52px;height:44px;border-radius:10px;border:2px solid rgba(159,216,255,.7);background:rgba(8,25,45,.55);font-size:18px;z-index:4;display:none}
   #map{position:absolute;top:46px;right:10px;width:112px;height:112px;background:rgba(8,10,20,.78);border:2px solid rgba(126,231,135,.75);border-radius:8px;z-index:3;pointer-events:none}
+  #bossBar{position:absolute;top:64px;left:50%;transform:translateX(-50%);width:min(420px,60vw);height:16px;background:rgba(0,0,0,.6);border:2px solid #c084fc;border-radius:8px;z-index:3;pointer-events:none}
+  #bossFill{height:100%;background:linear-gradient(90deg,#7c3aed,#c084fc);border-radius:6px;width:100%}
+  #bossBar span{position:absolute;inset:0;text-align:center;font-size:11px;font-weight:800;color:#fff;text-shadow:0 1px 2px #000;line-height:16px}
   #board{position:absolute;top:66px;left:10px;z-index:3;font-size:13px;font-weight:700;color:#cfe9ff;text-shadow:0 1px 3px #000;pointer-events:none;line-height:1.5}
   #feed{position:absolute;top:196px;left:10px;z-index:3;font-size:13px;color:#ffd7d7;text-shadow:0 1px 3px #000;pointer-events:none;line-height:1.5}
   #muteBtn{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);z-index:5;background:rgba(10,20,14,.6);border:1px solid rgba(126,231,135,.5);border-radius:8px;color:#b7f4c0;font-size:16px;padding:4px 10px;cursor:pointer}
@@ -44,6 +47,7 @@
 <div id="hurt"></div><div id="shieldFx"></div>
 <div id="hud"><span id="hHealth">❤ 100</span><span id="hWave">🌊 Ondata 1</span><span id="hScore">⭐ 0</span><span id="hAmmo">🔫 12</span></div>
 <div id="mpInfo"></div>
+<div id="bossBar" class="hidden"><div id="bossFill"></div><span>👹 BOSS</span></div>
 <div id="board"></div><div id="feed"></div>
 <div id="banner"></div>
 <div id="cross">+</div>
@@ -60,14 +64,16 @@
   <p>Le ombre invadono il gruppo: difendi Il progresso, sopravvivi alle ondate, boss ogni 5.<br>
   Desktop: WASD · mouse · click spara · Shift corri · Spazio scatto · R ricarica · 1/2/3/4 o Q arma (pistola, pompa, mitra, granate 🧨) · 7/8/9 sfottò<br>
   Telefono: joystick · Gamepad: stick muovi/guarda, RT spara, B scatto, Y arma<br>Telefono: joystick · trascina per guardare · FUOCO · ARMA · SCATTO<br>
-  Occhi rossi normali · arancioni veloci · viola corazzate · verdi si dividono in due. Drop: ❤ vita 💎 punti ⚡ fuoco rapido 🛡 scudo 🔋 munizioni.</p>
+  Occhi rossi normali · arancioni veloci · viola corazzate · verdi si dividono in due · rosa curano le altre ombre. Drop: ❤ vita 💎 punti ⚡ fuoco rapido 🛡 scudo 🔋 munizioni.</p>
   <div class="mpbox">
     <input id="nameIn" maxlength="14" placeholder="Il tuo nome">
     <input id="roomIn" maxlength="8" placeholder="Codice stanza">
     <button class="smallbtn" id="roomBtn">🎲 Crea stanza</button>
     <button class="smallbtn" id="inviteBtn">🔗 Copia invito</button>
+    <button class="smallbtn" id="publicBtn">🌍 Stanza del gruppo</button>
   </div>
   <div id="mpStatus">🌐 Multiplayer gratis: stesso codice stanza = stessa partita (co-op + PvP). Vuoto = da solo.</div>
+  <div id="totals" class="sensrow"></div>
   <div class="sensrow">Sensibilità <input type="range" id="sens" min="50" max="200" value="100"> · <label><input type="checkbox" id="quality"> Grafica leggera</label></div>
   <button class="bigbtn" id="playBtn">▶ Gioca</button>
 </div>
@@ -138,6 +144,7 @@ function enemySprite(frame,eye,wide){return makeTex(g=>{g.clearRect(0,0,64,64);
 const ESPR={norm:[enemySprite(0,'#ff2a2a'),enemySprite(1,'#ff2a2a')],
   fast:[enemySprite(0,'#ff9500'),enemySprite(1,'#ff9500')],
   split:[enemySprite(0,'#4ade80',1),enemySprite(1,'#4ade80',1)],
+  heal:[enemySprite(0,'#f9a8d4'),enemySprite(1,'#f9a8d4')],
   tank:[enemySprite(0,'#c084fc',1),enemySprite(1,'#c084fc',1)]};
 function playerSprite(frame){return makeTex(g=>{g.clearRect(0,0,64,64);const bob=frame?2:0;
   g.fillStyle='#0e3a4a';g.beginPath();g.ellipse(32,40+bob,15,21,0,0,7);g.fill();
@@ -181,9 +188,10 @@ function startWave(n){wave=n;const boss=n%5===0;
     let type='norm',hp=60,sp=.85+Math.random()*.35+n*.05,dmg=8,scale=1;
     if(boss&&i===0){type='tank';hp=620;sp*=.5;dmg=22;scale=1.85;}
     else if(n>=4&&i%6===5){type='tank';hp=170;sp*=.55;dmg=16;scale=1.35;}
+    else if(n>=7&&i%7===6){type='heal';hp=70;sp*=.9;dmg=5;scale=.95;}
     else if(n>=6&&i%5===4){type='split';hp=90;sp*=.8;dmg=10;scale=1.25;}
     else if(n>=3&&i%4===3){type='fast';hp=34;sp*=1.6;dmg=6;scale=.85;}
-    enemies.push({x,y,hp,maxhp:hp,speed:sp,dmg,scale,type,atk:0,ph:Math.random()*7,flash:0,stuckT:0,lx:x,ly:y,side:1,steer:0});}
+    enemies.push({x,y,hp,maxhp:hp,speed:sp,dmg,scale,type,atk:0,ph:Math.random()*7,flash:0,stuckT:0,lx:x,ly:y,side:1,steer:0,spawnT:.7,healT:0});}
   if(n>=10)achieve('wave10','Ondata 10 raggiunta');
   banner(boss?'👹 BOSS — Ondata '+n:'🌊 Ondata '+n);updateHud();}
 function reset(){setMapVariant(0);P.x=1.6;P.y=1.6;P.a=0.6;P.hp=100;P.score=0;P.mags={1:12,2:6,3:30,4:3};over=false;reloading=0;drops=[];grenades=[];booms=[];popups=[];weapon=1;
@@ -216,8 +224,8 @@ function angDiff(a,b){let d=a-b;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+
 // ---------- sparo ----------
 function hitEnemy(e,dmg){e.hp-=dmg;e.flash=.12;
   if(e.hp<=0){enemies.splice(enemies.indexOf(e),1);kills++;
-    addScore(e.maxhp>300?1000:e.type==='tank'?300:e.type==='split'?200:e.type==='fast'?150:100);sKill();
-    popup(e.x,e.y,'+'+(e.maxhp>300?1000:e.type==='tank'?300:e.type==='split'?200:e.type==='fast'?150:100));
+    addScore(e.maxhp>300?1000:e.type==='tank'?300:e.type==='split'?200:e.type==='heal'?250:e.type==='fast'?150:100);sKill();
+    popup(e.x,e.y,'+'+(e.maxhp>300?1000:e.type==='tank'?300:e.type==='split'?200:e.type==='heal'?250:e.type==='fast'?150:100));
     if(e.type==='split'){for(let k=0;k<2;k++)enemies.push({x:e.x+(k?.35:-.35),y:e.y+(k?-.3:.3),
       hp:34,maxhp:34,speed:1.7,dmg:6,scale:.8,type:'fast',atk:0,ph:Math.random()*7,flash:0,
       stuckT:0,lx:e.x,ly:e.y,side:1,steer:0});banner('🟢 Si è diviso in due!');}
@@ -341,6 +349,9 @@ function die(byName,byId){deaths++;
     let bestScore=0;try{bestScore=+localStorage.getItem('fps-progresso-best')||0;
       if(P.score>bestScore){bestScore=P.score;localStorage.setItem('fps-progresso-best',bestScore);}}catch(err){}
     const secs=Math.round((performance.now()-startAt)/1000),acc=shots?Math.round(hits/shots*100):0;
+    try{const t=JSON.parse(localStorage.getItem('fps-totals')||'{}');
+      t.games=(t.games||0)+1;t.kills=(t.kills||0)+kills;t.bestWave=Math.max(t.bestWave||0,wave);
+      localStorage.setItem('fps-totals',JSON.stringify(t));}catch(e){}
     $('overText').innerHTML='Hai resistito fino all\'ondata '+wave+' con '+P.score+' punti (record: '+bestScore+').<br>'+
       '💀 Uccisioni: '+kills+' · 🎯 Precisione: '+acc+'% · 🔥 Combo max: x'+maxCombo+' · ⏱ '+secs+'s<br>Le ombre hanno vinto stavolta.';
     $('over').classList.remove('hidden');}}
@@ -406,6 +417,8 @@ $('roomBtn').addEventListener('click',()=>{
 function parseRoom(search){const m=/[?&]room=([A-Za-z0-9]{2,8})/.exec(search||'');
   return m?m[1].toUpperCase():'';}
 try{const qr=parseRoom(location.search);if(qr)$('roomIn').value=qr;}catch(e){}
+$('publicBtn').addEventListener('click',()=>{$('roomIn').value='PROGRESSO';
+  mpStatus('🌍 Stanza pubblica PROGRESSO: chiunque del gruppo la apra, vi trovate lì.');});
 $('inviteBtn').addEventListener('click',()=>{
   let code=($('roomIn').value||'').trim().toUpperCase().replace(/[^A-Z0-9]/g,'');
   if(!code){$('roomBtn').click();code=$('roomIn').value;}
@@ -413,6 +426,9 @@ $('inviteBtn').addEventListener('click',()=>{
   const done=()=>mpStatus('🔗 Invito copiato! Mandalo a chi vuoi: '+link);
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(link).then(done,()=>mpStatus('🔗 Invito: '+link));
   else mpStatus('🔗 Invito: '+link);});
+function showTotals(){try{const t=JSON.parse(localStorage.getItem('fps-totals')||'{}');
+  if(t.games)$('totals').textContent='🏅 Partite: '+t.games+' · Uccisioni totali: '+(t.kills||0)+' · Record ondata: '+(t.bestWave||0);}catch(e){}}
+showTotals();
 try{const n=localStorage.getItem('fps-name');if(n)$('nameIn').value=n;
   const sv=localStorage.getItem('fps-sens');if(sv){$('sens').value=sv;sens=sv/100;}}catch(e){}
 $('quality').addEventListener('change',e=>{colW=e.target.checked?4:2;
@@ -470,11 +486,16 @@ function update(dt,now){
   recoil=Math.max(0,recoil-dt*7);flash=Math.max(0,flash-dt*14);hurtFx=Math.max(0,hurtFx-dt*2.4);hurtDirT=Math.max(0,hurtDirT-dt*1.6);hitmarkT=Math.max(0,hitmarkT-dt);
   $('hurt').style.opacity=Math.max(hurtFx,P.hp<30&&playing?.3+.18*Math.sin(now/160):0);
   $('shieldFx').style.opacity=shieldT>0?.8:0;
+  $('cross').style.fontSize=(26+recoil*14)+'px';
   if(mpOn&&playing){mpSendT-=dt;
     if(mpSendT<=0){mpSendT=.12;mpSend({t:'p',id:myId,name:myName,x:+P.x.toFixed(2),y:+P.y.toFixed(2),a:+P.a.toFixed(2),hp:Math.ceil(P.hp),score:P.score});}}
   for(const[id,r]of remotes){r.flash=Math.max(0,(r.flash||0)-dt);
     if(r.tx!==undefined){const k=Math.min(1,dt*10);r.x+=(r.tx-r.x)*k;r.y+=(r.ty-r.y)*k;}
     if(now-r.last>4000){remotes.delete(id);mpInfo();}}
+  const boss=enemies.find(e=>e.maxhp>300);
+  if(boss){$('bossBar').classList.remove('hidden');
+    $('bossFill').style.width=Math.max(0,boss.hp/boss.maxhp*100)+'%';}
+  else $('bossBar').classList.add('hidden');
   boardT-=dt;
   if(boardT<=0){boardT=1;
     if(mpOn){const rows=[{name:myName+' (tu)',score:P.score},...[...remotes.values()].map(r=>({name:r.name,score:r.score}))]
@@ -505,6 +526,12 @@ function update(dt,now){
   if(flowT<=0||flowCell!==Math.floor(P.x)+','+Math.floor(P.y)){computeFlow();flowT=.4;}
   for(const e of enemies){const dx=P.x-e.x,dy=P.y-e.y,d=Math.hypot(dx,dy);
     e.flash=Math.max(0,e.flash-dt);
+    if(e.spawnT>0){e.spawnT-=dt;continue;}
+    if(e.type==='heal'){e.healT-=dt;
+      if(e.healT<=0){e.healT=1.6;let healed=false;
+        for(const o of enemies){if(o!==e&&o.hp<o.maxhp&&Math.hypot(o.x-e.x,o.y-e.y)<3.2){
+          o.hp=Math.min(o.maxhp,o.hp+18);healed=true;}}
+        if(healed)popup(e.x,e.y,'💗');}}
     if(d>.72){let vx=dx/d,vy=dy/d;
       const fd=d>1.6?flowDir(e):null;if(fd){vx=fd[0];vy=fd[1];}
       if(e.steer>0){e.steer-=dt;const px=-vy*e.side,py=vx*e.side;vx=px;vy=py;}
@@ -562,7 +589,7 @@ function render(now){
     if(hpFrac!==null&&hpFrac<1){ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(sx,sy-9,size,5);
       ctx.fillStyle=label?'#2ee6e6':'#ff2a2a';ctx.fillRect(sx,sy-9,size*Math.max(0,hpFrac),5);}};
   const actors=[
-    ...enemies.map(e=>({o:e,spr:ESPR[e.type][Math.floor(now/280+e.ph)%2],scale:e.scale,label:null,hp:e.hp/e.maxhp,fl:e.flash})),
+    ...enemies.map(e=>({o:e,spr:ESPR[e.type][Math.floor(now/280+e.ph)%2],scale:e.scale*(e.spawnT>0?1-e.spawnT/.7*.7:1),label:null,hp:e.hp/e.maxhp,fl:e.flash})),
     ...[...remotes.values()].map(r=>({o:r,spr:PSPR[Math.floor(now/280)%2],scale:1,label:r.name,hp:r.hp/100,fl:r.flash||0}))
   ].sort((a,b)=>((b.o.x-P.x)**2+(b.o.y-P.y)**2)-((a.o.x-P.x)**2+(a.o.y-P.y)**2));
   for(const a of actors)drawSprite(a.o,a.spr,a.scale,a.label,a.hp,a.fl);
