@@ -201,9 +201,11 @@ function updateHud(){$('hHealth').textContent='❤ '+Math.max(0,Math.ceil(P.hp))
   $('hScore').textContent='⭐ '+P.score+(combo>=2?' 🔥x'+combo:'');
   $('hAmmo').textContent=WEAPONS[weapon].icon+' '+(reloading>0?'…':P.mags[weapon]);}
 function popup(x,y,txt){popups.push({x,y,txt,t:0});}
+function comboTitle(c){return c>=20?'🏆 Leggenda del Progresso':c===12?'👹 Massacro':c===8?'🌋 Furia':c===5?'⚡ Scatenato':c===3?'🔥 Combo':'';}
 function addScore(base){combo++;comboT=3;maxCombo=Math.max(maxCombo,combo);
-  const mult=1+Math.min(combo-1,10)*.5;P.score+=Math.round(base*mult);
-  if(combo>=3)banner('🔥 Combo x'+combo+'!');}
+  const mult=1+Math.min(combo-1,10)*.5,gained=Math.round(base*mult);P.score+=gained;
+  const title=comboTitle(combo);if(title)banner(title+' x'+combo+'!');
+  return gained;}
 
 // ---------- raycast ----------
 function castRay(ang){const dx=Math.cos(ang),dy=Math.sin(ang);
@@ -224,8 +226,8 @@ function angDiff(a,b){let d=a-b;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+
 // ---------- sparo ----------
 function hitEnemy(e,dmg){e.hp-=dmg;e.flash=.12;
   if(e.hp<=0){enemies.splice(enemies.indexOf(e),1);kills++;
-    addScore(e.maxhp>300?1000:e.type==='tank'?300:e.type==='split'?200:e.type==='heal'?250:e.type==='fast'?150:100);sKill();
-    popup(e.x,e.y,'+'+(e.maxhp>300?1000:e.type==='tank'?300:e.type==='split'?200:e.type==='heal'?250:e.type==='fast'?150:100));
+    const gained=addScore(e.maxhp>300?1000:e.type==='tank'?300:e.type==='split'?200:e.type==='heal'?250:e.type==='fast'?150:100);sKill();
+    popup(e.x,e.y,'+'+gained);
     if(e.type==='split'){for(let k=0;k<2;k++)enemies.push({x:e.x+(k?.35:-.35),y:e.y+(k?-.3:.3),
       hp:34,maxhp:34,speed:1.7,dmg:6,scale:.8,type:'fast',atk:0,ph:Math.random()*7,flash:0,
       stuckT:0,lx:e.x,ly:e.y,side:1,steer:0});banner('🟢 Si è diviso in due!');}
@@ -680,7 +682,7 @@ if(typeof module!=='undefined')module.exports={P,MAP,castRay,startWave,shoot,upd
   get playing(){return playing;},set playing(v){playing=v;},
   get over(){return over;},get combo(){return combo;},
   get grenades(){return grenades;},explode,setMapVariant,xformPt,
-  get mapVariant(){return mapVariant;},get ACH(){return ACH;},parseRoom,
+  get mapVariant(){return mapVariant;},get ACH(){return ACH;},parseRoom,comboTitle,addScore,
   get kills(){return kills;},get deaths(){return deaths;},
   set mpOn(v){mpOn=v;},get mpOn(){return mpOn;},
   set shieldT(v){shieldT=v;},set invuln(v){invuln=v;}};
