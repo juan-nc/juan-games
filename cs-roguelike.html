@@ -40,6 +40,7 @@
   #smokeBtn{left:146px;bottom:166px;width:58px;height:58px;background:rgba(120,130,140,.6);font-size:20px}
   #molBtn{left:214px;bottom:96px;width:58px;height:58px;background:rgba(230,90,20,.6);font-size:20px}
   #chestBtn{left:214px;bottom:166px;width:58px;height:58px;background:rgba(184,134,11,.65);font-size:22px}
+  #bombBtn{right:118px;bottom:340px;width:58px;height:58px;background:rgba(200,40,40,.6);font-size:22px}
   #muteBtn{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);z-index:5;background:rgba(10,20,30,.55);border:1px solid rgba(255,255,255,.5);border-radius:8px;color:#fff;font-size:16px;padding:4px 10px;cursor:pointer}
   .cards{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;max-width:660px}
   .card{width:176px;padding:16px 12px;border:3px solid rgba(255,210,63,.85);border-radius:16px;background:rgba(16,26,38,.92);cursor:pointer}
@@ -81,14 +82,15 @@
 <button class="tbtn" id="smokeBtn">💨</button>
 <button class="tbtn" id="molBtn">🔥</button>
 <button class="tbtn" id="chestBtn">🧰</button>
+<button class="tbtn" id="bombBtn">💣</button>
 <button id="muteBtn">🔊</button>
 
 <div id="start" class="overlay">
   <h1>🎯 Counter Progresso 3D</h1>
   <p>FPS 3D vero, stile Krunker × Counter-Strike, anima roguelike: arena a blocchi nuova a ogni run, salta sui tetti, scivola, compra armi tra un round e l'altro e scegli 1 upgrade su 3 (o il 😈 devil deal: potere vero pagato in vita massima; certe coppie di upgrade sbloccano sinergie). Se cadi, la run finisce: i 🪙 Progresso Coins restano per i vantaggi permanenti.<br><br>
-  Desktop: WASD · mouse · click spara · destro mira (Scout/AWP = mirino) · Spazio salta · C scivola (salta a fine slide = slide-jump, rimbalza appena tocchi terra = bhop: accumuli velocità!) · Shift corri · B compra · G granata · F flashbang · X smoke (blocca la vista nemica) · Q molotov (area di fuoco) · R ricarica · 1-5 armi · 6/V coltello (kill = +$700, destro = affondo pesante, alle spalle = x2) · 7 Deagle · 8 Scout · 9 P90 · T sfottò · E apri chest 🧰 (costa $, upgrade impilabile)<br>
+  Desktop: WASD · mouse · click spara · destro mira (Scout/AWP = mirino) · Spazio salta · C scivola (salta a fine slide = slide-jump, rimbalza appena tocchi terra = bhop: accumuli velocità!) · Shift corri · B compra · G granata · F flashbang · X smoke (blocca la vista nemica) · Q molotov (area di fuoco) · R ricarica · 1-5 armi · 6/V coltello (kill = +$1500, destro = affondo pesante, alle spalle = x2) · 7 Deagle · 8 Scout · 9 P90 · T sfottò · E apri chest 🧰 (costa $, upgrade impilabile) · 💣 BOMBA: hai 105s a round, pianta in un sito A (arancio) o B (azzurro) tenendo premuto E per 3.2s (+$500), difendi la miccia di 35s: se esplode vinci grosso, se ti disinnescano o scade il tempo perdi il round ma incassi il loss bonus (streak crescente, stile CS). Kill reward per arma: Nova $900, SMG $600, coltello $1500, AWP/Scout $100.<br>
   ⏱ La difficoltà sale col tempo (stile Risk of Rain 2): non fermarti a farmare!<br>
-  Telefono: joystick · trascina per guardare · FUOCO · ⬆ salta · 🎯 mira · 🛒 compra · 🧨 granata · 💨 smoke · 🔥 molotov · 🔪 coltello</p>
+  Telefono: joystick · trascina per guardare · FUOCO · ⬆ salta · 🎯 mira · 🛒 compra · 🧨 granata · 💨 smoke · 🔥 molotov · 🔪 coltello · 💣 tieni premuto in un sito per piantare</p>
   <div id="metaBox"></div>
   <div class="mprow">🌐 Multiplayer:
     <input id="mpName" maxlength="14" placeholder="Il tuo nome">
@@ -211,12 +213,58 @@ const WORLD=44; // arena quadrata, coordinate -22..22
 let colliders=[]; // {x,z,hx,hz,y0,y1,color}
 let barrels=[]; // barili esplosivi {x,z,hp,flash,col}
 let chests=[]; // chest RoR2 {x,z,cost,col} a pagamento, loot impilabile
+// ===== Counter-Strike: siti A/B, bomba, economia round =====
+let sites=[]; // {name,x,z,r} siti bomba
+let bomb=null; // {x,z,y,site,fuse,beepT,defuseT,defuser} bomba piantata
+let plantT=0,roundT=0,lossStreak=0,plantHold=false,bombExploding=false;
+const PLANT_TIME=3.2,BOMB_FUSE=35,ROUND_TIME=105,DEFUSE_TIME=10;
+// kill reward per arma come CS: pompa/SMG/coltello pagano, cecchini no
+const KILL_REWARD={usp:300,deagle:300,mp5:600,p90:600,ak:300,nova:900,scout:100,awp:100,knife:1500,he:300,barrel:300,molotov:300,bomb:0};
+function lossBonus(){return Math.min(2100,900+300*Math.max(0,lossStreak-1));} // 900,1200,1500,1800,2100
+function siteAt(x,z){return sites.find(st=>Math.hypot(st.x-x,st.z-z)<st.r)||null;}
+function placeSites(){sites=[];
+  for(const[name,cx,cz]of[['A',-15,-15],['B',15,-15]]){
+    let best=null,bd=1e9;
+    for(let x=cx-5;x<=cx+5;x+=1)for(let z=cz-5;z<=cz+5;z+=1){
+      if(blockedAt(x,z,0,1.1)||groundHeightAt(x,z,2)>0)continue;
+      const d=Math.hypot(x-cx,z-cz);if(d<bd){bd=d;best={x,z};}}
+    if(!best)best={x:cx,z:cz};
+    sites.push({name,x:best.x,z:best.z,r:3.4});}}
+function plantBomb(site){
+  if(bomb||phase!=='fight')return false;
+  bomb={x:P.x,z:P.z,y:P.y,site:site?site.name:'?',fuse:BOMB_FUSE,beepT:0,defuseT:0,defuser:null};
+  plantT=0;const bonus=Math.round(500*up.moneyMul);P.money+=bonus;
+  banner('💣 Bomba piantata in '+bomb.site+'! +$'+bonus+' — difendila '+BOMB_FUSE+'s!');
+  feed('💣 Plant in '+bomb.site+': i nemici arrivano in retake, occhio al disinnesco!');
+  beep(880,.14,'square',.1);setTimeout(()=>beep(1174,.18,'square',.1),140);
+  updateHud();return true;}
+function bombExplode(){
+  if(!bomb)return;const bx=bomb.x,by=bomb.y,bz=bomb.z;bomb=null;bombExploding=true;
+  booms.push({x:bx,y:by+.6,z:bz,t:0,kind:'he'});
+  noiseBurst(.9,.9,420);beep(40,.9,'sine',.4,-18);shake=Math.min(1,shake+.7);
+  spawnParts(bx,by+1,bz,'#ff9f43',60,9);spawnParts(bx,by+1,bz,'#d92b2b',34,7);
+  spawnParts(bx,by+1,bz,'#555',26,5);
+  popup(bx,by+3,bz,'💥 BOOM!','#ff9f43',2);
+  for(const e of[...enemies]){const d=Math.hypot(e.x-bx,e.z-bz);
+    if(d<11)hitEnemy(e,Math.round(400*(1-d/14)),false,'bomb');}
+  const pd=Math.hypot(P.x-bx,P.z-bz);
+  if(pd<9)hurtPlayer(Math.round(85*(1-pd/11)),'la tua bomba'); // scappa dal sito!
+  bombExploding=false;
+  if(!over&&phase==='fight')waveCleared('bomb');}
+function roundLost(why){
+  lossStreak++;const bonus=Math.round(lossBonus()*up.moneyMul);
+  P.money+=bonus;bomb=null;plantT=0;enemies=[];
+  startBuy(); // niente draft: round perso, si ricompra col loss bonus
+  banner(why==='defuse'?'🧯 Bomba disinnescata! Round perso · loss bonus +$'+bonus
+    :'⌛ Tempo scaduto! Round perso · loss bonus +$'+bonus);
+  feed('💸 Loss streak x'+lossStreak+' — se perdi ancora: $'+Math.min(2100,900+300*lossStreak));
+  beep(196,.4,'sawtooth',.12,-60);updateHud();}
 let decorations=[]; // box non collidibili {x,y,z,sx,sy,sz,color,rot}
 const PALETTE=['#e8e3d8','#d8cfc0','#c9b8a3','#f2c14e','#e07a3f','#7fb069','#4e9af1','#e15554','#9b7ede','#f4f1de'];
 function addCollider(x,z,sx,sz,h,color,y0){colliders.push({x,z,hx:sx/2,hz:sz/2,y0:y0||0,y1:(y0||0)+h,color});}
 function genMap(seed){
   if(seed)seededRng=mulberry32(hashSeed(String(seed)));
-  colliders=[];decorations=[];barrels=[];chests=[];
+  colliders=[];decorations=[];barrels=[];chests=[];sites=[];bomb=null;plantT=0;
   // perimetro
   const H2=WORLD/2;
   addCollider(0,-H2-1,WORLD+4,2,7,'#8d99ae');addCollider(0,H2+1,WORLD+4,2,7,'#8d99ae');
@@ -256,6 +304,7 @@ function genMap(seed){
   for(let i=0;i<14;i++)decorations.push({x:rnd(-60,60),y:rnd(20,30),z:rnd(-60,60),
     sx:rnd(6,13),sy:1.2,sz:rnd(4,8),color:'#ffffff'});
   spawnBarrels(9,!!seed);
+  placeSites(); // siti A/B deterministici: uguali per tutta la stanza MP
   buildNav();
   seededRng=null;}
 function spawnBarrels(n,shared){
@@ -513,13 +562,16 @@ function updateHud(){
   $('hAr').textContent='🛡 '+Math.max(0,Math.ceil(P.armor))+' · 💨 '+smokeN+' · 🔥 '+molN;
   $('hMoney').textContent='$'+P.money;
   const w=WEAPONS[weapon];
-  $('hAmmo').textContent=w.melee?w.icon+' ∞ (V/6, kill +$700)':w.icon+' '+(reloading>0?'…':mags[weapon])+' / '+w.mag;
+  $('hAmmo').textContent=w.melee?w.icon+' ∞ (V/6, kill +$1500)':w.icon+' '+(reloading>0?'…':mags[weapon])+' / '+w.mag;
   const nc=playing?nearChest():null;
   $('hudTop').textContent=(phase==='buy'?('🛒 Buy time — Round '+(wave+1)+' tra '+Math.ceil(phaseT)+'s (B per comprare)')
     :phase==='fight'?('⚔ Round '+wave+' · 👻 '+enemies.length+' nemici')
     :phase==='draft'?'🃏 Scegli un upgrade':'')
     +(playing&&phase!=='draft'?' · ⏱ '+fmtTime(runTime)+' '+DIFF_NAMES[diffLevel()]:'')
-    +(nc?' · 🧰 E: apri chest $'+nc.cost:'');}
+    +(phase==='fight'?(bomb?(' · 💣 '+bomb.site+' esplode tra '+Math.ceil(bomb.fuse)+'s'+(bomb.defuseT>0?' · 🧯 DISINNESCO '+Math.round(bomb.defuseT/DEFUSE_TIME*100)+'%!':''))
+      :(' · ⌛ '+Math.ceil(Math.max(0,roundT))+'s · 💣 pianta in A/B (tieni E)')):'')
+    +(plantT>0?' · 💣 Piantando '+Math.round(plantT/PLANT_TIME*100)+'%':'')
+    +(nc&&!siteAt(P.x,P.z)?' · 🧰 E: apri chest $'+nc.cost:'');}
 function newRun(){
   genMap(mpRoom||null); // in multiplayer l'arena è identica per tutta la stanza
   P.x=0;P.z=14;P.y=groundHeightAt(0,14,10);P.yaw=Math.PI;P.pitch=0;P.vy=0;P.momentum=0;P.landT=0;P.sliding=0;fovKick=0;hitstopT=0;
@@ -531,12 +583,12 @@ function newRun(){
   upCount={};synDone={};
   enemies=[];parts=[];tracers=[];grenades=[];booms=[];popups=[];zones=[];
   wave=0;kills=0;shots=0;hits=0;runCoins=0;over=false;startAt=performance.now();
-  runTime=0;chestsOpened=0;chests=[];
+  runTime=0;chestsOpened=0;chests=[];bomb=null;plantT=0;roundT=0;lossStreak=0;
   startBuy();}
 function startBuy(){phase='buy';phaseT=20;enemies=[];
   if(chests.length<3)spawnChests(3-chests.length); // nuove chest ogni round
   banner('🛒 Round '+(wave+1)+' — Buy time!');updateHud();}
-function startWave(){wave++;phase='fight';sHorn();
+function startWave(){wave++;phase='fight';sHorn();roundT=ROUND_TIME;bomb=null;plantT=0;
   if(barrels.length<6)spawnBarrels(6-barrels.length);
   const boss=wave%5===0,count=boss?3+wave:3+wave*2;
   enemies=[];
@@ -553,10 +605,11 @@ function startWave(){wave++;phase='fight';sHorn();
       blindT:0,strafe:rnd(-1,1),strafeT:rnd(1,2.5),yaw:0,walkPh:rnd(0,7),moving:0});}
   banner(boss?'👑 BOSS — Round '+wave:'⚔ Round '+wave);
   computeFlow(P.x,P.z);updateHud();}
-function waveCleared(){
-  const bonus=Math.round((1400+wave*150)*up.moneyMul);
-  P.money+=bonus;runCoins+=wave*4;
-  banner('✅ Round vinto! +$'+bonus);beep(660,.16,'sine',.13);
+function waveCleared(how){
+  const bonus=Math.round(((how==='bomb'?2300:2000)+wave*100)*up.moneyMul);
+  P.money+=bonus;runCoins+=wave*4;lossStreak=0;bomb=null;plantT=0;enemies=[];
+  banner(how==='bomb'?'💥 Bomba esplosa: round vinto! +$'+bonus
+    :'✅ Round vinto (eliminazione)! +$'+bonus);beep(660,.16,'sine',.13);
   setTimeout(()=>beep(880,.16,'sine',.13),120);
   phase='draft';showDraft();}
 function showDraft(){
@@ -602,7 +655,9 @@ function buyItem(id){
 function renderShop(){
   $('buyInfo').innerHTML='Soldi: <b style="color:#8dff6a">$'+P.money+'</b> · Vita '+Math.ceil(P.hp)+
     ' · Armatura '+Math.ceil(P.armor)+' · 🧨 '+he+' · 💡 '+flashN+' · 💨 '+smokeN+' · 🔥 '+molN+
-    '<br>Il round inizia tra '+Math.ceil(phaseT)+'s — o premi ▶ quando sei pronto.';
+    (P.money<1800?' · 💸 Eco consigliato: Deagle/coltello e risparmia per il full buy':'')+
+    (lossStreak>0?' · 💸 Loss streak x'+lossStreak:'')+
+    '<br>💣 Round: pianta in A/B (+$500) o elimina tutti. Il round inizia tra '+Math.ceil(phaseT)+'s — o premi ▶ quando sei pronto.';
   $('shopGrid').innerHTML=SHOP.map(it=>{
     const w=it.kind==='weapon'?WEAPONS[it.id]:it;
     const price=it.kind==='weapon'?w.price:it.price;
@@ -672,7 +727,7 @@ function hitEnemy(e,dmg,head,src){
     crit?'#ff9f43':head?'#ffd23f':'#ffffff',crit?1.7:head?1.35:1); // numeri di danno flottanti
   if(crit)popup(e.x,e.y+2.45*e.scale,e.z,'CRIT!','#ff9f43',1.2);
   if(e.hp<=0){enemies.splice(enemies.indexOf(e),1);kills++;hitmarkKill=true;
-    const reward=Math.round(((e.type==='boss'?2500:e.type==='elite'?600:300)+(src==='knife'?700:0))*up.moneyMul);
+    const reward=Math.round((e.type==='boss'?2500:(src in KILL_REWARD?KILL_REWARD[src]:300)*(e.type==='elite'?2:1))*up.moneyMul);
     P.money+=reward;runCoins+=e.type==='boss'?25:e.type==='elite'?8:3;
     if(up.lifesteal)P.hp=Math.min(P.maxhp,P.hp+up.lifesteal);
     popup(e.x,e.y+2.5*e.scale,e.z,(src==='knife'?'🔪 +$':'+$')+reward,'#8dff6a',1.25);sKill();
@@ -681,7 +736,7 @@ function hitEnemy(e,dmg,head,src){
     feed((src==='knife'?'🔪 Coltellata a ':src==='barrel'?'🛢 Barile su ':src==='molotov'?'🔥 Molotov su ':'🎯 Hai eliminato ')+(e.type==='boss'?'il BOSS':e.type==='elite'?'un elite':'un soldato')+(head?' (headshot)':''));
     spawnParts(e.x,e.y+1,e.z,'#b01a1a',26,4.5);
     spawnParts(e.x,e.y+1,e.z,'#ffd23f',10,3);
-    if(enemies.length===0&&phase==='fight')waveCleared();}
+    if(enemies.length===0&&phase==='fight')waveCleared(bombExploding?'bomb':undefined);}
   else sHit();
   updateHud();}
 function knifeAttack(now,heavy){
@@ -763,7 +818,7 @@ function shoot(now){
         dmg:Math.round(w.dmg*falloff*up.dmg*(headR?2.2:1)),head:headR});}
     else if(best){hits++;
       const falloff=w.fall?Math.max(.25,1-bestT/w.fall):1;
-      hitEnemy(best,w.dmg*falloff,head);}
+      hitEnemy(best,w.dmg*falloff,head,weapon);}
     else{let hitB=false;
       for(const b of[...barrels]){
         const t=rayBox(ex,ey,ez,dx,dy,dz,b.x-.43,0,b.z-.43,b.x+.43,1.15,b.z+.43);
@@ -807,7 +862,7 @@ function explode(gr){
   spawnParts(gr.x,gr.y,gr.z,'#ff9f43',30,6);spawnParts(gr.x,gr.y,gr.z,'#666',16,4);
   for(const e of[...enemies]){const d=Math.hypot(e.x-gr.x,e.z-gr.z);
     if(d<5.5&&lineOfSight(gr.x,gr.y,gr.z,e.x,e.y+1,e.z))
-      hitEnemy(e,Math.round(150*(1-d/7)),false);}
+      hitEnemy(e,Math.round(150*(1-d/7)),false,'he');}
   for(const b of[...barrels])
     if(Math.hypot(b.x-gr.x,b.z-gr.z)<5.5)damageBarrel(b,150);
   if(Math.hypot(P.x-gr.x,P.z-gr.z)<3.2)hurtPlayer(30,'la tua granata');}
@@ -936,8 +991,27 @@ function update(dt,now){
     if(ny<=g+.12){gr.y=g+.12;gr.vy*=-.42;gr.vx*=.7;gr.vz*=.7;}else gr.y=ny;
     if(gr.t>1.25){grenades.splice(i,1);explode(gr);}}
   if(phase!=='fight')return;
+  // ===== bomba CS: timer round, plant, miccia, disinnesco =====
+  if(!bomb){roundT-=dt;
+    const st=siteAt(P.x,P.z);
+    if(st&&(keys.KeyE||plantHold)&&P.grounded){plantT+=dt;
+      if(plantT>=PLANT_TIME)plantBomb(st);updateHud();}
+    else if(plantT>0){plantT=Math.max(0,plantT-dt*2.5);updateHud();}
+    if(roundT<=0&&phase==='fight'){roundLost('time');return;}}
+  else{bomb.fuse-=dt;bomb.beepT-=dt;
+    const beepEvery=bomb.fuse>15?1:bomb.fuse>7?.5:.22; // bip sempre piu fitti
+    if(bomb.beepT<=0){bomb.beepT=beepEvery;beep(1568,.06,'square',.07);}
+    const def=enemies.find(e=>e.spawnT<=0&&Math.hypot(e.x-bomb.x,e.z-bomb.z)<2.3&&Math.abs(e.y-bomb.y)<2);
+    if(def){if(bomb.defuser!==def){bomb.defuser=def;bomb.defuserHp=def.hp;
+        if(bomb.defuseT===0){banner('🧯 Stanno disinnescando la bomba!');beep(330,.3,'sawtooth',.12,220);}}
+      if(def.hp<bomb.defuserHp){bomb.defuseT=0;bomb.defuserHp=def.hp;} // sparargli resetta il canale
+      bomb.defuseT+=dt;}
+    else{bomb.defuser=null;bomb.defuseT=Math.max(0,bomb.defuseT-dt*2);}
+    updateHud();
+    if(bomb.defuseT>=DEFUSE_TIME){roundLost('defuse');return;}
+    if(bomb.fuse<=0){bombExplode();return;}}
   flowT-=dt;
-  if(flowT<=0){computeFlow(P.x,P.z);flowT=.45;}
+  if(flowT<=0){computeFlow(bomb?bomb.x:P.x,bomb?bomb.z:P.z);flowT=.45;} // retake: convergono sul sito
   const[ex,ey,ez]=eyePos();
   for(const e of enemies){
     const dx=P.x-e.x,dz=P.z-e.z,d=Math.hypot(dx,dz);
@@ -1092,6 +1166,17 @@ function render(now){
     addBox(c.x,.95+bob,c.z,1.3,.16,1.0,'#ffd23f');
     addBox(c.x,.62+bob,c.z,.22,.55,.98,'#5c3a12');
     addBox(c.x,1.28+bob,c.z,.3,.3,.3,'#fff3c4',now/400);}
+  for(const st of sites){ // pad sito + faro: A arancio, B azzurro
+    const col=st.name==='A'?'#e07a3f':'#2ea6c8',pulse=.5+.5*Math.sin(now/300);
+    addBox(st.x,.07,st.z,st.r*2,.14,st.r*2,col);
+    addBox(st.x,.16,st.z,st.r*1.2,.06,st.r*1.2,'#f4f1de');
+    addBox(st.x,3.2,st.z,.22,6.4,.22,pulse>.5?col:'#f4f1de');
+    addBox(st.x,6.7,st.z,.8,.8,.8,col,now/500);}
+  if(bomb){const blink=Math.sin(now/(bomb.fuse>7?220:90))>0;
+    addBox(bomb.x,bomb.y+.22,bomb.z,.62,.44,.44,'#2b2b30');
+    addBox(bomb.x,bomb.y+.5,bomb.z,.4,.14,.3,'#4a4a52');
+    addBox(bomb.x,bomb.y+.62,bomb.z,.16,.12,.16,blink?'#ff2222':'#7a0d0d');
+    addBox(bomb.x+.36,bomb.y+.3,bomb.z,.1,.3,.34,'#e07a3f');}
   for(const e of enemies)drawEnemy(e,now);
   for(const r of remotes.values())drawEnemy(r,now); // giocatori remoti, stesso modello a blocchi
   for(const gr of grenades)
@@ -1166,6 +1251,8 @@ function drawRadar(){
   for(const zn of zones)plot(zn.x,zn.z,zn.kind==='smoke'?'#c3ccd2':'#ff5a1a',4);
   for(const b of barrels)plot(b.x,b.z,'#ff9f43',2.4);
   for(const c of chests)plot(c.x,c.z,'#ffd23f',3.2);
+  for(const st of sites)plot(st.x,st.z,st.name==='A'?'#ff9f43':'#4dd0e1',5);
+  if(bomb)plot(bomb.x,bomb.z,Math.sin(Date.now()/150)>0?'#ff2222':'#ffffff',4.5);
   for(const e of enemies)plot(e.x,e.z,e.type==='boss'?'#c084fc':'#ff5a5a',e.type==='boss'?4.5:3);
   for(const r of remotes.values())plot(r.x,r.z,'#8be9ff',3.5);
   radarCtx.fillStyle='#8dff6a';
@@ -1189,7 +1276,7 @@ addEventListener('keydown',e=>{keys[e.code]=true;
   if(e.code==='KeyM')toggleMute();
   if(e.code==='KeyT')taunt();
   if(e.code==='KeyV')knifeAttack(performance.now(),false);
-  if(e.code==='KeyE'&&playing)openChest();
+  if(e.code==='KeyE'&&playing&&!siteAt(P.x,P.z))openChest(); // nel sito E tenuto = plant
   const slot={Digit1:'usp',Digit2:'mp5',Digit3:'ak',Digit4:'nova',Digit5:'awp',Digit6:'knife',Digit7:'deagle',Digit8:'scout',Digit9:'p90'}[e.code];
   if(slot)swapWeapon(slot);});
 addEventListener('keyup',e=>keys[e.code]=false);
@@ -1253,6 +1340,9 @@ tapBtn('nadeBtn',()=>throwNade('he'));
 tapBtn('smokeBtn',()=>throwNade('smoke'));
 tapBtn('molBtn',()=>throwNade('molotov'));
 tapBtn('chestBtn',()=>{audio();if(playing)openChest();});
+const bombBtn=$('bombBtn');
+bombBtn.addEventListener('touchstart',e=>{e.preventDefault();audio();plantHold=true;},{passive:false});
+bombBtn.addEventListener('touchend',e=>{e.preventDefault();plantHold=false;},{passive:false});
 tapBtn('knifeBtn',()=>{audio();if(weapon!=='knife')swapWeapon('knife');else knifeAttack(performance.now(),false);});
 function toggleMute(){muted=!muted;$('muteBtn').textContent=muted?'🔇':'🔊';
   if(musicGain)musicGain.gain.value=muted?0:.024;}
@@ -1456,7 +1546,10 @@ if(typeof module!=='undefined')module.exports={P,genMap,navReachable,groundHeigh
   mpHandle,mpTick,remotes,hashSeed,
   get mpOn(){return mpOn;},set mpOn(v){mpOn=v;},
   get mpLastSent(){return mpLastSent;},
-  get pvpKills(){return pvpKills;},get pvpDeaths(){return pvpDeaths;}};
+  get pvpKills(){return pvpKills;},get pvpDeaths(){return pvpDeaths;},
+  get sites(){return sites;},get bomb(){return bomb;},siteAt,plantBomb,bombExplode,roundLost,lossBonus,KILL_REWARD,
+  get roundT(){return roundT;},set roundT(v){roundT=v;},
+  get lossStreak(){return lossStreak;},get plantT(){return plantT;}};
 </script>
 </body>
 </html>
