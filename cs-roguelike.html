@@ -61,6 +61,7 @@
   .mprow button{padding:9px 14px;border-radius:10px;border:none;background:#4e9af1;color:#fff;font-weight:800;cursor:pointer;font-size:14px}
   #mpStatus{font-size:13px;color:#9fd8ff;margin-top:8px;min-height:16px}
   #mpInfo{position:absolute;top:138px;left:12px;z-index:3;font-size:13px;font-weight:800;color:#9fd8ff;text-shadow:0 1px 3px rgba(0,0,0,.7);pointer-events:none}
+  #noiseHud{position:absolute;bottom:104px;left:50%;transform:translateX(-50%);z-index:3;font-size:13px;font-weight:800;color:#cfe2ee;text-shadow:0 1px 3px rgba(0,0,0,.7);pointer-events:none;white-space:nowrap}
   #board{position:absolute;top:160px;left:12px;z-index:3;font-size:13px;font-weight:700;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.7);pointer-events:none;line-height:1.5}
   #labels{position:absolute;inset:0;z-index:2;pointer-events:none;overflow:hidden}
   .plabel{position:absolute;transform:translate(-50%,-100%);font-size:13px;font-weight:800;color:#8be9ff;text-shadow:0 1px 3px #000;white-space:nowrap}
@@ -70,7 +71,7 @@
 <canvas id="game"></canvas>
 <div id="hurt"></div><div id="scope"></div><div id="flashFx"></div>
 <canvas id="radar" width="118" height="118"></canvas><div id="fps"></div>
-<div id="hudTop"></div><div id="feed"></div><div id="mpInfo"></div><div id="board"></div><div id="labels"></div><div id="banner"></div><div id="cross">+</div>
+<div id="hudTop"></div><div id="feed"></div><div id="mpInfo"></div><div id="noiseHud"></div><div id="board"></div><div id="labels"></div><div id="banner"></div><div id="cross">+</div>
 <div id="hudBL"><div class="hp" id="hHp">100</div><div class="ar" id="hAr">🛡 0</div></div>
 <div id="hudBR"><div class="money" id="hMoney">$800</div><div class="ammo" id="hAmmo">12 / 12</div></div>
 <div id="joy"><div id="stick"></div></div>
@@ -89,9 +90,9 @@
 <div id="start" class="overlay">
   <h1>🎯 Counter Progresso 3D</h1>
   <p>FPS 3D vero, stile Krunker × Counter-Strike, anima roguelike: arena a blocchi nuova a ogni run, salta sui tetti, scivola, compra armi tra un round e l'altro e scegli 1 upgrade su 3 (o il 😈 devil deal: potere vero pagato in vita massima; certe coppie di upgrade sbloccano sinergie; il 🤖 familiare drone ti orbita intorno e spara da solo; tra gli upgrade anche i tear modifier stile Isaac 🏹 perforante 🧲 teleguidato ✂️ schegge (impilabili, con sinergie); in arena trovi anche 2 santuari stile Risk of Rain 2 (E per usarli): 🎲 Fortuna (paghi $, chance di upgrade impilabile, ogni fallimento +10% e costo su), 🩸 Sangue (vita in cambio di $), ⚔️ Combattimento (in fight: evoca elite con affisso, uccidili tutti per un premio grosso); elite e boss droppano 📚 TOMI stile Megabonk (libri 3D fluttuanti, calamitati verso di te: raccoglili passandoci sopra, effetti impilabili veri — 📕 danni +8% · 📗 velocità +6% · 📘 +15 vita max · 📙 critico +3% · 📒 regen +0.6/s · 📓 soldi +15%; boss = 2 tomi garantiti, elite 65%, soldati 4%); elite e boss hanno affissi casuali ⚡ veloce 🛡️ corazzato 💣 esplosivo 💚 rigenerante 🔥 furioso — colore del giubbotto = affisso, l'esplosivo salta in aria morendo — e pagano di più). Ogni run può cadere una ☠️ maledizione stile Isaac (45% nessuna, dura tutta la run): 🌑 Oscurità radar spento · 🙈 Cecità draft a sorpresa · 💸 Avarizia prezzi +40% ma soldi +40% · 🦴 Fragilità -25 vita max ma +25% danni · 🐆 Fretta nemici +20% velocità e tu +12% · ❓ Ignoto vita nascosta — in cambio i Progresso Coins si moltiplicano. Nel draft trovi anche 3 armi automatiche stile Megabonk che sparano da sole (impilabili): ⚡ Fulmine a catena, 🚀 Missili teleguidati, 🌀 Lame orbitanti. Se cadi, la run finisce: i 🪙 Progresso Coins restano per i vantaggi permanenti.<br><br>
-  Desktop: WASD · mouse · click spara · destro mira (Scout/AWP = mirino) · Spazio salta · C scivola (salta a fine slide = slide-jump, rimbalza appena tocchi terra = bhop: accumuli velocità!) · Shift corri · B compra · G granata · F flashbang · X smoke (blocca la vista nemica) · Q molotov (area di fuoco) · R ricarica · 1-5 armi · 6/V coltello (kill = +$1500, destro = affondo pesante, alle spalle = x2) · 7 Deagle · 8 Scout · 9 P90 · 0 Negev (150 colpi: più spari senza fermarti più diventa laser) · 🧱 WALLBANG: i fucili trapassano casse/alberi sottili con danno ridotto, ogni arma ha la sua penetrazione armatura (AWP/Deagle quasi la ignorano) · 🎯 RECOIL PATTERN stile CS: le automatiche hanno una traiettoria di spray fissa e imparabile (AK = la T: sale, sinistra, destra) — tira giù il mouse per compensare, pausa breve = spray azzerato e primo colpo dritto · T sfottò · E apri chest 🧰 / usa santuari 🎲🩸⚔️ / attiva il 🌀 TELEPORTER stile Risk of Rain 2 (uno a round, punto viola sul radar: attivalo in fight, resta nel suo raggio per caricarlo mentre arrivano ondate, a carica piena spawna un boss con 2 affissi: uccidilo per un premio grosso in $ e coins; il timer round si ferma mentre è attivo) · 💣 BOMBA: hai 105s a round, pianta in un sito A (arancio) o B (azzurro) tenendo premuto E per 3.2s (+$500), difendi la miccia di 35s: se esplode vinci grosso, se ti disinnescano o scade il tempo perdi il round ma incassi il loss bonus (streak crescente, stile CS). 🌤️ Grafica Krunker: sole e nuvole a blocchi in movimento, finestre accese sugli edifici, ombre blob sotto personaggi/barili/granate (l'ombra della granata dice dove atterra). Kill reward per arma: Nova $900, SMG $600, coltello $1500, AWP/Scout $100.<br>
+  Desktop: WASD · mouse · click spara · destro mira (Scout/AWP = mirino) · Spazio salta · C scivola (salta a fine slide = slide-jump, rimbalza appena tocchi terra = bhop: accumuli velocità!) · Shift corri (rumoroso!) · Alt cammina silenzioso · 👣 PASSI & STEALTH: i nemici pattugliano ignari (rombo tan in testa, radar spento) finche' non ti vedono o sentono rumore — corsa/slide/atterraggio/spari allertano in un raggio, Alt o joystick a meta' = silenzio, uccidere un ignaro = +$200 stealth, i loro passi si sentono in stereo per capire da dove arrivano, dopo 30s ruotano tutti su di te · B compra · G granata · F flashbang · X smoke (blocca la vista nemica) · Q molotov (area di fuoco) · R ricarica · 1-5 armi · 6/V coltello (kill = +$1500, destro = affondo pesante, alle spalle = x2) · 7 Deagle · 8 Scout · 9 P90 · 0 Negev (150 colpi: più spari senza fermarti più diventa laser) · 🧱 WALLBANG: i fucili trapassano casse/alberi sottili con danno ridotto, ogni arma ha la sua penetrazione armatura (AWP/Deagle quasi la ignorano) · 🎯 RECOIL PATTERN stile CS: le automatiche hanno una traiettoria di spray fissa e imparabile (AK = la T: sale, sinistra, destra) — tira giù il mouse per compensare, pausa breve = spray azzerato e primo colpo dritto · T sfottò · E apri chest 🧰 / usa santuari 🎲🩸⚔️ / attiva il 🌀 TELEPORTER stile Risk of Rain 2 (uno a round, punto viola sul radar: attivalo in fight, resta nel suo raggio per caricarlo mentre arrivano ondate, a carica piena spawna un boss con 2 affissi: uccidilo per un premio grosso in $ e coins; il timer round si ferma mentre è attivo) · 💣 BOMBA: hai 105s a round, pianta in un sito A (arancio) o B (azzurro) tenendo premuto E per 3.2s (+$500), difendi la miccia di 35s: se esplode vinci grosso, se ti disinnescano o scade il tempo perdi il round ma incassi il loss bonus (streak crescente, stile CS). 🌤️ Grafica Krunker: sole e nuvole a blocchi in movimento, finestre accese sugli edifici, ombre blob sotto personaggi/barili/granate (l'ombra della granata dice dove atterra). Kill reward per arma: Nova $900, SMG $600, coltello $1500, AWP/Scout $100.<br>
   ⏱ La difficoltà sale col tempo (stile Risk of Rain 2): non fermarti a farmare!<br>
-  Telefono: joystick · trascina per guardare · FUOCO · ⬆ salta · 🎯 mira · 🛒 compra · 🧨 granata · 💨 smoke · 🔥 molotov · 🔪 coltello · 💣 tieni premuto in un sito per piantare</p>
+  Telefono: joystick (a meta' = silenzioso, a fondo = rumoroso) · trascina per guardare · FUOCO · ⬆ salta · 🎯 mira · 🛒 compra · 🧨 granata · 💨 smoke · 🔥 molotov · 🔪 coltello · 💣 tieni premuto in un sito per piantare</p>
   <div id="metaBox"></div>
   <div class="mprow">🌐 Multiplayer:
     <input id="mpName" maxlength="14" placeholder="Il tuo nome">
@@ -255,6 +256,7 @@ function placeSites(){sites=[];
 function plantBomb(site){
   if(bomb||phase!=='fight')return false;
   bomb={x:P.x,z:P.z,y:P.y,site:site?site.name:'?',fuse:BOMB_FUSE,beepT:0,defuseT:0,defuser:null};
+  alertAll(999); // plant = retake: tutti sanno dove sei
   plantT=0;const bonus=Math.round(500*up.moneyMul);P.money+=bonus;
   banner('💣 Bomba piantata in '+bomb.site+'! +$'+bonus+' — difendila '+BOMB_FUSE+'s!');
   feed('💣 Plant in '+bomb.site+': i nemici arrivano in retake, occhio al disinnesco!');
@@ -540,7 +542,8 @@ function useShrine(sh,opt){
       dmg:st.dmg,scale:st.scale,type:'elite',acc:st.acc,affixes,shrine:sh.id,
       vest:AFFIXES.find(a=>a.id===affixes[0]).vest,
       atk:rnd(.6,1.6),ph:rnd(0,7),flash:0,stuckT:0,lx:x,lz:z,side:1,steer:0,spawnT:.6,
-      blindT:0,strafe:rnd(-1,1),strafeT:rnd(1,2.5),yaw:0,walkPh:rnd(0,7),moving:0});}
+      blindT:0,strafe:rnd(-1,1),strafeT:rnd(1,2.5),yaw:0,walkPh:rnd(0,7),moving:0,
+      alert:999,homeX:x,homeZ:z,patrolX:x,patrolZ:z,patrolT:rnd(1,3),stepAcc:rnd(0,2)});}
   banner(T.icon+' '+T.name+': '+n+' elite in arrivo!');
   feed(T.icon+' Uccidili tutti per il premio $'+Math.round((1000+wave*150)*up.moneyMul));
   spawnParts(sh.x,2,sh.z,'#f97316',40,6);shake=Math.min(.6,shake+.25);
@@ -603,7 +606,8 @@ function spawnTeleEnemy(isBoss){
     type:isBoss?'boss':elite?'elite':'norm',acc,affixes,teleBoss:!!isBoss,
     vest:affixes.length?AFFIXES.find(a=>a.id===affixes[0]).vest:undefined,
     atk:rnd(.6,1.6),ph:rnd(0,7),flash:0,stuckT:0,lx:x,lz:z,side:1,steer:0,spawnT:.6,
-    blindT:0,strafe:rnd(-1,1),strafeT:rnd(1,2.5),yaw:0,walkPh:rnd(0,7),moving:0};
+    blindT:0,strafe:rnd(-1,1),strafeT:rnd(1,2.5),yaw:0,walkPh:rnd(0,7),moving:0,
+    alert:999,homeX:x,homeZ:z,patrolX:x,patrolZ:z,patrolT:rnd(1,3),stepAcc:rnd(0,2)};
   enemies.push(e);return e;}
 function startTeleporter(){
   const tp=teleporter;
@@ -704,11 +708,15 @@ function beep(f,d,type,vol,slide){if(!AC||muted)return;const o=AC.createOscillat
   if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,f+slide),AC.currentTime+d);
   g.gain.setValueAtTime(vol||.1,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);
   o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+d);}
-function noiseBurst(dur,vol,fc){if(!AC||muted)return;const n=AC.sampleRate*dur,b=AC.createBuffer(1,n,AC.sampleRate),d=b.getChannelData(0);
+function noiseBurst(dur,vol,fc,pan){if(!AC||muted)return;const n=AC.sampleRate*dur,b=AC.createBuffer(1,n,AC.sampleRate),d=b.getChannelData(0);
   for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n);
   const s=AC.createBufferSource(),g=AC.createGain(),f=AC.createBiquadFilter();
   f.type='lowpass';f.frequency.value=fc||2200;s.buffer=b;g.gain.value=vol;
-  s.connect(f).connect(g).connect(AC.destination);s.start();}
+  let out=g;
+  if(pan&&AC.createStereoPanner){const pn=AC.createStereoPanner();
+    pn.pan.value=Math.max(-1,Math.min(1,pan));g.connect(pn);out=pn;}
+  s.connect(f).connect(g);out.connect(AC.destination);s.start();}
+const sStep=(vol,pan)=>noiseBurst(.07,vol,420,pan); // passo: tonfo sordo, pan stereo
 const sShot=w=>{const big=w==='awp'||w==='scout',mid=w==='nova'||w==='deagle'||w==='negev';
   noiseBurst(big?.4:mid?.28:.13,big||mid?.5:.32,big?900:mid?1500:2400);
   beep(big?90:mid?120:150,.12,'square',.14,-90);};
@@ -721,6 +729,26 @@ const sReload=()=>{beep(280,.05,'square',.09);setTimeout(()=>beep(430,.05,'squar
 const sBuy=()=>{beep(1320,.09,'sine',.12);setTimeout(()=>beep(1760,.14,'sine',.12),80);};
 const sHorn=()=>{beep(196,.5,'sawtooth',.14);beep(147,.5,'sawtooth',.1);};
 const sJump=()=>beep(300,.14,'sine',.06,260);
+// ===== passi & stealth (CS): il rumore allerta, il silenzio uccide =====
+// I nemici partono in pattuglia intorno allo spawn e non sanno dove sei:
+// ti scoprono se ti vedono, se spari, o se fai rumore entro il raggio.
+// Alt = camminata silenziosa lenta; joystick a meta' = silenzioso;
+// corsa/slide/atterraggio = rumorosi. Uccidere un ignaro paga il bonus
+// stealth. Dopo 30s di round (o a bomba piantata) ruotano tutti su di te.
+let noiseLvl=0,stepAcc=0,lastEnemyStepAt=0;
+function emitNoise(x,z,radius){if(radius<=0)return 0;let n=0;
+  for(const e of enemies){if(e.spawnT>0)continue;
+    if(Math.hypot(e.x-x,e.z-z)<=radius){
+      if(!(e.alert>0))n++;
+      e.alert=Math.max(e.alert||0,7);e.heardX=x;e.heardZ=z;}}
+  return n;}
+function alertAll(t){for(const e of enemies)e.alert=Math.max(e.alert||0,t||7);}
+function stepRadius(o){ // o:{silent,sliding,running,ads,knife}
+  if(o.silent)return 0;
+  let r=o.sliding?9:o.running?14:o.ads?4:9;
+  if(o.knife)r*=.7; // coltello in mano: passi piu' leggeri, come CS
+  return r;}
+function alertedCount(){let n=0;for(const e of enemies)if(e.alert>0)n++;return n;}
 function startMusic(){if(!AC||musicGain)return;
   musicGain=AC.createGain();musicGain.gain.value=muted?0:.024;musicGain.connect(AC.destination);
   [49,73.42,98].forEach((f,i)=>{const o=AC.createOscillator();o.type=i?'sine':'triangle';o.frequency.value=f;
@@ -981,7 +1009,7 @@ function newRun(){
   P.maxhp=100+(meta.perks.hp?25:0);P.hp=P.maxhp;
   P.armor=meta.perks.armor?50:0;
   P.money=800+(meta.perks.money?700:0);
-  owned={usp:true,knife:true};mags={usp:12,knife:1};weapon='usp';he=1;flashN=1;smokeN=1;molN=1;swingT=0;lastKnife=0;
+  owned={usp:true,knife:true};mags={usp:12,knife:1};weapon='usp';he=1;flashN=1;smokeN=1;molN=1;swingT=0;lastKnife=0;reloading=0;lastShot=0;firing=false;
   up={dmg:1,speed:1,crit:.05,lifesteal:0,multishot:0,regen:0,moneyMul:1,doubleJump:false,familiars:0,pierce:0,homing:0,split:0};
   upCount={};synDone={};
   art={...meta.artifacts};
@@ -997,7 +1025,7 @@ function newRun(){
   enemies=[];parts=[];tracers=[];grenades=[];booms=[];popups=[];zones=[];familiars=[];tomes=[];tomeCount={};
   autoW={bolt:0,rockets:0,blades:0};autoCd={bolt:1.2,rockets:2};rocketsArr=[];bladeAngle=0;
   wave=0;kills=0;shots=0;hits=0;runCoins=0;over=false;startAt=performance.now();
-  runTime=0;chestsOpened=0;chests=[];shrines=[];teleporter=null;bomb=null;plantT=0;roundT=0;lossStreak=0;
+  runTime=0;noiseLvl=0;stepAcc=0;chestsOpened=0;chests=[];shrines=[];teleporter=null;bomb=null;plantT=0;roundT=0;lossStreak=0;
   startBuy();}
 // affissi elite/boss (Megabonk): modificatori casuali, il colore del
 // giubbotto dice l'affisso principale. Elite 1 affisso (2 dal round 8),
@@ -1050,7 +1078,9 @@ function startWave(){wave++;phase='fight';sHorn();roundT=ROUND_TIME;bomb=null;pl
     enemies.push({x,z,y:groundHeightAt(x,z,2),vy:0,hp,maxhp:hp,speed:sp,dmg,scale,type,acc,affixes,
       vest:affixes.length?AFFIXES.find(a=>a.id===affixes[0]).vest:undefined,
       atk:rnd(.6,1.6),ph:rnd(0,7),flash:0,stuckT:0,lx:x,lz:z,side:1,steer:0,spawnT:.6,
-      blindT:0,strafe:rnd(-1,1),strafeT:rnd(1,2.5),yaw:0,walkPh:rnd(0,7),moving:0});}
+      blindT:0,strafe:rnd(-1,1),strafeT:rnd(1,2.5),yaw:0,walkPh:rnd(0,7),moving:0,
+      alert:type==='boss'?999:0,homeX:x,homeZ:z,patrolX:x,patrolZ:z,
+      patrolT:rnd(1,3),stepAcc:rnd(0,2)});}
   banner(boss?'👑 BOSS — Round '+wave:'⚔ Round '+wave);
   const aff=enemies.filter(e=>e.affixes&&e.affixes.length);
   if(aff.length)feed('⭐ Affissi: '+aff.map(e=>
@@ -1216,8 +1246,11 @@ function hitEnemy(e,dmg,head,src){
   if(crit)popup(e.x,e.y+2.45*e.scale,e.z,'CRIT!','#ff9f43',1.2);
   if(e.hp<=0){enemies.splice(enemies.indexOf(e),1);kills++;hitmarkKill=true;
     const affN=e.affixes?e.affixes.length:0;
-    const reward=Math.round((e.type==='boss'?2500:(src in KILL_REWARD?KILL_REWARD[src]:300)*(e.type==='elite'?2:1))*up.moneyMul*(1+.5*affN));
-    P.money+=reward;runCoins+=(e.type==='boss'?25:e.type==='elite'?8:3)+affN*4;
+    const stealth=!(e.alert>0)&&src!=='bomb'; // ucciso ignaro: bonus CS
+    const reward=Math.round((e.type==='boss'?2500:(src in KILL_REWARD?KILL_REWARD[src]:300)*(e.type==='elite'?2:1))*up.moneyMul*(1+.5*affN))
+      +(stealth?Math.round(200*up.moneyMul):0);
+    P.money+=reward;runCoins+=(e.type==='boss'?25:e.type==='elite'?8:3)+affN*4+(stealth?2:0);
+    if(stealth)popup(e.x,e.y+2.9*e.scale,e.z,'🥷 STEALTH +$'+Math.round(200*up.moneyMul),'#c084fc',1.2);
     if(up.lifesteal)P.hp=Math.min(P.maxhp,P.hp+up.lifesteal);
     popup(e.x,e.y+2.5*e.scale,e.z,(src==='knife'?'🔪 +$':'+$')+reward,'#8dff6a',1.25);sKill();
     hitstopT=Math.max(hitstopT,head?.07:.04);fovKick=Math.min(.16,fovKick+(head?.09:.05));
@@ -1230,7 +1263,7 @@ function hitEnemy(e,dmg,head,src){
     maybeDropTomes(e); // tomi Megabonk: boss 2, elite 65%, soldati 4%
     checkShrineCombat(e);checkTeleporterBoss(e);
     if(enemies.length===0&&phase==='fight'&&!teleActive())waveCleared(bombExploding?'bomb':undefined);}
-  else sHit();
+  else{sHit();e.alert=Math.max(e.alert||0,7);e.heardX=P.x;e.heardZ=P.z;} // colpito = sa dove sei
   updateHud();}
 // ================= familiari (Isaac) =================
 // Droni che orbitano intorno al giocatore e sparano da soli al nemico
@@ -1431,6 +1464,7 @@ function knifeAttack(now,heavy){
     if(!stabbed)for(const b of[...barrels]){
       const t=rayBox(ex,ey,ez,dx,dy,dz,b.x-.55,0,b.z-.55,b.x+.55,1.3,b.z+.55);
       if(t>0&&t<range){hits++;damageBarrel(b,heavy?115:55);break;}}}
+  emitNoise(P.x,P.z,3.5); // fruscio coltello: si sente solo vicinissimo
   return true;}
 // ===== tear modifier (Isaac): perforante / teleguidato / schegge =====
 // Teleguidato: piega la direzione del colpo verso il nemico più vicino
@@ -1531,6 +1565,8 @@ function shoot(now){
         const t=rayBox(ex,ey,ez,dx,dy,dz,b.x-.43,0,b.z-.43,b.x+.43,1.15,b.z+.43);
         if(t>0&&t<=wallT+.02){hits++;damageBarrel(b,w.dmg);hitB=true;break;}}
       if(!hitB)spawnParts(tx,ty,tz,'#d8d2c4',3,1.6);}}
+  emitNoise(P.x,P.z,weapon==='usp'?15:(weapon==='awp'||weapon==='scout'||weapon==='nova')?32:26);
+  noiseLvl=Math.max(noiseLvl,26);
   if(mags[weapon]===0)reload();
   updateHud();}
 function reload(){if(weapon==='knife')return;const w=WEAPONS[weapon];
@@ -1552,6 +1588,7 @@ function explode(gr){
     const gy=groundHeightAt(gr.x,gr.z,gr.y+.5);
     zones.push({kind:gr.kind,x:gr.x,y:gy,z:gr.z,t:0,tick:0,
       life:gr.kind==='smoke'?14:7,r:gr.kind==='smoke'?3.6:3.2});
+    emitNoise(gr.x,gr.z,16); // fiamme/fumo: chi e' vicino si allerta
     if(gr.kind==='smoke'){noiseBurst(.5,.22,2600);banner('💨 Smoke! I nemici non vedono attraverso');}
     else{noiseBurst(.4,.4,900);beep(180,.4,'sawtooth',.12,-80);
       spawnParts(gr.x,gy+.4,gr.z,'#ff7a1a',24,4);banner('🔥 Molotov! Area negata');}
@@ -1566,6 +1603,7 @@ function explode(gr){
       $('flashFx').style.opacity=.92;
     return;}
   noiseBurst(.55,.65,700);beep(55,.55,'sine',.32,-25);shake=Math.min(.8,shake+.4);
+  emitNoise(gr.x,gr.z,40);noiseLvl=Math.max(noiseLvl,40);
   spawnParts(gr.x,gr.y,gr.z,'#ff9f43',30,6);spawnParts(gr.x,gr.y,gr.z,'#666',16,4);
   for(const e of[...enemies]){const d=Math.hypot(e.x-gr.x,e.z-gr.z);
     if(d<5.5&&lineOfSight(gr.x,gr.y,gr.z,e.x,e.y+1,e.z))
@@ -1607,10 +1645,12 @@ function moveActor(o,dx,dz,r){
   o.x=clamp(o.x,-WORLD/2+.5,WORLD/2-.5);o.z=clamp(o.z,-WORLD/2+.5,WORLD/2-.5);}
 function physics(o,dt,r){
   const ground=groundHeightAt(o.x,o.z,o.y+.55);
-  const wasAir=!o.grounded&&o.vy<0;
+  const wasAir=!o.grounded&&o.vy<0,fallV=-o.vy;
   o.vy-=22*dt;o.y+=o.vy*dt;
   if(o.y<=ground){o.y=ground;o.vy=0;o.grounded=true;o.jumps=0;
-    if(o===P&&wasAir)P.landT=.18;} // finestra bhop: risalta subito e tieni il momentum
+    if(o===P&&wasAir){P.landT=.18; // finestra bhop: risalta subito e tieni il momentum
+      if(fallV>4){const lr=fallV>9?12:7;emitNoise(P.x,P.z,lr); // atterraggio = rumore
+        noiseLvl=Math.max(noiseLvl,lr);sStep(.16,0);}}}
   else o.grounded=false;}
 function jump(){
   if(!playing||over||paused)return;
@@ -1675,19 +1715,34 @@ function update(dt,now){
   if(keys.ArrowLeft)P.yaw+=2.4*dt;if(keys.ArrowRight)P.yaw-=2.4*dt;
   f+=-joyVec.y;s+=joyVec.x;
   const wantSlide=(keys.KeyC||keys.ControlLeft)&&P.grounded&&f>0;
-  if(wantSlide&&P.sliding<=0){P.sliding=.55;beep(220,.2,'sine',.05,-120);}
+  if(wantSlide&&P.sliding<=0){P.sliding=.55;beep(220,.2,'sine',.05,-120);
+    emitNoise(P.x,P.z,9);noiseLvl=Math.max(noiseLvl,9);} // slide = rumore
   P.sliding=Math.max(0,P.sliding-dt);
   const run=(keys.ShiftLeft||keys.ShiftRight)?1.45:1;
+  const silentWalk=!!(keys.AltLeft||keys.AltRight); // Alt: camminata silenziosa CS
   P.landT=Math.max(0,P.landT-dt);
   // momentum Megabonk: in aria decade piano, a terra (senza slide) si scarica
   P.momentum=Math.max(0,P.momentum-dt*(!P.grounded?.35:P.sliding>0?.8:2.6));
   const sp=6.4*up.speed*run*(ads?.55:1)*(P.sliding>0?1.75:1)*WEAPONS[weapon].move
-    +(ads?0:P.momentum);
+    *(silentWalk?.45:1)+(ads||silentWalk?0:P.momentum);
   const m=Math.hypot(f,s);
   if(m>0){f/=Math.max(1,m);s/=Math.max(1,m);
     const dx=(-Math.sin(P.yaw)*f+Math.cos(P.yaw)*s)*sp*dt;
     const dz=(-Math.cos(P.yaw)*f-Math.sin(P.yaw)*s)*sp*dt;
-    moveActor(P,dx,dz,.38);bobT+=dt*(P.grounded?1:0);}
+    const px0=P.x,pz0=P.z;
+    moveActor(P,dx,dz,.38);bobT+=dt*(P.grounded?1:0);
+    if(P.grounded){ // passi: uno ogni ~2.2m, raggio rumore dal modo
+      stepAcc+=Math.hypot(P.x-px0,P.z-pz0);
+      const joySilent=Math.hypot(joyVec.x,joyVec.y)<.55&&!keys.KeyW&&!keys.KeyA&&!keys.KeyS&&!keys.KeyD;
+      if(stepAcc>=(P.sliding>0?2.8:2.2)){stepAcc=0;
+        const r=stepRadius({silent:silentWalk||joySilent,sliding:P.sliding>0,
+          running:run>1,ads,knife:weapon==='knife'});
+        if(r>0){emitNoise(P.x,P.z,r);sStep(.05+r*.006,0);}
+        noiseLvl=Math.max(noiseLvl,r);}}}
+  noiseLvl=Math.max(0,noiseLvl-dt*22);
+  const nhTxt=phase!=='fight'?'':(noiseLvl<1?'👣 silenzioso':'👂 rumore ~'+Math.round(noiseLvl)+'m')
+    +' · allertati '+alertedCount()+'/'+enemies.length;
+  if(update._nh!==nhTxt){update._nh=nhTxt;$('noiseHud').textContent=nhTxt;}
   physics(P,dt,.38);
   // granate
   for(let i=grenades.length-1;i>=0;i--){const gr=grenades[i];gr.t+=dt;
@@ -1730,12 +1785,23 @@ function update(dt,now){
     if(hasAffix(e,'regen')&&e.hp<e.maxhp) // rigenerante: 2.5% vita max/s
       e.hp=Math.min(e.maxhp,e.hp+e.maxhp*.025*dt);
     const sees=d<34&&lineOfSight(e.x,e.y+1.6*e.scale,e.z,ex,ey,ez)&&e.blindT<=0;
-    let vx=0,vz=0;
-    const fire=zones.find(zn=>zn.kind==='molotov'&&Math.hypot(e.x-zn.x,e.z-zn.z)<zn.r+.6&&Math.abs(e.y-zn.y)<2.6);
+    if(e.alert>0&&e.alert<900)e.alert-=dt;
+    if(sees){e.alert=Math.max(e.alert||0,7);e.heardX=P.x;e.heardZ=P.z;}
+    if(roundT<ROUND_TIME-30&&!bomb)e.alert=Math.max(e.alert||0,2); // dopo 30s ruotano su di te
+    const alerted=e.alert>0||bomb;
+    let vx=0,vz=0,spdK=1;
+    const fire=zones.find(zn=>zn.kind==='molotov'&&Math.hypot(e.x-zn.x,e.z-zn.z)<zn.r+1.4&&Math.abs(e.y-zn.y)<2.6);
     if(fire){const fd=Math.hypot(e.x-fire.x,e.z-fire.z); // area denial: scappano dalle fiamme
       if(fd<.15){vx=Math.cos(e.ph)*1.5;vz=Math.sin(e.ph)*1.5;} // al centro: via in una direzione qualsiasi
-      else{vx=(e.x-fire.x)/fd*1.5;vz=(e.z-fire.z)/fd*1.5;}}
+      else{vx=(e.x-fire.x)/fd*1.5;vz=(e.z-fire.z)/fd*1.5;}spdK=1.35;}
     else if(e.blindT>0){vx=Math.cos(e.ph+now/300)*.4;vz=Math.sin(e.ph+now/300)*.4;}
+    else if(!alerted){ // pattuglia ignaro intorno allo spawn, lento
+      e.patrolT=(e.patrolT||0)-dt;
+      const pdx=(e.patrolX??e.x)-e.x,pdz=(e.patrolZ??e.z)-e.z,pd=Math.hypot(pdx,pdz);
+      if(e.patrolT<=0||pd<.6){e.patrolT=rnd(3,6);
+        e.patrolX=clamp((e.homeX??e.x)+rnd(-5,5),-20,20);
+        e.patrolZ=clamp((e.homeZ??e.z)+rnd(-5,5),-20,20);}
+      else{vx=pdx/pd;vz=pdz/pd;spdK=.42;}}
     else if(d>7||!sees){const fd=flowDir(e);
       if(fd){vx=fd[0];vz=fd[1];}else if(d>0){vx=dx/d;vz=dz/d;}}
     else{e.strafeT-=dt;
@@ -1745,8 +1811,14 @@ function update(dt,now){
     if(e.steer>0){e.steer-=dt;const px=-vz*e.side,pz=vx*e.side;vx=px;vz=pz;}
     const vm=Math.hypot(vx,vz);
     e.moving=vm>0?1:0;
-    if(vm>0){moveActor(e,vx/vm*e.speed*dt,vz/vm*e.speed*dt,.4*e.scale);
-      e.yaw=Math.atan2(-vx,-vz);e.walkPh+=dt*e.speed*2.4;}
+    if(vm>0){moveActor(e,vx/vm*e.speed*spdK*dt,vz/vm*e.speed*spdK*dt,.4*e.scale);
+      e.yaw=Math.atan2(-vx,-vz);e.walkPh+=dt*e.speed*spdK*2.4;
+      if(e.grounded&&d<20){ // passi nemici: volume/distanza + pan stereo
+        e.stepAcc=(e.stepAcc||0)+e.speed*spdK*dt;
+        if(e.stepAcc>2.4){e.stepAcc=0;
+          if(now-lastEnemyStepAt>70){lastEnemyStepAt=now;
+            const pan=d>0?(dx*Math.cos(P.yaw)-dz*Math.sin(P.yaw))/d:0;
+            sStep(.14*(1-d/20)*(alerted?1:.7),pan);}}}}
     if(sees)e.yaw=Math.atan2(-dx,-dz);
     physics(e,dt,.4*e.scale);
     e.stuckT+=dt;
@@ -1822,6 +1894,7 @@ function drawEnemy(e,now){
   box(0,1.94,.02,.6,.24,.6,e.type==='boss'?'#241a33':e.type==='elite'?'#b8860b':'#37452f');
   box(0,1.74,-.28,.44,.13,.06,'#14181d');
   if(e.type!=='norm')box(0,2.14,0,.3,.14,.3,'#ffd23f');
+  if(!(e.alert>0))addBox(e.x,e.y+2.3*s,e.z,.22*s,.22*s,.22*s,'#c9a86a',now/400); // ignaro: rombo tan
   // barra vita (billboard approssimato con yaw camera)
   if(e.hp<e.maxhp){
     const bw=1.1*s,frac=Math.max(0,e.hp/e.maxhp);
@@ -2017,7 +2090,7 @@ function drawRadar(){
   for(const st of sites)plot(st.x,st.z,st.name==='A'?'#ff9f43':'#4dd0e1',5);
   if(bomb)plot(bomb.x,bomb.z,Math.sin(Date.now()/150)>0?'#ff2222':'#ffffff',4.5);
   for(const pk of tomes)plot(pk.x,pk.z,tomeById(pk.id).color,3.4);
-  for(const e of enemies)plot(e.x,e.z,e.type==='boss'?'#c084fc':'#ff5a5a',e.type==='boss'?4.5:3);
+  for(const e of enemies)plot(e.x,e.z,e.type==='boss'?'#c084fc':(e.alert>0?'#ff5a5a':'#c9a86a'),e.type==='boss'?4.5:(e.alert>0?3:2.4));
   for(const r of remotes.values())plot(r.x,r.z,'#8be9ff',3.5);
   radarCtx.fillStyle='#8dff6a';
   radarCtx.beginPath();radarCtx.moveTo(c,c-7);radarCtx.lineTo(c-5,c+5);radarCtx.lineTo(c+5,c+5);
@@ -2341,6 +2414,7 @@ if(typeof module!=='undefined')module.exports={P,genMap,navReachable,groundHeigh
   get clouds(){return clouds;},cloudX,blobShadow,addWindows,WIN_COLORS,
   get autoW(){return autoW;},get rocketsArr(){return rocketsArr;},
   fireBolt,launchRockets,explodeRocket,updateAuto,bladePositions,autoIcons,nearestEnemy,
+  emitNoise,alertAll,stepRadius,alertedCount,get noiseLvl(){return noiseLvl;},
   get decorations(){return decorations;}};
 </script>
 </body>
