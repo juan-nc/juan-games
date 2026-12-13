@@ -391,7 +391,7 @@ function updateDash(dt){
     dashT=Math.max(0,dashT-dt);}}
 const PLANT_TIME=3.2,BOMB_FUSE=35,ROUND_TIME=105,DEFUSE_TIME=10;
 // kill reward per arma come CS: pompa/SMG/coltello pagano, cecchini no
-const KILL_REWARD={usp:300,duals:300,fiveseven:300,cz75:300,glock:300,tec9:300,p250:300,deagle:300,r8:300,mp5:600,mac10:600,bizon:600,ump:600,mp9:600,mp7:600,p90:600,negev:300,m249:300,ak:300,m4:300,famas:300,aug:300,sg553:300,galil:300,nova:900,xm1014:300,mag7:900,sawed:900,scout:100,awp:100,g3sg1:100,rpg:200,knife:1500,zeus:0,familiar:300,he:300,barrel:300,molotov:300,bomb:0,equipment:300,card:300,drone:300,aspect:300,turret:300,ally:300,crash:300,mine:300,claymore:300,atg:300};
+const KILL_REWARD={usp:300,duals:300,fiveseven:300,cz75:300,glock:300,tec9:300,p250:300,deagle:300,r8:300,mp5:600,mac10:600,bizon:600,ump:600,mp9:600,mp7:600,p90:600,negev:300,m249:300,ak:300,m4:300,famas:300,aug:300,sg553:300,galil:300,nova:900,xm1014:300,mag7:900,sawed:900,scout:100,awp:100,g3sg1:100,scar20:100,rpg:200,knife:1500,zeus:0,familiar:300,he:300,barrel:300,molotov:300,bomb:0,equipment:300,card:300,drone:300,aspect:300,turret:300,ally:300,crash:300,mine:300,claymore:300,atg:300};
 function lossBonus(){return Math.min(2100,900+300*Math.max(0,lossStreak-1));} // 900,1200,1500,1800,2100
 // ===== 🏆 SCOREBOARD stile Counter-Strike: punteggio round vinti/persi,
 // serie di vittorie con bonus momentum (dalla 3a di fila, come il win
@@ -2580,7 +2580,7 @@ function noiseBurst(dur,vol,fc,pan){if(!AC||muted)return;const n=AC.sampleRate*d
 const sStep=(vol,pan)=>noiseBurst(.07,vol,420,pan); // passo: tonfo sordo, pan stereo
 const sShot=w=>{if(w==='rpg'){noiseBurst(.5,.5,500);beep(150,.5,'sawtooth',.13,340);return;} // whoosh del razzo
   if(WEAPONS[w]&&WEAPONS[w].silent){noiseBurst(.05,.1,700);beep(220,.05,'square',.05,-80);return;} // pff ovattato
-  const big=w==='awp'||w==='scout'||w==='g3sg1',mid=w==='nova'||w==='mag7'||w==='sawed'||w==='deagle'||w==='negev'||w==='m249'||w==='r8';
+  const big=w==='awp'||w==='scout'||w==='g3sg1'||w==='scar20',mid=w==='nova'||w==='mag7'||w==='sawed'||w==='deagle'||w==='negev'||w==='m249'||w==='r8';
   noiseBurst(big?.4:mid?.28:.13,big||mid?.5:.32,big?900:mid?1500:2400);
   beep(big?90:mid?120:150,.12,'square',.14,-90);};
 const sEnemyShot=()=>noiseBurst(.08,.09,1600);
@@ -2615,7 +2615,7 @@ function shotNoiseRadius(id){ // CS: il silenziatore spegne l'allerta pattuglie
  if(id==='p250')return 21; // botto secco da eco di precisione
   if(id==='m249')return 34; // mitragliatrice pesante: botto da .308
   if(id==='rpg')return 40; // il botto piu' forte del gioco: tutti lo sentono
-  if(id==='awp'||id==='scout'||id==='g3sg1'||id==='nova'||id==='mag7'||id==='sawed'||id==='r8')return 32; // revolver: botto grosso
+  if(id==='awp'||id==='scout'||id==='g3sg1'||id==='scar20'||id==='nova'||id==='mag7'||id==='sawed'||id==='r8')return 32; // revolver: botto grosso
   return 26;}
 function alertAll(t){for(const e of enemies)e.alert=Math.max(e.alert||0,t||7);}
 // 🧎 ACCOVACCIAMENTO stile CS: tieni C/Ctrl da fermo (o a fine slide) =
@@ -2642,7 +2642,7 @@ function leanCapFor(dir){if(!dir)return LEAN_MAX;
 // colpo (counter-strafe) ridà subito la precisione. Tetto per classe:
 // cecchini inguardabili in corsa, pompa quasi uguale, Tec-9 quasi immune.
 function moveSpreadMul(id,speed){const w=WEAPONS[id];if(!w||!(speed>0))return 1;
-  const cap=w.moveSpread??(['awp','scout','g3sg1'].includes(id)?3.2:
+  const cap=w.moveSpread??(['awp','scout','g3sg1','scar20'].includes(id)?3.2:
     ['ak','m4','famas','aug','sg553','galil','negev','m249'].includes(id)?2.3:
     ['nova','xm1014','mag7','sawed'].includes(id)?1.35:
     ['mp5','mac10','bizon','ump','mp9','mp7','p90'].includes(id)?1.55:
@@ -2910,6 +2910,7 @@ const WEAPONS={
  nova:{name:'Nova',icon:'💥',price:1200,rate:800,mag:6,dmg:11,pellets:8,spread:.09,auto:false,zoom:1.15,rec:1.9,kick:.02,reloadT:1.8,move:.97,fall:16,ap:.50,pen:.5,ds:'Pompa: da vicino cancella, da lontano no'},
  scout:{name:'Scout SSG',icon:'🔭',price:1700,rate:950,mag:10,dmg:88,pellets:1,spread:.0015,auto:false,zoom:2.6,rec:1.7,kick:.026,reloadT:1.9,move:1.1,fall:0,scope:true,ap:.85,pen:2.2,ds:'Cecchino leggero: corri veloce, headshot = morte'},
  g3sg1:{name:'G3SG1',icon:'👁️',price:5000,rate:250,mag:20,dmg:80,pellets:1,spread:.0035,auto:false,zoom:2.4,rec:1.9,kick:.03,reloadT:3.1,move:.94,fall:0,scope:true,ap:.83,pen:2.4,ds:'Auto-sniper CS (tasto 5 alterna con l AWP): $5000, semi-automatico scoped 2.4x, 20 colpi da 80 danni ogni 250ms — due colpi al corpo o un headshot, ma pesante, ricarica lenta 3.1s e kill reward $100 come i cecchini'},
+ scar20:{name:'SCAR-20',icon:'🦂',price:5000,rate:210,mag:20,dmg:74,pellets:1,spread:.0028,auto:false,zoom:2.4,rec:1.65,kick:.027,reloadT:2.8,move:.95,fall:0,scope:true,ap:.83,pen:2.35,ds:'Auto-sniper CS lato CT (tasto 5 cicla AWP/G3SG1/SCAR-20): $5000, semi-automatico scoped 2.4x da 20 colpi — rispetto alla G3SG1 spara piu\' in fretta (210ms), e\' piu\' preciso, ricarica prima e corri un pelo di piu\', ma fa 74 danni invece di 80: due colpi al corpo o un headshot, kill reward $100 come i cecchini'},
  awp:{name:'AWP',icon:'🎯',price:4750,rate:1450,mag:5,dmg:115,pellets:1,spread:.001,auto:false,zoom:3.2,rec:2.2,kick:.035,reloadT:2.2,move:.92,fall:0,scope:true,ap:.975,pen:2.8,ds:'Un colpo un morto, ma pesi come un sacco'},
  m249:{name:'M249',icon:'🐗',price:5200,rate:90,mag:100,dmg:32,pellets:1,spread:.038,auto:true,zoom:1.25,rec:.85,kick:.009,reloadT:5.7,move:.78,fall:44,spray:1.6,ap:.80,pen:2.3,ds:'Mitragliatrice pesante CS (tasto 0 cicla Negev/M249): $5200, 100 colpi da 32 danni a 666/min, penetrazione armatura 80% e wallbang vero attraverso le casse — ma sei lentissimo (move .78), ricarica eterna 5.7s e lo spray ondeggia largo: piantati su un sito e diventa un muro di piombo'},
  negev:{name:'Negev',icon:'🌋',price:1700,rate:80,mag:150,dmg:19,pellets:1,spread:.055,auto:true,zoom:1.2,rec:.7,kick:.007,reloadT:4.5,move:.85,fall:36,spray:2.0,ap:.71,pen:1.9,heat:true,ds:'Mitragliatrice 150 colpi: spray lungo = laser, ma sei lento e ricarica eterna'},
@@ -2950,7 +2951,7 @@ function sprayOffset(id,n){ // offset del colpo n (0-based) dello spray
   return[last[0]+Math.sin((n-pat.length)*.9)*.008,last[1]];}
 const SHOP=[
  {id:'duals',kind:'weapon'},{id:'fiveseven',kind:'weapon'},{id:'cz75',kind:'weapon'},{id:'glock',kind:'weapon'},{id:'tec9',kind:'weapon'},{id:'p250',kind:'weapon'},{id:'deagle',kind:'weapon'},{id:'r8',kind:'weapon'},{id:'zeus',kind:'weapon'},{id:'mac10',kind:'weapon'},{id:'bizon',kind:'weapon'},{id:'ump',kind:'weapon'},{id:'mp9',kind:'weapon'},{id:'mp7',kind:'weapon'},{id:'mp5',kind:'weapon'},{id:'p90',kind:'weapon'},
- {id:'galil',kind:'weapon'},{id:'ak',kind:'weapon'},{id:'m4',kind:'weapon'},{id:'famas',kind:'weapon'},{id:'aug',kind:'weapon'},{id:'sg553',kind:'weapon'},{id:'negev',kind:'weapon'},{id:'m249',kind:'weapon'},{id:'nova',kind:'weapon'},{id:'xm1014',kind:'weapon'},{id:'mag7',kind:'weapon'},{id:'sawed',kind:'weapon'},{id:'scout',kind:'weapon'},{id:'awp',kind:'weapon'},{id:'g3sg1',kind:'weapon'},{id:'rpg',kind:'weapon'},
+ {id:'galil',kind:'weapon'},{id:'ak',kind:'weapon'},{id:'m4',kind:'weapon'},{id:'famas',kind:'weapon'},{id:'aug',kind:'weapon'},{id:'sg553',kind:'weapon'},{id:'negev',kind:'weapon'},{id:'m249',kind:'weapon'},{id:'nova',kind:'weapon'},{id:'xm1014',kind:'weapon'},{id:'mag7',kind:'weapon'},{id:'sawed',kind:'weapon'},{id:'scout',kind:'weapon'},{id:'awp',kind:'weapon'},{id:'g3sg1',kind:'weapon'},{id:'scar20',kind:'weapon'},{id:'rpg',kind:'weapon'},
  {id:'armor',kind:'item',name:'Giubbotto Kevlar',icon:'🛡',price:650,ds:'Armatura a 100: assorbe il 50% dei danni al corpo (CS)'},
  {id:'helmet',kind:'item',name:'Elmetto',icon:'⛑️',price:350,ds:'Richiede il Kevlar: gli headshot nemici (18%, cecchino 35%) non fanno x2.2 — anche in PvP'},
  {id:'he',kind:'item',name:'Granata HE',icon:'🧨',price:300,ds:'Esplosione a area (G)'},
@@ -3504,7 +3505,7 @@ function enemyWeaponFor(e,r){
   if(e.cls==='jammer')return 'm4'; // firma: la M4A1-S silenziata da tecnico
   if(e.cls==='trapper')return 'famas'; // firma: il FAMAS da guastatore
   if(e.type==='elite')return['ak','m4','p90','famas','xm1014','aug','galil','m249'][Math.floor(r*8)%8];
-  const pool=wave>=6?['mp5','mac10','bizon','ump','mp9','mp7','ak','deagle','r8','fiveseven','cz75','glock','tec9','p250','nova','p90','famas','aug','xm1014','mag7','sawed','galil','sg553','m249']:wave>=4?['mp5','mac10','bizon','ump','mp9','mp7','ak','deagle','r8','fiveseven','cz75','glock','tec9','p250','nova','p90','famas','xm1014','mag7','sawed','galil']:['mac10','mp5','deagle','r8','fiveseven','cz75','glock','tec9','p250','nova','galil','duals'];
+  const pool=wave>=6?['mp5','mac10','bizon','ump','mp9','mp7','ak','deagle','r8','fiveseven','cz75','glock','tec9','p250','nova','p90','famas','aug','xm1014','mag7','sawed','galil','sg553','m249','scar20']:wave>=4?['mp5','mac10','bizon','ump','mp9','mp7','ak','deagle','r8','fiveseven','cz75','glock','tec9','p250','nova','p90','famas','xm1014','mag7','sawed','galil']:['mac10','mp5','deagle','r8','fiveseven','cz75','glock','tec9','p250','nova','galil','duals'];
   return pool[Math.floor(r*pool.length)%pool.length];}
 function dropWeapon(x,y,z,id,ammo){
   if(!WEAPONS[id]||id==='knife'||id==='zeus')return null;
@@ -4496,7 +4497,7 @@ function buyItem(id){
 // da comprare in ordine di priorita', simulando prezzi (priceMul inclusa)
 // e regole di buyItem (elmetto solo col Kevlar, niente doppioni, tetti
 // alle granate). Non muta lo snapshot: testabile senza toccare il gioco.
-const PRIMARY_WEAPONS=['ak','m4','famas','aug','sg553','galil','awp','g3sg1','rpg','p90','scout','negev','m249','mp5','mac10','bizon','ump','mp9','mp7','nova','xm1014','mag7','sawed'];
+const PRIMARY_WEAPONS=['ak','m4','famas','aug','sg553','galil','awp','g3sg1','scar20','rpg','p90','scout','negev','m249','mp5','mac10','bizon','ump','mp9','mp7','nova','xm1014','mag7','sawed'];
 function priceOf(id){const it=SHOP.find(x=>x.id===id);if(!it)return 0;
   return Math.round((it.kind==='weapon'?WEAPONS[id].price:it.price)*priceMul());}
 function snapshotLoadout(){ // kit con cui parti questo round = rebuy del prossimo
@@ -6405,6 +6406,11 @@ function drawViewmodel(now){
     B(0,-.04,-.44,.1,.12,.26,Bc('#3a3a2e'));B(0,-.22,-.02,.085,.28,.12,dark); // paramano + caricatore curvo 20 colpi
     B(-.1,-.16,-.5,.04,.2,.04,dark);B(.1,-.16,-.5,.04,.2,.04,dark); // bipiede
     B(0,-.13,.16,.1,.17,.14,dark);B(0,-.05,.34,.11,.16,.22,Bc('#3a3a2e'));} // impugnatura + calcio fisso
+  else if(weapon==='scar20'){B(0,0,-.16,.105,.16,.78,Bc('#8a6f4d'));B(0,.025,-.64,.045,.045,.24,dark); // corpo tan massiccio SCAR
+    B(0,.16,-.18,.075,.095,.32,dark);B(0,.16,-.31,.09,.11,.08,'#7fd4ff');B(0,.16,-.04,.075,.1,.07,dark); // ottica + lente
+    B(0,-.03,-.42,.11,.13,.24,Bc('#755c3e'));B(0,-.21,-.02,.09,.27,.13,dark); // paramano ventilato + caricatore 20 colpi
+    B(-.105,-.02,-.42,.02,.07,.2,accent);B(.105,-.02,-.42,.02,.07,.2,accent); // rail laterali
+    B(0,-.13,.15,.1,.17,.14,dark);B(0,-.04,.32,.11,.15,.2,Bc('#755c3e'));} // impugnatura + calcio regolabile
   else if(weapon==='duals'){const side=(mags.duals%2)?-1:1,k=flash>0?.06:0; // spara alternato: la pistola che ha sparato rincula
     for(const sd of[-1,1]){const up2=sd===side?k:0;
       B(sd*.15,.02+up2,-.06-up2,.085,.12,.36,Bc('#3a3f47'));B(sd*.15,.07+up2,-.22-up2,.06,.06,.1,dark);
@@ -6475,7 +6481,7 @@ function drawViewmodel(now){
   else if(weapon==='scout'){B(0,0,-.14,.08,.13,.7,Bc('#4a4238'));B(0,.02,-.56,.04,.04,.2,dark);
     B(0,.12,-.16,.06,.08,.22,dark);B(0,.12,-.27,.08,.1,.07,'#7fd4ff');
     B(0,-.15,-.02,.07,.2,.1,dark);B(0,-.1,.22,.09,.14,.16,wood);}
-  if(flash>0){const fz={awp:-.78,scout:-.7,ak:-.6,nova:-.56,xm1014:-.64,mag7:-.5,sawed:-.44,mp5:-.5,mac10:-.56,bizon:-.58,ump:-.5,mp9:-.52,mp7:-.54,p90:-.5,negev:-.7,m249:-.74,deagle:-.42,r8:-.44,duals:-.34,fiveseven:-.36,cz75:-.34,glock:-.33,tec9:-.4,p250:-.36,zeus:-.42,m4:-.72,famas:-.58,aug:-.6,sg553:-.64,g3sg1:-.8,galil:-.64,rpg:-.95}[weapon]||-.3;
+  if(flash>0){const fz={awp:-.78,scout:-.7,ak:-.6,nova:-.56,xm1014:-.64,mag7:-.5,sawed:-.44,mp5:-.5,mac10:-.56,bizon:-.58,ump:-.5,mp9:-.52,mp7:-.54,p90:-.5,negev:-.7,m249:-.74,deagle:-.42,r8:-.44,duals:-.34,fiveseven:-.36,cz75:-.34,glock:-.33,tec9:-.4,p250:-.36,zeus:-.42,m4:-.72,famas:-.58,aug:-.6,sg553:-.64,g3sg1:-.8,scar20:-.78,galil:-.64,rpg:-.95}[weapon]||-.3;
     const fx=weapon==='duals'?((mags.duals%2)?-.15:.15):0; // lampo sulla canna che ha sparato
     addBox(gx+fx,gy+.03,gz+fz,.3*flash+.1,.3*flash+.1,.3*flash+.1,'#ffd23f',now/90);
     addBox(gx+fx,gy+.03,gz+fz,.16*flash+.05,.16*flash+.05,.16*flash+.05,'#fff3c4',-now/70);}}
@@ -6946,7 +6952,7 @@ addEventListener('keydown',function keydown(e){keys[e.code]=true;
   else if(e.code==='Digit2'&&['mp5','mac10','bizon','ump','mp9','mp7'].some(w=>owned[w])){const cyc=['mp5','mac10','bizon','ump','mp9','mp7'].filter(w=>owned[w]);swapWeapon(cyc.includes(weapon)?cyc[(cyc.indexOf(weapon)+1)%cyc.length]:cyc[0]);} // 2 cicla le SMG possedute MP5/MAC-10/Bizon/UMP
   else if(e.code==='Digit4'&&['nova','xm1014','mag7','sawed'].some(w=>owned[w])){const cyc=['nova','xm1014','mag7','sawed'].filter(w=>owned[w]);swapWeapon(cyc.includes(weapon)?cyc[(cyc.indexOf(weapon)+1)%cyc.length]:cyc[0]);} // 4 cicla i pompa posseduti Nova/XM1014/MAG-7/Sawed-Off
   else if(e.code==='Digit3'&&owned.sg553&&(weapon==='ak'||!owned.ak))swapWeapon('sg553'); // 3 alterna AK/SG 553 scoped
-  else if(e.code==='Digit5'&&owned.g3sg1&&(weapon==='awp'||!owned.awp))swapWeapon('g3sg1'); // 5 alterna AWP/G3SG1 auto-sniper
+  else if(e.code==='Digit5'&&['awp','g3sg1','scar20'].some(w=>owned[w])){const cyc=['awp','g3sg1','scar20'].filter(w=>owned[w]);swapWeapon(cyc.includes(weapon)?cyc[(cyc.indexOf(weapon)+1)%cyc.length]:cyc[0]);} // 5 cicla AWP/G3SG1/SCAR-20
   else if(e.code==='Digit7'&&owned.r8&&(weapon==='deagle'||weapon==='r8'||!owned.deagle))swapWeapon(weapon==='r8'?'deagle':'r8'); // 7 alterna Deagle/R8
   else if(e.code==='Digit0'&&['negev','m249'].some(w=>owned[w])){const cyc=['negev','m249'].filter(w=>owned[w]);swapWeapon(cyc.includes(weapon)?cyc[(cyc.indexOf(weapon)+1)%cyc.length]:cyc[0]);} // 0 cicla le mitragliatrici Negev/M249
   else if(slot)swapWeapon(slot);});
@@ -7055,7 +7061,7 @@ function pollGamepad(dt){if(!playing||over||paused||!navigator.getGamepads){lean
   if(firing&&!wasFiring&&!WEAPONS[weapon].auto)shoot(performance.now());
   ads=btn(6)&&weapon!=='r8';fanFiring=btn(6)&&weapon==='r8'; // LT col R8 = fan-fire
   if(btn(1)&&!pollGamepad._b1)jump();pollGamepad._b1=btn(1);
-  if(btn(3)&&!pollGamepad._b3){const order=['usp','duals','fiveseven','cz75','glock','tec9','p250','r8','mac10','bizon','ump','mp9','mp7','mp5','galil','ak','famas','aug','sg553','negev','m249','nova','xm1014','mag7','sawed','awp','g3sg1','rpg','knife','zeus'].filter(w=>owned[w]);
+  if(btn(3)&&!pollGamepad._b3){const order=['usp','duals','fiveseven','cz75','glock','tec9','p250','r8','mac10','bizon','ump','mp9','mp7','mp5','galil','ak','famas','aug','sg553','negev','m249','nova','xm1014','mag7','sawed','awp','g3sg1','scar20','rpg','knife','zeus'].filter(w=>owned[w]);
     swapWeapon(order[(order.indexOf(weapon)+1)%order.length]);}pollGamepad._b3=btn(3);
   if(btn(2)&&!pollGamepad._b2)reload();pollGamepad._b2=btn(2);
   if(btn(5)&&!pollGamepad._b5)knifeAttack(performance.now(),false);pollGamepad._b5=btn(5);
