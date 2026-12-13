@@ -89,7 +89,7 @@
 <div id="start" class="overlay">
   <h1>🎯 Counter Progresso 3D</h1>
   <p>FPS 3D vero, stile Krunker × Counter-Strike, anima roguelike: arena a blocchi nuova a ogni run, salta sui tetti, scivola, compra armi tra un round e l'altro e scegli 1 upgrade su 3 (o il 😈 devil deal: potere vero pagato in vita massima; certe coppie di upgrade sbloccano sinergie; il 🤖 familiare drone ti orbita intorno e spara da solo; tra gli upgrade anche i tear modifier stile Isaac 🏹 perforante 🧲 teleguidato ✂️ schegge (impilabili, con sinergie); in arena trovi anche 2 santuari stile Risk of Rain 2 (E per usarli): 🎲 Fortuna (paghi $, chance di upgrade impilabile, ogni fallimento +10% e costo su), 🩸 Sangue (vita in cambio di $), ⚔️ Combattimento (in fight: evoca elite con affisso, uccidili tutti per un premio grosso); elite e boss hanno affissi casuali ⚡ veloce 🛡️ corazzato 💣 esplosivo 💚 rigenerante 🔥 furioso — colore del giubbotto = affisso, l'esplosivo salta in aria morendo — e pagano di più). Ogni run può cadere una ☠️ maledizione stile Isaac (45% nessuna, dura tutta la run): 🌑 Oscurità radar spento · 🙈 Cecità draft a sorpresa · 💸 Avarizia prezzi +40% ma soldi +40% · 🦴 Fragilità -25 vita max ma +25% danni · 🐆 Fretta nemici +20% velocità e tu +12% · ❓ Ignoto vita nascosta — in cambio i Progresso Coins si moltiplicano. Se cadi, la run finisce: i 🪙 Progresso Coins restano per i vantaggi permanenti.<br><br>
-  Desktop: WASD · mouse · click spara · destro mira (Scout/AWP = mirino) · Spazio salta · C scivola (salta a fine slide = slide-jump, rimbalza appena tocchi terra = bhop: accumuli velocità!) · Shift corri · B compra · G granata · F flashbang · X smoke (blocca la vista nemica) · Q molotov (area di fuoco) · R ricarica · 1-5 armi · 6/V coltello (kill = +$1500, destro = affondo pesante, alle spalle = x2) · 7 Deagle · 8 Scout · 9 P90 · 0 Negev (150 colpi: più spari senza fermarti più diventa laser) · 🧱 WALLBANG: i fucili trapassano casse/alberi sottili con danno ridotto, ogni arma ha la sua penetrazione armatura (AWP/Deagle quasi la ignorano) · T sfottò · E apri chest 🧰 / usa santuari 🎲🩸⚔️ · 💣 BOMBA: hai 105s a round, pianta in un sito A (arancio) o B (azzurro) tenendo premuto E per 3.2s (+$500), difendi la miccia di 35s: se esplode vinci grosso, se ti disinnescano o scade il tempo perdi il round ma incassi il loss bonus (streak crescente, stile CS). Kill reward per arma: Nova $900, SMG $600, coltello $1500, AWP/Scout $100.<br>
+  Desktop: WASD · mouse · click spara · destro mira (Scout/AWP = mirino) · Spazio salta · C scivola (salta a fine slide = slide-jump, rimbalza appena tocchi terra = bhop: accumuli velocità!) · Shift corri · B compra · G granata · F flashbang · X smoke (blocca la vista nemica) · Q molotov (area di fuoco) · R ricarica · 1-5 armi · 6/V coltello (kill = +$1500, destro = affondo pesante, alle spalle = x2) · 7 Deagle · 8 Scout · 9 P90 · 0 Negev (150 colpi: più spari senza fermarti più diventa laser) · 🧱 WALLBANG: i fucili trapassano casse/alberi sottili con danno ridotto, ogni arma ha la sua penetrazione armatura (AWP/Deagle quasi la ignorano) · T sfottò · E apri chest 🧰 / usa santuari 🎲🩸⚔️ / attiva il 🌀 TELEPORTER stile Risk of Rain 2 (uno a round, punto viola sul radar: attivalo in fight, resta nel suo raggio per caricarlo mentre arrivano ondate, a carica piena spawna un boss con 2 affissi: uccidilo per un premio grosso in $ e coins; il timer round si ferma mentre è attivo) · 💣 BOMBA: hai 105s a round, pianta in un sito A (arancio) o B (azzurro) tenendo premuto E per 3.2s (+$500), difendi la miccia di 35s: se esplode vinci grosso, se ti disinnescano o scade il tempo perdi il round ma incassi il loss bonus (streak crescente, stile CS). Kill reward per arma: Nova $900, SMG $600, coltello $1500, AWP/Scout $100.<br>
   ⏱ La difficoltà sale col tempo (stile Risk of Rain 2): non fermarti a farmare!<br>
   Telefono: joystick · trascina per guardare · FUOCO · ⬆ salta · 🎯 mira · 🛒 compra · 🧨 granata · 💨 smoke · 🔥 molotov · 🔪 coltello · 💣 tieni premuto in un sito per piantare</p>
   <div id="metaBox"></div>
@@ -267,7 +267,7 @@ function bombExplode(){
   if(!over&&phase==='fight')waveCleared('bomb');}
 function roundLost(why){
   lossStreak++;const bonus=Math.round(lossBonus()*up.moneyMul);
-  P.money+=bonus;bomb=null;plantT=0;enemies=[];
+  P.money+=bonus;bomb=null;plantT=0;enemies=[];teleporter=null;
   startBuy(); // niente draft: round perso, si ricompra col loss bonus
   banner(why==='defuse'?'🧯 Bomba disinnescata! Round perso · loss bonus +$'+bonus
     :'⌛ Tempo scaduto! Round perso · loss bonus +$'+bonus);
@@ -529,11 +529,106 @@ function checkShrineCombat(e){ // chiamato alla kill: ultimo elite del santuario
   spawnParts(sh.x,1.8,sh.z,'#f97316',36,5);spawnParts(sh.x,1.8,sh.z,'#ffd23f',20,3.5);
   beep(784,.16,'sine',.14);setTimeout(()=>beep(1046,.22,'sine',.13),120);
   removeShrine(sh);}
-function interact(){ // E: il piu' vicino tra chest e santuario
-  const c=nearChest(),sh=nearShrine();
-  if(sh&&(!c||Math.hypot(sh.x-P.x,sh.z-P.z)<=Math.hypot(c.x-P.x,c.z-P.z)))
-    return useShrine(sh);
-  return openChest(c);}
+
+// ===== Risk of Rain 2: evento teleporter =====
+// Un pad a round (piazzato al buy time, viola sul radar). In fight E lo
+// attiva: si carica solo restando nel raggio (7.5m), ~40s, ondate ogni
+// 11s; a 100% spawna un boss con 2 affissi. Ucciso il boss: premio
+// grosso. Mentre e' attivo il timer round si ferma e il round non si
+// chiude per eliminazione finche' boss/carica non sono risolti.
+let teleporter=null; // {x,z,state:idle|charging|boss|done,charge,spawnT}
+const TELE_RADIUS=7.5,TELE_CHARGE_TIME=40;
+function teleActive(){return !!(teleporter&&(teleporter.state==='charging'||teleporter.state==='boss'));}
+function placeTeleporter(){
+  teleporter=null;
+  for(let tr=0;tr<60;tr++){
+    const x=rnd(-WORLD/2+3,WORLD/2-3),z=rnd(-WORLD/2+3,WORLD/2-3);
+    if(Math.hypot(x-P.x,z-P.z)<8&&tr<40)continue;
+    if(blockedAt(x,z,0,1.2)||groundHeightAt(x,z,2)>0)continue;
+    if(sites.some(st=>Math.hypot(st.x-x,st.z-z)<7))continue;
+    if(chests.some(c=>Math.hypot(c.x-x,c.z-z)<5))continue;
+    if(shrines.some(o=>Math.hypot(o.x-x,o.z-z)<6))continue;
+    if(barrels.some(b=>Math.hypot(b.x-x,b.z-z)<3.5))continue;
+    teleporter={x,z,state:'idle',charge:0,spawnT:0};return teleporter;}
+  teleporter={x:0,z:-8,state:'idle',charge:0,spawnT:0};return teleporter;}
+function nearTeleporter(){
+  if(!teleporter||teleporter.state!=='idle')return null;
+  return Math.hypot(teleporter.x-P.x,teleporter.z-P.z)<3&&Math.abs(P.y)<2.2?teleporter:null;}
+function spawnTeleEnemy(isBoss){
+  const tp=teleporter;let x=tp.x+8,z=tp.z;
+  for(let tr=0;tr<30;tr++){
+    const a=rnd(0,6.28),r=rnd(8,12);
+    x=clamp(tp.x+Math.cos(a)*r,-20,20);z=clamp(tp.z+Math.sin(a)*r,-20,20);
+    if(!blockedAt(x,z,0,.4)&&Math.hypot(x-P.x,z-P.z)>5)break;}
+  const elite=!isBoss&&Math.random()<.3;
+  const affixes=isBoss?rollAffixes(2):elite?rollAffixes(1):[];
+  let hp=isBoss?(750+wave*70)*diffMul():(70+wave*9)*diffMul()*(elite?2.1:1);
+  let sp=(rnd(2.6,3.4)+wave*.12)*(isBoss?.55:elite?1.12:1);
+  let dmg=(7+wave*.7)*(1+runTime/450)*(isBoss?2.6:elite?1.5:1);
+  let scale=isBoss?1.65:elite?1.18:1,acc=isBoss?.48:elite?.44:.3;
+  if(affixes.length){const st=applyAffixes({hp,sp,dmg,scale,acc},affixes);
+    hp=st.hp;sp=st.sp;dmg=st.dmg;scale=st.scale;acc=st.acc;}
+  if(art.swarm&&!isBoss)hp*=.6;
+  if(art.honor){dmg*=1.35;sp*=1.15;}
+  if(curse&&curse.id==='haste')sp*=1.2;
+  const e={x,z,y:groundHeightAt(x,z,2),vy:0,hp,maxhp:hp,speed:sp,dmg,scale,
+    type:isBoss?'boss':elite?'elite':'norm',acc,affixes,teleBoss:!!isBoss,
+    vest:affixes.length?AFFIXES.find(a=>a.id===affixes[0]).vest:undefined,
+    atk:rnd(.6,1.6),ph:rnd(0,7),flash:0,stuckT:0,lx:x,lz:z,side:1,steer:0,spawnT:.6,
+    blindT:0,strafe:rnd(-1,1),strafeT:rnd(1,2.5),yaw:0,walkPh:rnd(0,7),moving:0};
+  enemies.push(e);return e;}
+function startTeleporter(){
+  const tp=teleporter;
+  if(!tp||tp.state!=='idle')return false;
+  if(Math.hypot(tp.x-P.x,tp.z-P.z)>3.4)return false;
+  if(phase!=='fight'){banner('🌀 Teleporter: si attiva solo durante il round!');beep(180,.18,'square',.08);return false;}
+  tp.state='charging';tp.charge=0;tp.spawnT=2; // prima ondata quasi subito
+  banner('🌀 Teleporter attivo! Resta nel raggio per caricarlo');
+  feed('🌀 Carica al 100% = boss. Timer round fermo, ondate in arrivo…');
+  spawnParts(tp.x,2,tp.z,'#c084fc',44,6);spawnParts(tp.x,1,tp.z,'#7dd3fc',24,4);
+  shake=Math.min(.6,shake+.3);beep(110,.5,'sawtooth',.16,220);
+  updateHud();return true;}
+function updateTeleporter(dt){
+  const tp=teleporter;if(!tp||phase!=='fight')return;
+  if(tp.state==='charging'){
+    const inside=Math.hypot(P.x-tp.x,P.z-tp.z)<=TELE_RADIUS&&Math.abs(P.y)<3.5;
+    if(inside){const before=Math.floor(tp.charge);
+      tp.charge=Math.min(100,tp.charge+dt/TELE_CHARGE_TIME*100);
+      if(Math.floor(tp.charge)!==before)updateHud();
+      if(Math.random()<dt*14)parts.push({x:tp.x+rnd(-2,2),y:.3,z:tp.z+rnd(-2,2),
+        vx:0,vy:rnd(2.5,4.5),vz:0,t:0,life:rnd(.5,.9),color:choice(['#c084fc','#7dd3fc','#ffffff'])});}
+    tp.spawnT-=dt;
+    if(tp.spawnT<=0){tp.spawnT=11;
+      const n=Math.min(2+Math.floor(wave/3),Math.max(0,26-enemies.length));
+      for(let i=0;i<n;i++)spawnTeleEnemy(false);
+      if(n>0){feed('🌀 Ondata teleporter: +'+n+' nemici (carica '+Math.floor(tp.charge)+'%)');
+        beep(196,.3,'sawtooth',.1,120);computeFlow(P.x,P.z);}}
+    if(tp.charge>=100){tp.state='boss';
+      const boss=spawnTeleEnemy(true);
+      banner('🌀 Carica completa: BOSS del teleporter!');
+      feed('👑 Boss ['+affixLabel(boss)+'] — uccidilo per il premio grosso');
+      spawnParts(tp.x,2.5,tp.z,'#c084fc',60,8);shake=Math.min(.8,shake+.45);
+      beep(82,.7,'sawtooth',.18,160);computeFlow(P.x,P.z);updateHud();}}}
+function checkTeleporterBoss(e){ // chiamato alla kill del boss teleporter
+  if(!e.teleBoss||!teleporter)return;
+  teleporter.state='done';
+  const reward=Math.round((1500+wave*200)*up.moneyMul);
+  P.money+=reward;runCoins+=20;
+  P.hp=Math.min(P.maxhp,P.hp+40); // respiro dopo l'evento
+  popup(teleporter.x,3,teleporter.z,'🌀 Teleporter completato +$'+reward,'#c084fc',1.5);
+  feed('🌀 Teleporter completato: +$'+reward+', +20 🪙, +40 vita');
+  spawnParts(teleporter.x,2,teleporter.z,'#c084fc',50,7);
+  spawnParts(teleporter.x,2,teleporter.z,'#ffd23f',30,5);
+  beep(784,.16,'sine',.14);setTimeout(()=>beep(1046,.22,'sine',.13),120);
+  setTimeout(()=>beep(1318,.3,'sine',.13),240);}
+function interact(){ // E: il piu' vicino tra chest, santuario e teleporter
+  const c=nearChest(),sh=nearShrine(),tp=nearTeleporter();
+  const opts=[];
+  if(c)opts.push([Math.hypot(c.x-P.x,c.z-P.z),()=>openChest(c)]);
+  if(sh)opts.push([Math.hypot(sh.x-P.x,sh.z-P.z),()=>useShrine(sh)]);
+  if(tp)opts.push([Math.hypot(tp.x-P.x,tp.z-P.z),()=>startTeleporter()]);
+  if(!opts.length)return false;
+  opts.sort((a,b)=>a[0]-b[0]);return opts[0][1]();}
 function groundHeightAt(x,z,maxY){
   let g=0;
   for(const c of colliders){
@@ -768,7 +863,7 @@ function updateHud(){
   $('hMoney').textContent='$'+P.money;
   const w=WEAPONS[weapon];
   $('hAmmo').textContent=w.melee?w.icon+' ∞ (V/6, kill +$1500)':w.icon+' '+(reloading>0?'…':mags[weapon])+' / '+w.mag;
-  const nc=playing?nearChest():null,ns=playing?nearShrine():null;
+  const nc=playing?nearChest():null,ns=playing?nearShrine():null,nt=playing?nearTeleporter():null;
   $('hudTop').textContent=(phase==='buy'?('🛒 Buy time — Round '+(wave+1)+' tra '+Math.ceil(phaseT)+'s (B per comprare)')
     :phase==='fight'?('⚔ Round '+wave+' · 👻 '+enemies.length+' nemici')
     :phase==='draft'?'🃏 Scegli un upgrade':'')
@@ -778,7 +873,12 @@ function updateHud(){
     +(phase==='fight'?(bomb?(' · 💣 '+bomb.site+' esplode tra '+Math.ceil(bomb.fuse)+'s'+(bomb.defuseT>0?' · 🧯 DISINNESCO '+Math.round(bomb.defuseT/DEFUSE_TIME*100)+'%!':''))
       :(' · ⌛ '+Math.ceil(Math.max(0,roundT))+'s · 💣 pianta in A/B (tieni E)')):'')
     +(plantT>0?' · 💣 Piantando '+Math.round(plantT/PLANT_TIME*100)+'%':'')
-    +(ns&&!siteAt(P.x,P.z)&&(!nc||Math.hypot(ns.x-P.x,ns.z-P.z)<=Math.hypot(nc.x-P.x,nc.z-P.z))
+    +(teleporter&&teleporter.state==='charging'
+      ?' · 🌀 Teleporter '+Math.floor(teleporter.charge)+'%'
+        +(Math.hypot(P.x-teleporter.x,P.z-teleporter.z)<=TELE_RADIUS?' (carica…)':' — TORNA NEL RAGGIO!')
+      :teleporter&&teleporter.state==='boss'?' · 🌀 Uccidi il BOSS del teleporter!':'')
+    +(nt&&!siteAt(P.x,P.z)?' · 🌀 E: attiva teleporter (boss + premio grosso)'
+      :ns&&!siteAt(P.x,P.z)&&(!nc||Math.hypot(ns.x-P.x,ns.z-P.z)<=Math.hypot(nc.x-P.x,nc.z-P.z))
       ?' · '+shrinePrompt(ns)
       :(nc&&!siteAt(P.x,P.z)?' · 🧰 E: apri chest $'+nc.cost:''));}
 function newRun(){
@@ -802,7 +902,7 @@ function newRun(){
     ' — '+curse.ds+' · coins x'+curse.coin),80);
   enemies=[];parts=[];tracers=[];grenades=[];booms=[];popups=[];zones=[];familiars=[];
   wave=0;kills=0;shots=0;hits=0;runCoins=0;over=false;startAt=performance.now();
-  runTime=0;chestsOpened=0;chests=[];shrines=[];bomb=null;plantT=0;roundT=0;lossStreak=0;
+  runTime=0;chestsOpened=0;chests=[];shrines=[];teleporter=null;bomb=null;plantT=0;roundT=0;lossStreak=0;
   startBuy();}
 // affissi elite/boss (Megabonk): modificatori casuali, il colore del
 // giubbotto dice l'affisso principale. Elite 1 affisso (2 dal round 8),
@@ -830,6 +930,7 @@ function affixLabel(e){return (e.affixes||[]).map(id=>{
 function startBuy(){phase='buy';phaseT=20;enemies=[];
   if(chests.length<3)spawnChests(3-chests.length); // nuove chest ogni round
   if(shrines.length<2)spawnShrines(2-shrines.length); // santuari RoR2 top-up
+  placeTeleporter(); // pad teleporter RoR2 nuovo ogni round
   banner('🛒 Round '+(wave+1)+' — Buy time!');updateHud();}
 function startWave(){wave++;phase='fight';sHorn();roundT=ROUND_TIME;bomb=null;plantT=0;
   if(barrels.length<6)spawnBarrels(6-barrels.length);
@@ -862,7 +963,7 @@ function startWave(){wave++;phase='fight';sHorn();roundT=ROUND_TIME;bomb=null;pl
   computeFlow(P.x,P.z);updateHud();}
 function waveCleared(how){
   const bonus=Math.round(((how==='bomb'?2300:2000)+wave*100)*up.moneyMul);
-  P.money+=bonus;runCoins+=wave*4;lossStreak=0;bomb=null;plantT=0;enemies=[];
+  P.money+=bonus;runCoins+=wave*4;lossStreak=0;bomb=null;plantT=0;enemies=[];teleporter=null;
   banner(how==='bomb'?'💥 Bomba esplosa: round vinto! +$'+bonus
     :'✅ Round vinto (eliminazione)! +$'+bonus);beep(660,.16,'sine',.13);
   setTimeout(()=>beep(880,.16,'sine',.13),120);
@@ -1031,8 +1132,8 @@ function hitEnemy(e,dmg,head,src){
     spawnParts(e.x,e.y+1,e.z,'#b01a1a',26,4.5);
     spawnParts(e.x,e.y+1,e.z,'#ffd23f',10,3);
     if(hasAffix(e,'explosive'))explodeAffix(e);
-    checkShrineCombat(e);
-    if(enemies.length===0&&phase==='fight')waveCleared(bombExploding?'bomb':undefined);}
+    checkShrineCombat(e);checkTeleporterBoss(e);
+    if(enemies.length===0&&phase==='fight'&&!teleActive())waveCleared(bombExploding?'bomb':undefined);}
   else sHit();
   updateHud();}
 // ================= familiari (Isaac) =================
@@ -1374,8 +1475,9 @@ function update(dt,now){
     if(ny<=g+.12){gr.y=g+.12;gr.vy*=-.42;gr.vx*=.7;gr.vz*=.7;}else gr.y=ny;
     if(gr.t>1.25){grenades.splice(i,1);explode(gr);}}
   if(phase!=='fight')return;
+  updateTeleporter(dt); // carica/ondate/boss RoR2
   // ===== bomba CS: timer round, plant, miccia, disinnesco =====
-  if(!bomb){roundT-=dt;
+  if(!bomb){if(!teleActive())roundT-=dt; // timer fermo durante l'evento teleporter
     const st=siteAt(P.x,P.z);
     if(st&&(keys.KeyE||plantHold)&&P.grounded){plantT+=dt;
       if(plantT>=PLANT_TIME)plantBomb(st);updateHud();}
@@ -1567,6 +1669,20 @@ function render(now){
     addBox(sh.x,1.58,sh.z,1.15,.18,1.15,T.color);
     addBox(sh.x,2.15+bob,sh.z,.55,.85,.55,T.color,now/500);
     addBox(sh.x,2.15+bob,sh.z,.3,.5,.3,'#ffffff',-now/380);}
+  if(teleporter){const tp=teleporter,pulse=.5+.5*Math.sin(now/260);
+    const col=tp.state==='done'?'#64748b':tp.state==='boss'?'#ef4444':'#a855f7';
+    addBox(tp.x,.09,tp.z,4.6,.18,4.6,'#2e1065');
+    addBox(tp.x,.2,tp.z,3.4,.08,3.4,col);
+    addBox(tp.x,.26,tp.z,1.6,.08,1.6,pulse>.5?'#f5d0fe':col);
+    for(let i=0;i<12;i++){const a=i/12*6.283; // anello raggio carica
+      const lit=tp.state!=='idle'&&(tp.state!=='charging'||i/12*100<=tp.charge);
+      addBox(tp.x+Math.cos(a)*TELE_RADIUS,.32,tp.z+Math.sin(a)*TELE_RADIUS,
+        .34,.64,.34,lit?'#e9d5ff':'#4c1d95',a);}
+    for(const[px,pz]of[[-1,-1],[1,-1],[-1,1],[1,1]])
+      addBox(tp.x+px*1.9,1.1,tp.z+pz*1.9,.34,2.2,.34,'#3b0764');
+    addBox(tp.x,2.6+Math.sin(now/380)*.16,tp.z,.85,1.15,.85,col,now/420);
+    addBox(tp.x,2.6+Math.sin(now/380)*.16,tp.z,.45,.7,.45,'#ffffff',-now/300);
+    if(teleActive())addBox(tp.x,7,tp.z,.5,9,.5,tp.state==='boss'?'#fca5a5':'#d8b4fe',now/600);}
   for(const st of sites){ // pad sito + faro: A arancio, B azzurro
     const col=st.name==='A'?'#e07a3f':'#2ea6c8',pulse=.5+.5*Math.sin(now/300);
     addBox(st.x,.07,st.z,st.r*2,.14,st.r*2,col);
@@ -1656,6 +1772,8 @@ function drawRadar(){
   for(const b of barrels)plot(b.x,b.z,'#ff9f43',2.4);
   for(const c of chests)plot(c.x,c.z,'#ffd23f',3.2);
   for(const sh of shrines)plot(sh.x,sh.z,SHRINE_TYPES[sh.kind].color,3.8);
+  if(teleporter&&teleporter.state!=='done')plot(teleporter.x,teleporter.z,
+    teleActive()?(Math.sin(Date.now()/150)>0?'#e9d5ff':'#a855f7'):'#c084fc',4.6);
   for(const st of sites)plot(st.x,st.z,st.name==='A'?'#ff9f43':'#4dd0e1',5);
   if(bomb)plot(bomb.x,bomb.z,Math.sin(Date.now()/150)>0?'#ff2222':'#ffffff',4.5);
   for(const e of enemies)plot(e.x,e.z,e.type==='boss'?'#c084fc':'#ff5a5a',e.type==='boss'?4.5:3);
@@ -1955,6 +2073,8 @@ if(typeof module!=='undefined')module.exports={P,genMap,navReachable,groundHeigh
   get chests(){return chests;},openChest,spawnChests,nearChest,chestCost,
   get shrines(){return shrines;},spawnShrines,nearShrine,useShrine,interact,
   shrineCost,shrineChance,bloodHpCost,bloodReward,SHRINE_TYPES,
+  get teleporter(){return teleporter;},placeTeleporter,nearTeleporter,startTeleporter,
+  updateTeleporter,checkTeleporterBoss,teleActive,TELE_RADIUS,TELE_CHARGE_TIME,
   diffLevel,diffMul,fmtTime,DIFF_NAMES,
   get runTime(){return runTime;},set runTime(v){runTime=v;},
   get chestsOpened(){return chestsOpened;},
