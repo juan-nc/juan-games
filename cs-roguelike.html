@@ -88,7 +88,7 @@
 
 <div id="start" class="overlay">
   <h1>🎯 Counter Progresso 3D</h1>
-  <p>FPS 3D vero, stile Krunker × Counter-Strike, anima roguelike: arena a blocchi nuova a ogni run, salta sui tetti, scivola, compra armi tra un round e l'altro e scegli 1 upgrade su 3 (o il 😈 devil deal: potere vero pagato in vita massima; certe coppie di upgrade sbloccano sinergie; il 🤖 familiare drone ti orbita intorno e spara da solo; tra gli upgrade anche i tear modifier stile Isaac 🏹 perforante 🧲 teleguidato ✂️ schegge (impilabili, con sinergie); in arena trovi anche 2 santuari stile Risk of Rain 2 (E per usarli): 🎲 Fortuna (paghi $, chance di upgrade impilabile, ogni fallimento +10% e costo su), 🩸 Sangue (vita in cambio di $), ⚔️ Combattimento (in fight: evoca elite con affisso, uccidili tutti per un premio grosso); elite e boss hanno affissi casuali ⚡ veloce 🛡️ corazzato 💣 esplosivo 💚 rigenerante 🔥 furioso — colore del giubbotto = affisso, l'esplosivo salta in aria morendo — e pagano di più). Ogni run può cadere una ☠️ maledizione stile Isaac (45% nessuna, dura tutta la run): 🌑 Oscurità radar spento · 🙈 Cecità draft a sorpresa · 💸 Avarizia prezzi +40% ma soldi +40% · 🦴 Fragilità -25 vita max ma +25% danni · 🐆 Fretta nemici +20% velocità e tu +12% · ❓ Ignoto vita nascosta — in cambio i Progresso Coins si moltiplicano. Se cadi, la run finisce: i 🪙 Progresso Coins restano per i vantaggi permanenti.<br><br>
+  <p>FPS 3D vero, stile Krunker × Counter-Strike, anima roguelike: arena a blocchi nuova a ogni run, salta sui tetti, scivola, compra armi tra un round e l'altro e scegli 1 upgrade su 3 (o il 😈 devil deal: potere vero pagato in vita massima; certe coppie di upgrade sbloccano sinergie; il 🤖 familiare drone ti orbita intorno e spara da solo; tra gli upgrade anche i tear modifier stile Isaac 🏹 perforante 🧲 teleguidato ✂️ schegge (impilabili, con sinergie); in arena trovi anche 2 santuari stile Risk of Rain 2 (E per usarli): 🎲 Fortuna (paghi $, chance di upgrade impilabile, ogni fallimento +10% e costo su), 🩸 Sangue (vita in cambio di $), ⚔️ Combattimento (in fight: evoca elite con affisso, uccidili tutti per un premio grosso); elite e boss droppano 📚 TOMI stile Megabonk (libri 3D fluttuanti, calamitati verso di te: raccoglili passandoci sopra, effetti impilabili veri — 📕 danni +8% · 📗 velocità +6% · 📘 +15 vita max · 📙 critico +3% · 📒 regen +0.6/s · 📓 soldi +15%; boss = 2 tomi garantiti, elite 65%, soldati 4%); elite e boss hanno affissi casuali ⚡ veloce 🛡️ corazzato 💣 esplosivo 💚 rigenerante 🔥 furioso — colore del giubbotto = affisso, l'esplosivo salta in aria morendo — e pagano di più). Ogni run può cadere una ☠️ maledizione stile Isaac (45% nessuna, dura tutta la run): 🌑 Oscurità radar spento · 🙈 Cecità draft a sorpresa · 💸 Avarizia prezzi +40% ma soldi +40% · 🦴 Fragilità -25 vita max ma +25% danni · 🐆 Fretta nemici +20% velocità e tu +12% · ❓ Ignoto vita nascosta — in cambio i Progresso Coins si moltiplicano. Se cadi, la run finisce: i 🪙 Progresso Coins restano per i vantaggi permanenti.<br><br>
   Desktop: WASD · mouse · click spara · destro mira (Scout/AWP = mirino) · Spazio salta · C scivola (salta a fine slide = slide-jump, rimbalza appena tocchi terra = bhop: accumuli velocità!) · Shift corri · B compra · G granata · F flashbang · X smoke (blocca la vista nemica) · Q molotov (area di fuoco) · R ricarica · 1-5 armi · 6/V coltello (kill = +$1500, destro = affondo pesante, alle spalle = x2) · 7 Deagle · 8 Scout · 9 P90 · 0 Negev (150 colpi: più spari senza fermarti più diventa laser) · 🧱 WALLBANG: i fucili trapassano casse/alberi sottili con danno ridotto, ogni arma ha la sua penetrazione armatura (AWP/Deagle quasi la ignorano) · T sfottò · E apri chest 🧰 / usa santuari 🎲🩸⚔️ / attiva il 🌀 TELEPORTER stile Risk of Rain 2 (uno a round, punto viola sul radar: attivalo in fight, resta nel suo raggio per caricarlo mentre arrivano ondate, a carica piena spawna un boss con 2 affissi: uccidilo per un premio grosso in $ e coins; il timer round si ferma mentre è attivo) · 💣 BOMBA: hai 105s a round, pianta in un sito A (arancio) o B (azzurro) tenendo premuto E per 3.2s (+$500), difendi la miccia di 35s: se esplode vinci grosso, se ti disinnescano o scade il tempo perdi il round ma incassi il loss bonus (streak crescente, stile CS). Kill reward per arma: Nova $900, SMG $600, coltello $1500, AWP/Scout $100.<br>
   ⏱ La difficoltà sale col tempo (stile Risk of Rain 2): non fermarti a farmare!<br>
   Telefono: joystick · trascina per guardare · FUOCO · ⬆ salta · 🎯 mira · 🛒 compra · 🧨 granata · 💨 smoke · 🔥 molotov · 🔪 coltello · 💣 tieni premuto in un sito per piantare</p>
@@ -849,6 +849,47 @@ let sprayHeat=0; // Negev: spray continuo -> precisione laser
 let recoil=0,flash=0,hurtFx=0,hitmarkT=0,hitmarkKill=false,lastShot=0,reloading=0,firing=false,ads=false;
 let kills=0,shots=0,hits=0,runCoins=0,startAt=0,sens=1;
 let up={dmg:1,speed:1,crit:.05,lifesteal:0,multishot:0,regen:0,moneyMul:1,doubleJump:false,familiars:0,pierce:0,homing:0,split:0};
+// ===== tomi Megabonk: libri passivi impilabili droppati in arena =====
+// Boss 2 garantiti, elite 65%, soldati 4%. Pickup calamitato: entro 3.4
+// vola verso il giocatore, raccolto a contatto. Stacking vero: ogni
+// copia moltiplica/somma il suo effetto, conteggio in HUD (📚).
+const TOMES=[
+ {id:'dmg',icon:'📕',name:'Tomo della Furia',color:'#d92b2b',ds:'danni +8%',apply:()=>up.dmg*=1.08},
+ {id:'speed',icon:'📗',name:'Tomo del Vento',color:'#2fbf71',ds:'velocità +6%',apply:()=>up.speed*=1.06},
+ {id:'hp',icon:'📘',name:'Tomo della Vita',color:'#2ea6c8',ds:'+15 vita max e cura 15',apply:()=>{P.maxhp+=15;P.hp=Math.min(P.maxhp,P.hp+15);}},
+ {id:'crit',icon:'📙',name:'Tomo del Fato',color:'#ff9f43',ds:'critico +3%',apply:()=>up.crit=Math.min(.75,up.crit+.03)},
+ {id:'regen',icon:'📒',name:'Tomo della Linfa',color:'#ffd23f',ds:'rigenerazione +0.6/s',apply:()=>up.regen+=.6},
+ {id:'money',icon:'📓',name:"Tomo dell'Oro",color:'#8a5a2b',ds:'soldi +15%',apply:()=>up.moneyMul*=1.15}];
+let tomes=[],tomeCount={}; // pickup {id,x,y,z,t} / conteggi per id
+function tomeById(id){return TOMES.find(t=>t.id===id);}
+function dropTome(x,y,z,id){
+  const t=id?tomeById(id):TOMES[Math.floor(Math.random()*TOMES.length)];
+  if(!t)return null;
+  const pk={id:t.id,x:x+rnd(-.7,.7),y:y+.9,z:z+rnd(-.7,.7),t:0};
+  tomes.push(pk);return pk;}
+function maybeDropTomes(e){ // chiamato alla kill
+  if(e.type==='boss'){dropTome(e.x,e.y,e.z);dropTome(e.x,e.y,e.z);}
+  else if(e.type==='elite'){if(Math.random()<.65)dropTome(e.x,e.y,e.z);}
+  else if(Math.random()<.04)dropTome(e.x,e.y,e.z);}
+function collectTome(pk){
+  const i=tomes.indexOf(pk);if(i<0)return false;
+  tomes.splice(i,1);const t=tomeById(pk.id);
+  tomeCount[pk.id]=(tomeCount[pk.id]||0)+1;t.apply();
+  popup(P.x,P.y+2.3,P.z,t.icon+' '+t.name+' x'+tomeCount[pk.id],'#e9d5ff',1.3);
+  feed('📚 '+t.name+' x'+tomeCount[pk.id]+' — '+t.ds+' (impilabile)');
+  beep(880,.14,'triangle',.12,440);spawnParts(P.x,P.y+1.2,P.z,t.color,14,3);
+  updateHud();return true;}
+function updateTomes(dt){
+  for(let i=tomes.length-1;i>=0;i--){const pk=tomes[i];pk.t+=dt;
+    if(pk.t>60){tomes.splice(i,1);continue;} // svanisce dopo 60s
+    const dx=P.x-pk.x,dz=P.z-pk.z,d=Math.hypot(dx,dz);
+    if(d<3.4&&Math.abs(P.y+1-pk.y)<2.6){ // calamita Megabonk
+      const step=Math.min(d,7.5*dt);
+      if(d>.01){pk.x+=dx/d*step;pk.z+=dz/d*step;}
+      pk.y+=(P.y+1-pk.y)*Math.min(1,dt*6);}
+    if(d<1.15&&Math.abs(P.y+1-pk.y)<2.2)collectTome(pk);}}
+function tomeIcons(){return TOMES.filter(t=>tomeCount[t.id])
+  .map(t=>t.icon+(tomeCount[t.id]>1?'x'+tomeCount[t.id]:'')).join('');}
 let hurtYaw=0,hurtT=0,shake=0,flowT=0,bobT=0,fovKick=0,hitstopT=0; // juice Megabonk
 const keys={};
 function banner(t){const b=$('banner');b.textContent=t;b.style.opacity=1;
@@ -870,6 +911,7 @@ function updateHud(){
     +(playing&&phase!=='draft'?' · ⏱ '+fmtTime(runTime)+' '+DIFF_NAMES[diffLevel()]:'')
     +(playing&&artIcons()?' · 🏺'+artIcons():'' )
     +(playing&&curse?' · ☠️'+curse.icon+' '+curse.name:'')
+    +(playing&&tomeIcons()?' · 📚'+tomeIcons():'')
     +(phase==='fight'?(bomb?(' · 💣 '+bomb.site+' esplode tra '+Math.ceil(bomb.fuse)+'s'+(bomb.defuseT>0?' · 🧯 DISINNESCO '+Math.round(bomb.defuseT/DEFUSE_TIME*100)+'%!':''))
       :(' · ⌛ '+Math.ceil(Math.max(0,roundT))+'s · 💣 pianta in A/B (tieni E)')):'')
     +(plantT>0?' · 💣 Piantando '+Math.round(plantT/PLANT_TIME*100)+'%':'')
@@ -900,7 +942,7 @@ function newRun(){
     ' · coins x'+artCoinMul().toFixed(2)),50);
   if(curse)setTimeout(()=>feed('☠️ Maledizione: '+curse.icon+' '+curse.name+
     ' — '+curse.ds+' · coins x'+curse.coin),80);
-  enemies=[];parts=[];tracers=[];grenades=[];booms=[];popups=[];zones=[];familiars=[];
+  enemies=[];parts=[];tracers=[];grenades=[];booms=[];popups=[];zones=[];familiars=[];tomes=[];tomeCount={};
   wave=0;kills=0;shots=0;hits=0;runCoins=0;over=false;startAt=performance.now();
   runTime=0;chestsOpened=0;chests=[];shrines=[];teleporter=null;bomb=null;plantT=0;roundT=0;lossStreak=0;
   startBuy();}
@@ -1132,6 +1174,7 @@ function hitEnemy(e,dmg,head,src){
     spawnParts(e.x,e.y+1,e.z,'#b01a1a',26,4.5);
     spawnParts(e.x,e.y+1,e.z,'#ffd23f',10,3);
     if(hasAffix(e,'explosive'))explodeAffix(e);
+    maybeDropTomes(e); // tomi Megabonk: boss 2, elite 65%, soldati 4%
     checkShrineCombat(e);checkTeleporterBoss(e);
     if(enemies.length===0&&phase==='fight'&&!teleActive())waveCleared(bombExploding?'bomb':undefined);}
   else sHit();
@@ -1438,7 +1481,7 @@ function update(dt,now){
       beep(220,.35,'sawtooth',.12,180);}
     if(Math.floor(runTime)!==update._lastRunSec){update._lastRunSec=Math.floor(runTime);updateHud();}}
   if(up.regen&&P.hp<P.maxhp)P.hp=Math.min(P.maxhp,P.hp+up.regen*dt);
-  updateFamiliars(dt,now);
+  updateFamiliars(dt,now);updateTomes(dt);
   if(phase==='buy'){phaseT-=dt;
     if(Math.ceil(phaseT)!==update._lastSec){update._lastSec=Math.ceil(phaseT);updateHud();
       if(!$('buy').classList.contains('hidden'))renderShop();}
@@ -1694,6 +1737,13 @@ function render(now){
     addBox(bomb.x,bomb.y+.5,bomb.z,.4,.14,.3,'#4a4a52');
     addBox(bomb.x,bomb.y+.62,bomb.z,.16,.12,.16,blink?'#ff2222':'#7a0d0d');
     addBox(bomb.x+.36,bomb.y+.3,bomb.z,.1,.3,.34,'#e07a3f');}
+  for(const pk of tomes){ // tomo: libro 3D fluttuante, copertina colorata + pagine
+    const T=tomeById(pk.id),bob=Math.sin(now/320+pk.x*2+pk.z)*.13;
+    const blink=pk.t>55?(Math.sin(now/90)>0?1:.35):1; // sta per svanire
+    addBox(pk.x,pk.y+bob,pk.z,.62*blink,.78*blink,.2,T.color,now/520);
+    addBox(pk.x,pk.y+bob,pk.z,.5,.66,.24,'#f4f1de',now/520);
+    addBox(pk.x,pk.y+bob+.16,pk.z,.34,.1,.26,'#ffd23f',now/520);
+    addBox(pk.x,pk.y+bob-.62,pk.z,.3,.3,.3,T.color,-now/420);}
   for(const e of enemies)drawEnemy(e,now);
   for(const r of remotes.values())drawEnemy(r,now); // giocatori remoti, stesso modello a blocchi
   for(const f of familiars)drawFamiliar(f,now);
@@ -1776,6 +1826,7 @@ function drawRadar(){
     teleActive()?(Math.sin(Date.now()/150)>0?'#e9d5ff':'#a855f7'):'#c084fc',4.6);
   for(const st of sites)plot(st.x,st.z,st.name==='A'?'#ff9f43':'#4dd0e1',5);
   if(bomb)plot(bomb.x,bomb.z,Math.sin(Date.now()/150)>0?'#ff2222':'#ffffff',4.5);
+  for(const pk of tomes)plot(pk.x,pk.z,tomeById(pk.id).color,3.4);
   for(const e of enemies)plot(e.x,e.z,e.type==='boss'?'#c084fc':'#ff5a5a',e.type==='boss'?4.5:3);
   for(const r of remotes.values())plot(r.x,r.z,'#8be9ff',3.5);
   radarCtx.fillStyle='#8dff6a';
@@ -2093,7 +2144,9 @@ if(typeof module!=='undefined')module.exports={P,genMap,navReachable,groundHeigh
   get dprCap(){return dprCap;},get fpsEMA(){return fpsEMA;},
   ARTIFACTS,artCoinMul,priceMul,artIcons,get art(){return art;},get meta(){return meta;},
   CURSES,rollCurse,applyCurse,curseCoinMul,showDraft,updateHud,
-  get curse(){return curse;},set curseForce(v){curseForce=v;}};
+  get curse(){return curse;},set curseForce(v){curseForce=v;},
+  TOMES,dropTome,collectTome,updateTomes,tomeIcons,maybeDropTomes,
+  get tomes(){return tomes;},get tomeCount(){return tomeCount;}};
 </script>
 </body>
 </html>
