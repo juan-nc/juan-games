@@ -89,7 +89,7 @@
 <div id="start" class="overlay">
   <h1>🎯 Counter Progresso 3D</h1>
   <p>FPS 3D vero, stile Krunker × Counter-Strike, anima roguelike: arena a blocchi nuova a ogni run, salta sui tetti, scivola, compra armi tra un round e l'altro e scegli 1 upgrade su 3 (o il 😈 devil deal: potere vero pagato in vita massima; certe coppie di upgrade sbloccano sinergie; il 🤖 familiare drone ti orbita intorno e spara da solo; tra gli upgrade anche i tear modifier stile Isaac 🏹 perforante 🧲 teleguidato ✂️ schegge (impilabili, con sinergie); in arena trovi anche 2 santuari stile Risk of Rain 2 (E per usarli): 🎲 Fortuna (paghi $, chance di upgrade impilabile, ogni fallimento +10% e costo su), 🩸 Sangue (vita in cambio di $), ⚔️ Combattimento (in fight: evoca elite con affisso, uccidili tutti per un premio grosso); elite e boss droppano 📚 TOMI stile Megabonk (libri 3D fluttuanti, calamitati verso di te: raccoglili passandoci sopra, effetti impilabili veri — 📕 danni +8% · 📗 velocità +6% · 📘 +15 vita max · 📙 critico +3% · 📒 regen +0.6/s · 📓 soldi +15%; boss = 2 tomi garantiti, elite 65%, soldati 4%); elite e boss hanno affissi casuali ⚡ veloce 🛡️ corazzato 💣 esplosivo 💚 rigenerante 🔥 furioso — colore del giubbotto = affisso, l'esplosivo salta in aria morendo — e pagano di più). Ogni run può cadere una ☠️ maledizione stile Isaac (45% nessuna, dura tutta la run): 🌑 Oscurità radar spento · 🙈 Cecità draft a sorpresa · 💸 Avarizia prezzi +40% ma soldi +40% · 🦴 Fragilità -25 vita max ma +25% danni · 🐆 Fretta nemici +20% velocità e tu +12% · ❓ Ignoto vita nascosta — in cambio i Progresso Coins si moltiplicano. Se cadi, la run finisce: i 🪙 Progresso Coins restano per i vantaggi permanenti.<br><br>
-  Desktop: WASD · mouse · click spara · destro mira (Scout/AWP = mirino) · Spazio salta · C scivola (salta a fine slide = slide-jump, rimbalza appena tocchi terra = bhop: accumuli velocità!) · Shift corri · B compra · G granata · F flashbang · X smoke (blocca la vista nemica) · Q molotov (area di fuoco) · R ricarica · 1-5 armi · 6/V coltello (kill = +$1500, destro = affondo pesante, alle spalle = x2) · 7 Deagle · 8 Scout · 9 P90 · 0 Negev (150 colpi: più spari senza fermarti più diventa laser) · 🧱 WALLBANG: i fucili trapassano casse/alberi sottili con danno ridotto, ogni arma ha la sua penetrazione armatura (AWP/Deagle quasi la ignorano) · T sfottò · E apri chest 🧰 / usa santuari 🎲🩸⚔️ / attiva il 🌀 TELEPORTER stile Risk of Rain 2 (uno a round, punto viola sul radar: attivalo in fight, resta nel suo raggio per caricarlo mentre arrivano ondate, a carica piena spawna un boss con 2 affissi: uccidilo per un premio grosso in $ e coins; il timer round si ferma mentre è attivo) · 💣 BOMBA: hai 105s a round, pianta in un sito A (arancio) o B (azzurro) tenendo premuto E per 3.2s (+$500), difendi la miccia di 35s: se esplode vinci grosso, se ti disinnescano o scade il tempo perdi il round ma incassi il loss bonus (streak crescente, stile CS). Kill reward per arma: Nova $900, SMG $600, coltello $1500, AWP/Scout $100.<br>
+  Desktop: WASD · mouse · click spara · destro mira (Scout/AWP = mirino) · Spazio salta · C scivola (salta a fine slide = slide-jump, rimbalza appena tocchi terra = bhop: accumuli velocità!) · Shift corri · B compra · G granata · F flashbang · X smoke (blocca la vista nemica) · Q molotov (area di fuoco) · R ricarica · 1-5 armi · 6/V coltello (kill = +$1500, destro = affondo pesante, alle spalle = x2) · 7 Deagle · 8 Scout · 9 P90 · 0 Negev (150 colpi: più spari senza fermarti più diventa laser) · 🧱 WALLBANG: i fucili trapassano casse/alberi sottili con danno ridotto, ogni arma ha la sua penetrazione armatura (AWP/Deagle quasi la ignorano) · 🎯 RECOIL PATTERN stile CS: le automatiche hanno una traiettoria di spray fissa e imparabile (AK = la T: sale, sinistra, destra) — tira giù il mouse per compensare, pausa breve = spray azzerato e primo colpo dritto · T sfottò · E apri chest 🧰 / usa santuari 🎲🩸⚔️ / attiva il 🌀 TELEPORTER stile Risk of Rain 2 (uno a round, punto viola sul radar: attivalo in fight, resta nel suo raggio per caricarlo mentre arrivano ondate, a carica piena spawna un boss con 2 affissi: uccidilo per un premio grosso in $ e coins; il timer round si ferma mentre è attivo) · 💣 BOMBA: hai 105s a round, pianta in un sito A (arancio) o B (azzurro) tenendo premuto E per 3.2s (+$500), difendi la miccia di 35s: se esplode vinci grosso, se ti disinnescano o scade il tempo perdi il round ma incassi il loss bonus (streak crescente, stile CS). Kill reward per arma: Nova $900, SMG $600, coltello $1500, AWP/Scout $100.<br>
   ⏱ La difficoltà sale col tempo (stile Risk of Rain 2): non fermarti a farmare!<br>
   Telefono: joystick · trascina per guardare · FUOCO · ⬆ salta · 🎯 mira · 🛒 compra · 🧨 granata · 💨 smoke · 🔥 molotov · 🔪 coltello · 💣 tieni premuto in un sito per piantare</p>
   <div id="metaBox"></div>
@@ -783,6 +783,22 @@ const WEAPONS={
  awp:{name:'AWP',icon:'🎯',price:4750,rate:1450,mag:5,dmg:115,pellets:1,spread:.001,auto:false,zoom:3.2,rec:2.2,kick:.035,reloadT:2.2,move:.92,fall:0,scope:true,ap:.975,pen:2.8,ds:'Un colpo un morto, ma pesi come un sacco'},
  negev:{name:'Negev',icon:'🌋',price:1700,rate:80,mag:150,dmg:19,pellets:1,spread:.055,auto:true,zoom:1.2,rec:.7,kick:.007,reloadT:4.5,move:.85,fall:36,spray:2.0,ap:.71,pen:1.9,heat:true,ds:'Mitragliatrice 150 colpi: spray lungo = laser, ma sei lento e ricarica eterna'},
  knife:{name:'Coltello',icon:'🔪',price:0,rate:380,mag:1,dmg:55,pellets:1,spread:0,auto:false,zoom:1,move:1.18,melee:true}};
+// ===== recoil pattern CS: traiettoria deterministica dello spray =====
+// Offset cumulativi [yaw,pitch] per colpo consecutivo (1o colpo sempre
+// dritto): l'AK sale, poi va a sinistra e infine a destra (la famosa T),
+// MP5 docile, P90 zigzag largo, Negev sale e si stabilizza. Imparabile:
+// tira giu' il mouse (e correggi lateralmente) per compensare, come CS.
+// Pausa >400ms, cambio arma o ricarica azzerano lo spray.
+const SPRAY_PATTERNS={
+ ak:[[0,0],[0,.012],[.002,.026],[.003,.041],[.001,.056],[-.003,.070],[-.009,.082],[-.017,.091],[-.026,.097],[-.034,.100],[-.040,.101],[-.043,.100],[-.041,.098],[-.034,.096],[-.023,.094],[-.010,.093],[.004,.093],[.017,.094],[.028,.095],[.036,.096],[.041,.096],[.042,.095],[.038,.093],[.030,.091],[.020,.089],[.010,.087],[.001,.085],[-.006,.083],[-.011,.081],[-.014,.079]],
+ mp5:[[0,0],[0,.007],[.001,.014],[.002,.021],[.001,.027],[-.002,.032],[-.006,.036],[-.010,.038],[-.013,.039],[-.014,.039],[-.012,.038],[-.007,.037],[-.001,.036],[.005,.036],[.010,.037],[.013,.037],[.014,.037],[.012,.036],[.007,.035],[.002,.034],[-.003,.033],[-.007,.032],[-.010,.031],[-.011,.030],[-.009,.029],[-.005,.028],[0,.027],[.004,.026],[.007,.025],[.008,.024]],
+ p90:[[0,0],[.003,.008],[.007,.015],[.010,.021],[.009,.027],[.004,.032],[-.003,.036],[-.011,.039],[-.018,.041],[-.022,.042],[-.021,.042],[-.015,.041],[-.006,.040],[.004,.040],[.013,.041],[.020,.042],[.024,.042],[.023,.041],[.017,.040],[.007,.039],[-.003,.038],[-.012,.037],[-.019,.036],[-.022,.035],[-.020,.034],[-.013,.033],[-.004,.032],[.005,.031],[.012,.030],[.017,.029]],
+ negev:[[0,0],[0,.010],[.002,.020],[.003,.029],[.002,.037],[-.001,.044],[-.005,.050],[-.009,.054],[-.012,.057],[-.013,.058],[-.012,.058],[-.008,.057],[-.003,.056],[.002,.055],[.007,.054],[.010,.053],[.011,.052],[.009,.051],[.005,.050],[0,.049],[-.004,.048],[-.007,.047],[-.008,.046],[-.007,.045],[-.004,.044],[0,.043],[.003,.042],[.006,.041],[.007,.040],[.006,.039]]};
+function sprayOffset(id,n){ // offset del colpo n (0-based) dello spray
+  const pat=SPRAY_PATTERNS[id];if(!pat||n<=0)return[0,0];
+  if(n<pat.length)return pat[n];
+  const last=pat[pat.length-1]; // oltre il pattern: resta in zona, vaga piano
+  return[last[0]+Math.sin((n-pat.length)*.9)*.008,last[1]];}
 const SHOP=[
  {id:'deagle',kind:'weapon'},{id:'mp5',kind:'weapon'},{id:'p90',kind:'weapon'},
  {id:'ak',kind:'weapon'},{id:'negev',kind:'weapon'},{id:'nova',kind:'weapon'},{id:'scout',kind:'weapon'},{id:'awp',kind:'weapon'},
@@ -846,6 +862,7 @@ let owned={usp:true,knife:true},mags={usp:12,knife:1},weapon='usp',he=1,flashN=1
 let swingT=0,lastKnife=0;
 let wave=0,playing=false,over=false,paused=false,phase='menu',phaseT=0;
 let sprayHeat=0; // Negev: spray continuo -> precisione laser
+let sprayN=0,lastSprayAt=-1e9; // recoil pattern CS: colpi consecutivi nello spray
 let recoil=0,flash=0,hurtFx=0,hitmarkT=0,hitmarkKill=false,lastShot=0,reloading=0,firing=false,ads=false;
 let kills=0,shots=0,hits=0,runCoins=0,startAt=0,sens=1;
 let up={dmg:1,speed:1,crit:.05,lifesteal:0,multishot:0,regen:0,moneyMul:1,doubleJump:false,familiars:0,pierce:0,homing:0,split:0};
@@ -1296,6 +1313,10 @@ function shoot(now){
   if(now-lastShot<w.rate)return;
   if(mags[weapon]<=0){reload();return;}
   lastShot=now;mags[weapon]--;shots++;if(w.heat)sprayHeat=Math.min(1,sprayHeat+.055);
+  if(now-lastSprayAt>400)sprayN=0; // pausa: spray azzerato, primo colpo dritto
+  lastSprayAt=now;
+  const spOff=sprayOffset(weapon,sprayN);sprayN++;
+  const spK=w.heat?Math.max(.15,1-sprayHeat*.85):1; // Negev calda: pattern quasi annullato
   if(mpOn)mpSend({t:'shot',id:myId});
   recoil=w.rec;
   flash=1;shake=Math.min(.5,shake+w.rec*.13);sShot(weapon);
@@ -1304,8 +1325,10 @@ function shoot(now){
   const pellets=w.pellets+up.multishot;
   for(let p=0;p<pellets;p++){
     const heatK=w.heat?Math.max(.12,1-sprayHeat*.88):1; // Negev calda: spread quasi azzerato
-    const spread=w.spread*(ads?.35:1)*(firing&&w.spray?w.spray:1)*(!P.grounded?1.7:1)*heatK;
-    const yaw=P.yaw+rnd(-spread,spread),pitch=P.pitch+rnd(-spread,spread);
+    const spread=w.spread*(ads?.35:1)*(firing&&w.spray?w.spray:1)*(!P.grounded?1.7:1)*heatK
+      *(SPRAY_PATTERNS[weapon]?.45:1); // col pattern lo spread casuale cala: conta la traiettoria
+    const yaw=P.yaw+spOff[0]*spK+rnd(-spread,spread),
+          pitch=P.pitch+spOff[1]*spK+rnd(-spread,spread);
     let[dx,dy,dz]=lookDir(yaw,pitch);
     [dx,dy,dz]=homingDir(ex,ey,ez,dx,dy,dz); // 🧲 teleguidato
     const wallT=rayWorld(ex,ey,ez,dx,dy,dz);
@@ -1354,8 +1377,8 @@ function shoot(now){
   updateHud();}
 function reload(){if(weapon==='knife')return;const w=WEAPONS[weapon];
   if(reloading>0||mags[weapon]===w.mag)return;
-  reloading=w.reloadT;sReload();updateHud();}
-function swapWeapon(id){if(!owned[id])return;weapon=id;reloading=0;ads=false;sprayHeat=0;
+  reloading=w.reloadT;sprayN=0;sReload();updateHud();}
+function swapWeapon(id){if(!owned[id])return;weapon=id;reloading=0;ads=false;sprayHeat=0;sprayN=0;
   banner(WEAPONS[id].icon+' '+WEAPONS[id].name);updateHud();}
 function throwNade(kind){
   if(phase!=='fight')return;
@@ -2146,7 +2169,8 @@ if(typeof module!=='undefined')module.exports={P,genMap,navReachable,groundHeigh
   CURSES,rollCurse,applyCurse,curseCoinMul,showDraft,updateHud,
   get curse(){return curse;},set curseForce(v){curseForce=v;},
   TOMES,dropTome,collectTome,updateTomes,tomeIcons,maybeDropTomes,
-  get tomes(){return tomes;},get tomeCount(){return tomeCount;}};
+  get tomes(){return tomes;},get tomeCount(){return tomeCount;},
+  SPRAY_PATTERNS,sprayOffset,get sprayN(){return sprayN;},set sprayN(v){sprayN=v;}};
 </script>
 </body>
 </html>
