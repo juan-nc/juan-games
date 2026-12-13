@@ -1779,6 +1779,7 @@ const SCRAPPABLE={
   bolt:()=>autoW.bolt--, rockets:()=>autoW.rockets--, blades:()=>autoW.blades--,
   thorns:()=>up.thorns--, evade:()=>up.evade--,
   syringe:()=>up.syringe--, crowbar:()=>up.crowbar--, apRounds:()=>up.apRounds--,
+  focusCrystal:()=>up.focusCrystal--, monsterTooth:()=>up.monsterTooth--,
   backupMag:()=>{up.backupMag--;for(const k in mags)if(WEAPONS[k])mags[k]=Math.min(mags[k],magSize(k));}};
 function scrapPool(){return UPGRADES.filter(u=>SCRAPPABLE[u.id]&&upCount[u.id]>0);}
 function rollScrapTarget(){if(!scrapper)return null;
@@ -2986,6 +2987,8 @@ const UPGRADES=[
  {id:'backupMag',icon:'🧰',name:'Caricatore backup',ds:'Risk of Rain 2: +25% colpi a caricatore (arrotondato su) e ricarica -10% a livello, impilabile — i colpi extra arrivano subito in tutte le armi possedute e lo Zeus arriva a 2 cariche',apply:()=>gainBackupMag()},
  {id:'crowbar',icon:'🪓',name:'Piede di porco',ds:'Risk of Rain 2: +75% danni a livello contro nemici sopra il 90% di vita — il primo colpo su un bersaglio fresco fa malissimo, poi il bonus sparisce (impilabile, i DoT non lo attivano)',apply:()=>up.crowbar++},
  {id:'apRounds',icon:'⚙️',name:'Proiettili AP',ds:'Risk of Rain 2: +20% danni a livello contro elite, boss, nemico con la taglia e corazzati — anti-grosso puro, sui soldati normali non cambia niente (impilabile)',apply:()=>up.apRounds++},
+ {id:'focusCrystal',icon:'🔮',name:'Cristallo focale',ds:'Risk of Rain 2: +20% danni a livello contro nemici entro 9m da te — entra in faccia e scioglili, da lontano non cambia niente (impilabile, i DoT non lo attivano)',apply:()=>up.focusCrystal++},
+ {id:'monsterTooth',icon:'🦷',name:'Dente di mostro',ds:'Risk of Rain 2: ogni kill (mini-divisori esclusi) droppa un\'orbe verde che cura 8 vita a livello quando la raccogli; a vita piena resta a terra ad aspettarti (impilabile)',apply:()=>up.monsterTooth++},
  {id:'blades',icon:'🌀',name:'Lame orbitanti',ds:'Arma automatica Megabonk: lame che ti orbitano intorno e tagliano chi si avvicina (impilabile: +1 lama, più danni)',apply:()=>autoW.blades++}];
 // Binding of Isaac: devil deal = upgrade forte pagato in vita massima, per sempre (nella run)
 const DEVILS=[
@@ -3040,7 +3043,8 @@ const SYNERGIES=[
  {id:'syn_vortex',a:'blades',b:'speed',name:'🌪 Vortice',ds:'+1 livello Lame orbitanti gratis',apply:()=>autoW.blades++},
  {id:'syn_hedgehog',a:'thorns',b:'evade',name:'🦔 Riccio fantasma',ds:'+1 livello Spine e +1 livello Schivata gratis',apply:()=>{up.thorns++;up.evade++;}},
  {id:'syn_overclock',a:'syringe',b:'backupMag',name:'⏱️ Overclock',ds:'+1 livello Siringa e +1 livello Caricatore backup gratis',apply:()=>{up.syringe++;gainBackupMag();}},
- {id:'syn_giant',a:'crowbar',b:'apRounds',name:'🎯 Cacciatore di giganti',ds:'+1 livello Piede di porco e +1 livello Proiettili AP gratis',apply:()=>{up.crowbar++;up.apRounds++;}}];
+ {id:'syn_giant',a:'crowbar',b:'apRounds',name:'🎯 Cacciatore di giganti',ds:'+1 livello Piede di porco e +1 livello Proiettili AP gratis',apply:()=>{up.crowbar++;up.apRounds++;}},
+ {id:'syn_brawler',a:'focusCrystal',b:'monsterTooth',name:'🥊 Rissa rigenerante',ds:'+1 livello Cristallo focale e +1 livello Dente di mostro gratis',apply:()=>{up.focusCrystal++;up.monsterTooth++;}}];
 let upCount={},synDone={};
 // ===== BANISH + SKIP draft stile Megabonk: controllo della build =====
 // Banish: 3 a run (+1 a ogni boss), l'upgrade bandito sparisce da
@@ -3149,7 +3153,7 @@ let r8ChargeAt=0,fanFiring=false; // R8: colpo primario in carica (timestamp di 
 const R8_WINDUP=380,R8_FAN={rate:110,dmg:52,spread:.075,rec:.9,kick:.014}; // fan-fire CS: rapido, impreciso, meno danno
 function r8Cancel(){r8ChargeAt=0;fanFiring=false;}
 let kills=0,shots=0,hits=0,runCoins=0,startAt=0,sens=1;
-let up={dmg:1,speed:1,crit:.05,lifesteal:0,multishot:0,regen:0,moneyMul:1,doubleJump:false,familiars:0,pierce:0,homing:0,split:0,bounce:0,bleed:0,gasoline:0,frost:0,sticky:0,thorns:0,evade:0,syringe:0,backupMag:0,crowbar:0,apRounds:0};
+let up={dmg:1,speed:1,crit:.05,lifesteal:0,multishot:0,regen:0,moneyMul:1,doubleJump:false,familiars:0,pierce:0,homing:0,split:0,bounce:0,bleed:0,gasoline:0,frost:0,sticky:0,thorns:0,evade:0,syringe:0,backupMag:0,crowbar:0,apRounds:0,focusCrystal:0,monsterTooth:0};
 // ===== tomi Megabonk: libri passivi impilabili droppati in arena =====
 // Boss 2 garantiti, elite 65%, soldati 4%. Pickup calamitato: entro 3.4
 // vola verso il giocatore, raccolto a contatto. Stacking vero: ogni
@@ -3355,7 +3359,8 @@ function aspectSplash(e,dmg){ // 💣 colpi esplosivi: splash sui vicini
 // campo. Scudo totale (anima+nero) max 100.
 const HEARTS={red:{icon:'❤️',color:'#e63946',name:'Cuore rosso'},
  soul:{icon:'💙',color:'#7cc7ff',name:'Cuore anima'},
- black:{icon:'🖤',color:'#33334d',name:'Cuore nero'}};
+ black:{icon:'🖤',color:'#33334d',name:'Cuore nero'},
+ tooth:{icon:'🦷',color:'#4ade80',name:'Dente di mostro'}}; // 🦷 orbe cura RoR2, stessa meccanica dei cuori
 let hearts=[]; // pickup {kind,x,y,z,t}
 function dropHeart(x,y,z,kind){
   const pk={kind:kind||'red',x:x+rnd(-.7,.7),y:y+.9,z:z+rnd(-.7,.7),t:0};
@@ -3369,16 +3374,17 @@ function maybeDropHearts(e){ // chiamato alla kill
     dropHeart(e.x,e.y,e.z,rollHeartKind());}
   else if(Math.random()<.07*luckMul())dropHeart(e.x,e.y,e.z,rollHeartKind());}
 function heartWanted(pk){ // il magnete tira solo cio' che puoi usare
-  if(pk.kind==='red')return P.hp<P.maxhp;
+  if(pk.kind==='red'||pk.kind==='tooth')return P.hp<P.maxhp;
   return P.soul+P.black<100;}
 function collectHeart(pk){
   const i=hearts.indexOf(pk);if(i<0||!heartWanted(pk))return false;
   hearts.splice(i,1);const H=HEARTS[pk.kind];
   if(pk.kind==='red')P.hp=Math.min(P.maxhp,P.hp+25);
+  else if(pk.kind==='tooth')P.hp=Math.min(P.maxhp,P.hp+toothHeal());
   else{const add=Math.min(25,100-P.soul-P.black);
     if(pk.kind==='soul')P.soul+=add;else P.black+=add;}
   popup(P.x,P.y+2.3,P.z,H.icon+' '+H.name,H.color,1.25);
-  feed(H.icon+' '+H.name+(pk.kind==='red'?' — +25 vita'
+  feed(H.icon+' '+H.name+(pk.kind==='red'?' — +25 vita':pk.kind==='tooth'?' — +'+toothHeal()+' vita'
     :pk.kind==='soul'?' — scudo anima '+Math.ceil(P.soul)
     :' — scudo nero '+Math.ceil(P.black)+' (se si rompe esplode!)'));
   beep(pk.kind==='black'?220:660,.16,'sine',.12,330);
@@ -3800,7 +3806,7 @@ function newRun(daily){
   P.armor=meta.perks.armor?50:0;P.helmet=false;
   P.money=800+(meta.perks.money?700:0);
   owned={usp:true,knife:true};mags={usp:12,knife:1};weapon='usp';he=1;flashN=1;smokeN=1;molN=1;decoyN=1;lastLoadout=null;swingT=0;lastKnife=0;reloading=0;lastShot=0;firing=false;burstLeft=0;burstLockUntil=0;r8ChargeAt=0;fanFiring=false;
-  up={dmg:1,speed:1,crit:.05,lifesteal:0,multishot:0,regen:0,moneyMul:1,doubleJump:false,familiars:0,pierce:0,homing:0,split:0,bounce:0,bleed:0,gasoline:0,frost:0,sticky:0,thorns:0,evade:0,syringe:0,backupMag:0,crowbar:0,apRounds:0};
+  up={dmg:1,speed:1,crit:.05,lifesteal:0,multishot:0,regen:0,moneyMul:1,doubleJump:false,familiars:0,pierce:0,homing:0,split:0,bounce:0,bleed:0,gasoline:0,frost:0,sticky:0,thorns:0,evade:0,syringe:0,backupMag:0,crowbar:0,apRounds:0,focusCrystal:0,monsterTooth:0};
   upCount={};synDone={};transDone={};devilTaken=false;angelChance=ANGEL_BASE;
   banished={};banishLeft=BANISH_PER_RUN;skipsUsed=0;draftPicks=[];draftDevil=null;draftAngel=null;
   art={...meta.artifacts};evo={hp:0,dmg:0,sp:0,acc:0}; // 🧬 evoluzione azzerata
@@ -4850,8 +4856,9 @@ function hitEnemy(e,dmg,head,src){
   const shatter=crit&&e.frostT>0; // 🥶 critico su rallentato = frantumazione
   const ap=(WEAPONS[src]&&WEAPONS[src].ap!==undefined)?WEAPONS[src].ap:(src==='knife'?1:.5);
   const blocked=shieldBlock(e,src,head); // scudo frontale dello Scudato
-  const cbMul=isDot?1:crowbarMul(e),apMul=isDot?1:apRoundsMul(e); // 🪓⚙️ prima del danno: il piede di porco guarda la vita pre-colpo
-  const total=isDot?dmg:dmg*up.dmg*(devilBuffT>0?1.5:1)*(aspectActive('berserk')?1.3:1)*(head?2.2:1)*(crit?2:1)*(shatter?SHATTER_MUL:1)*(hasAffix(e,'armored')?1-.45*(1-ap):1)*(blocked?.22:1)*evDmgMul(head)*cbMul*apMul; // corazzato -45%, mitigato dall'armor penetration dell'arma (CS)
+  const cbMul=isDot?1:crowbarMul(e),apMul=isDot?1:apRoundsMul(e),
+    fcMul=isDot?1:focusMul(Math.hypot(e.x-P.x,e.z-P.z)); // 🪓⚙️🔮 prima del danno: il piede di porco guarda la vita pre-colpo
+  const total=isDot?dmg:dmg*up.dmg*(devilBuffT>0?1.5:1)*(aspectActive('berserk')?1.3:1)*(head?2.2:1)*(crit?2:1)*(shatter?SHATTER_MUL:1)*(hasAffix(e,'armored')?1-.45*(1-ap):1)*(blocked?.22:1)*evDmgMul(head)*cbMul*apMul*fcMul; // corazzato -45%, mitigato dall'armor penetration dell'arma (CS)
   if(blocked){popup(e.x,e.y+2.2*e.scale,e.z,'🛡️ BLOCCATO','#7dd3fc',1.05);
     spawnParts(e.x,e.y+1.3*e.scale,e.z,'#7dd3fc',8,3);}
   roundDealt+=Math.max(0,Math.min(total,e.hp)); // report CS: danno vero, cappato alla vita rimasta
@@ -4901,6 +4908,7 @@ function hitEnemy(e,dmg,head,src){
       maybeDropTomes(e); // tomi Megabonk: boss 2, elite 65%, soldati 4%
       maybeDropConsumable(e); // pillole/carte Isaac: boss carta, elite 35%, soldati 6%
       maybeDropHearts(e); // cuori Isaac: boss nero+rosso, elite 45%, soldati 7%
+      if(up.monsterTooth>0)dropHeart(e.x,e.y,e.z,'tooth'); // 🦷 orbe cura a ogni kill
       maybeDropWeapon(e); // arma del nemico a terra (CS): boss 100%, elite 55%, soldati 18%
       maybeDropTrinket(e); // trinket Isaac: boss 100%, elite 30%, soldati 2.5%
       maybeDropAspect(e);} // 🌟 aspect RoR2: boss garantito, elite 30%
@@ -5475,6 +5483,13 @@ function crowbarMul(e,lvl){const n=lvl===undefined?up.crowbar:lvl;
 function apRoundsMul(e,lvl){const n=lvl===undefined?up.apRounds:lvl;
   if(!n||n<=0||!e)return 1;
   return (e.type==='boss'||e.type==='elite'||e.bounty||hasAffix(e,'armored'))?1+.2*n:1;}
+// 🔮🦷 brawler ravvicinato RoR2: cristallo focale + dente di mostro
+const FOCUS_RANGE=9;
+function focusMul(dist,lvl){const n=lvl===undefined?up.focusCrystal:lvl;
+  if(!n||n<=0||dist===undefined||dist>FOCUS_RANGE)return 1;
+  return 1+.2*n;}
+function toothHeal(lvl){const n=lvl===undefined?up.monsterTooth:lvl;
+  return 8*Math.max(0,n||0);}
 // 💉🧰 gestione arma RoR2: cadenza e caricatore impilabili veri
 function fireInterval(rate,lvl){return Math.max(35,rate/(1+.15*Math.max(0,lvl||0)));}
 function magSize(id,lvl){const w=WEAPONS[id];if(!w)return 0;
@@ -7103,7 +7118,7 @@ requestAnimationFrame(loop);
 if(typeof module!=='undefined')module.exports={P,keys,eyePos,crouchEyeH,crouchSpeedMul,crouchSpreadMul,LEAN_MAX,leanSpreadMul,leanSpeedMul,leanHitMul,leanCapFor,leanRoll,viewMat,moveSpreadMul,stepRadius,genMap,navReachable,groundHeightAt,blockedAt,
   rayBox,rayWorld,lineOfSight,newRun,startWave,shoot,update,begin,buyItem,hitEnemy,
   hurtPlayer,throwNade,explode,jump,knifeAttack,swapWeapon,UPGRADES,WEAPONS,meta,
-  evadeChance,fireInterval,magSize,reloadTime,gainBackupMag,reload,crowbarMul,apRoundsMul,SCRAPPABLE,thornsRadius,thornsDmg,thornsBurst,selfDamage,EVADE_CAP,THORNS_CD,
+  evadeChance,fireInterval,magSize,reloadTime,gainBackupMag,reload,crowbarMul,apRoundsMul,focusMul,toothHeal,FOCUS_RANGE,SCRAPPABLE,thornsRadius,thornsDmg,thornsBurst,selfDamage,EVADE_CAP,THORNS_CD,
   get thornsCdT(){return thornsCdT;},set thornsCdT(v){thornsCdT=v;},
   DEVILS,SYNERGIES,takeUpgrade,takeDevil,homingDir,splitShards,bounceShot,
   ANGELS,ANGEL_BASE,ANGEL_STEP,ANGEL_CAP,rollAngel,refuseDevil,takeAngel,
