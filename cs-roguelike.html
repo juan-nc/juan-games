@@ -303,6 +303,18 @@ let secret=null; // stanza segreta Isaac {x,z,dir,dx,dz,wx,wz,hp,open,looted,fla
 // ===== Counter-Strike: siti A/B, bomba, economia round =====
 let sites=[]; // {name,x,z,r} siti bomba
 let bomb=null; // {x,z,y,site,fuse,beepT,defuseT,defuser} bomba piantata
+// ===== 🆘 OSTAGGIO (CS hostage rescue): round 2,6,14,18... (mai boss)
+// Un civile disarmato aspetta lontano: E per farlo seguire, portalo
+// nella zona verde. Finche' e' vivo e non salvato l'eliminazione NON
+// chiude il round (la bomba si'). Esplosioni e molotov lo feriscono:
+// se muore per colpa tua paghi $300 e il round torna a eliminazione.
+const HOSTAGE_EVERY=4,HOSTAGE_HP=100,RESCUE_R=3;
+let hostage=null,hostageOff=false,hostagesSaved=0;
+function hostageRound(w){return w>=2&&w%HOSTAGE_EVERY===2&&w%5!==0;}
+function hostageBonus(w){return 1000+w*50;}
+function hostagePending(){return !!(hostage&&!hostage.rescued&&!hostage.dead);}
+function nearHostage(){return hostagePending()&&!hostage.following
+  &&Math.hypot(hostage.x-P.x,hostage.z-P.z)<=2.6?hostage:null;}
 let plantT=0,roundT=0,lossStreak=0,plantHold=false,bombExploding=false;
 const PLANT_TIME=3.2,BOMB_FUSE=35,ROUND_TIME=105,DEFUSE_TIME=10;
 // kill reward per arma come CS: pompa/SMG/coltello pagano, cecchini no
@@ -444,6 +456,70 @@ function roundLost(why){
   const rec=recordRound(false,why);
   feed('🏆 Punteggio: '+scoreW+' — '+scoreL+(rec.half?' · ⏸️ CAMBIO CAMPO: +$800 e +8 🪙':''));
   beep(196,.4,'sawtooth',.12,-60);updateHud();showScoreboard(2800);}
+function spawnHostage(){hostage=null;
+  if(hostageOff||!hostageRound(wave))return null;
+  let x=0,z=-16,tries=0;
+  do{const a=rnd(0,6.28),r=rnd(14,19);
+    x=clamp(Math.cos(a)*r,-20,20);z=clamp(Math.sin(a)*r,-20,20);tries++;}
+  while((blockedAt(x,z,0,.4)||groundHeightAt(x,z,2)>1.3
+    ||Math.hypot(x-P.x,z-P.z)<15)&&tries<40);
+  let zone={x:0,z:14};
+  for(const c of[{x:0,z:14},{x:0,z:17},{x:-14,z:14},{x:14,z:14},{x:0,z:-17}]){
+    if(!blockedAt(c.x,c.z,0,.4)&&groundHeightAt(c.x,c.z,2)<=1.3
+      &&Math.hypot(c.x-x,c.z-z)>12){zone=c;break;}}
+  hostage={x,z,y:groundHeightAt(x,z,2),vy:0,grounded:true,hp:HOSTAGE_HP,
+    maxhp:HOSTAGE_HP,following:false,rescued:false,dead:false,yaw:0,
+    walkPh:0,moving:0,zone};
+  feed('🆘 ROUND OSTAGGIO: raggiungilo (rombo verde sul radar), E per '
+    +'farlo seguire, portalo nella zona verde. Eliminare tutti non basta!');
+  return hostage;}
+function pickupHostage(){if(!nearHostage())return false;
+  hostage.following=true;
+  banner('🆘 Ostaggio con te: portalo nella zona verde, non farlo colpire!');
+  beep(784,.12,'sine',.12);setTimeout(()=>beep(1046,.14,'sine',.12),110);
+  updateHud();return true;}
+function hurtHostage(dmg,by){if(!hostagePending()||dmg<=0)return false;
+  hostage.hp-=dmg;
+  spawnParts(hostage.x,hostage.y+1.2,hostage.z,'#fbbf24',10,3);
+  if(hostage.hp<=0){hostage.dead=true;hostage.following=false;hostage.moving=0;
+    if(by==='player'){P.money=Math.max(0,P.money-300);
+      banner('💀 Ostaggio morto per colpa tua: -$300. Round a eliminazione.');}
+    else banner('💀 Ostaggio morto! Round a eliminazione.');
+    feed('💀 Ostaggio perso al round '+wave+(by==='player'?' (fuoco amico -$300)':''));
+    beep(196,.35,'sawtooth',.13,-60);}
+  else if(by==='player')banner('⚠️ Attento: stai colpendo l\'ostaggio! ❤'
+    +Math.ceil(hostage.hp));
+  updateHud();return true;}
+function rescueHostage(){if(!hostagePending())return false;
+  hostage.rescued=true;hostage.following=false;hostage.moving=0;hostagesSaved++;
+  const b=Math.round(hostageBonus(wave)*up.moneyMul);
+  P.money+=b;runCoins+=6;
+  popup(hostage.x,hostage.y+2.6,hostage.z,'🆘 SALVATO +$'+b,'#4ade80',1.5);
+  banner('🆘 Ostaggio salvato! +$'+b+' +6 coins'
+    +(enemies.length?' — ora finisci i nemici':''));
+  feed('🆘 Ostaggio salvato al round '+wave+': +$'+b+' +6 🪙 (totale run: '
+    +hostagesSaved+')');
+  beep(659,.14,'sine',.13);setTimeout(()=>beep(880,.16,'sine',.13),120);
+  setTimeout(()=>beep(1318,.2,'sine',.13),250);
+  updateHud();return true;}
+function updateHostage(dt){if(!hostage||phase!=='fight')return;
+  const h=hostage;
+  if(hostagePending()&&h.following){
+    const d=Math.hypot(P.x-h.x,P.z-h.z);
+    if(d>2.3){let dir;
+      if(d<15&&lineOfSight(h.x,h.y+1.4,h.z,P.x,P.y+1.4,P.z))
+        dir=[(P.x-h.x)/d,(P.z-h.z)/d];
+      else dir=flowDir(h,flowTo(P.x,P.z))||[(P.x-h.x)/d,(P.z-h.z)/d];
+      const sp=d>10?7.2:5.6; // sprinti: resta indietro, rallenta e aspettalo
+      moveActor(h,dir[0]*sp*dt,dir[1]*sp*dt,.35);
+      h.yaw=Math.atan2(-dir[0],-dir[1]);h.walkPh+=dt*10;h.moving=1;}
+    else h.moving=0;
+    physics(h,dt,.35);
+    if(Math.hypot(h.x-h.zone.x,h.z-h.zone.z)<=RESCUE_R)rescueHostage();}
+  else h.moving=0;
+  // salvato/morto a nemici gia' finiti: il round si chiude ora
+  if(enemies.length===0&&phase==='fight'&&!teleActive()&&!hostagePending())
+    waveCleared();}
 let decorations=[]; // box/quad non collidibili {x,y,z,sx,sy,sz,color,rot,quad}
 let clouds=[]; // nuvole dinamiche {x,y,z,sx,sz,sp}: derivano col vento, fuori dal buffer statico
 function cloudX(c,t){const span=150;let x=(c.x+t*c.sp+75)%span;if(x<0)x+=span;return x-75;}
@@ -1115,9 +1191,10 @@ function drawDrone(d,now){
   addBox(ex,d.y+.02,ez,.18,.18,.18,d.flash>0?'#ffffff':'#111827',d.yaw);
   if(d.kind==='heal')addBox(d.x,d.y+.05,d.z,.2,.34,.6,'#ffffff',d.yaw); // croce medica
 }
-function interact(){ // E: il piu' vicino tra chest, santuario, teleporter e drone rotto
-  const c=nearChest(),sh=nearShrine(),tp=nearTeleporter(),bd=nearBrokenDrone();
+function interact(){ // E: il piu' vicino tra ostaggio, chest, santuario, teleporter e drone rotto
+  const c=nearChest(),sh=nearShrine(),tp=nearTeleporter(),bd=nearBrokenDrone(),ho=nearHostage();
   const opts=[];
+  if(ho)opts.push([Math.hypot(ho.x-P.x,ho.z-P.z),()=>pickupHostage()]);
   if(c)opts.push([Math.hypot(c.x-P.x,c.z-P.z),()=>openChest(c)]);
   if(sh)opts.push([Math.hypot(sh.x-P.x,sh.z-P.z),()=>useShrine(sh)]);
   if(tp)opts.push([Math.hypot(tp.x-P.x,tp.z-P.z),()=>startTeleporter()]);
@@ -2074,7 +2151,7 @@ function updateHud(){
   $('hMoney').textContent='$'+P.money;
   const w=WEAPONS[weapon];
   $('hAmmo').textContent=w.melee?w.icon+' ∞ (V/6, kill +$1500)':w.zeus?w.icon+' Zeus '+(mags[weapon]>0?'CARICO ⚡':'SCARICO — ricompralo (B)')+' (Z)':w.icon+' '+(reloading>0?'…':mags[weapon])+' / '+w.mag;
-  const nc=playing?nearChest():null,ns=playing?nearShrine():null,nt=playing?nearTeleporter():null,nd=playing?nearBrokenDrone():null;
+  const nc=playing?nearChest():null,ns=playing?nearShrine():null,nt=playing?nearTeleporter():null,nd=playing?nearBrokenDrone():null,nh=playing?nearHostage():null;
   const distTo=o=>o?Math.hypot(o.x-P.x,o.z-P.z):1e9;
   $('hudTop').textContent=(phase==='buy'?('🛒 Buy time — Round '+(wave+1)+' tra '+Math.ceil(phaseT)+'s (B per comprare)')
     :phase==='fight'?('⚔ Round '+wave+' · 👻 '+enemies.length+' nemici')
@@ -2093,13 +2170,17 @@ function updateHud(){
     +(phase==='fight'?(bomb?(' · 💣 '+bomb.site+' esplode tra '+Math.ceil(bomb.fuse)+'s'+(bomb.defuseT>0?' · 🧯 DISINNESCO '+Math.round(bomb.defuseT/DEFUSE_TIME*100)+'%!':''))
       :(' · ⌛ '+Math.ceil(Math.max(0,roundT))+'s · 💣 pianta in A/B (tieni E)')):'')
     +(plantT>0?' · 💣 Piantando '+Math.round(plantT/PLANT_TIME*100)+'%':'')
+    +(phase==='fight'&&hostagePending()?' · 🆘 '+(hostage.following
+      ?'portalo nella zona verde':'salva l\'ostaggio (rombo verde)')
+      +' ❤'+Math.ceil(hostage.hp):'')
     +(teleporter&&teleporter.state==='charging'
       ?' · 🌀 Teleporter '+Math.floor(teleporter.charge)+'%'
         +(teleporter.mountain?' 🏔️x'+teleporter.mountain:'')
         +(Math.hypot(P.x-teleporter.x,P.z-teleporter.z)<=TELE_RADIUS?' (carica…)':' — TORNA NEL RAGGIO!')
       :teleporter&&teleporter.state==='boss'
         ?' · 🌀 Uccidi il BOSS del teleporter!'+(teleporter.mountain?' 🏔️x'+teleporter.mountain:''):'')
-    +(secret&&!secret.open&&Math.hypot(secret.wx-P.x,secret.wz-P.z)<3.4?' · 🧱 Muro crepato: sparagli o esplodilo!'
+    +(nh&&!siteAt(P.x,P.z)?' · 🆘 E: fai seguire l\'ostaggio'
+      :secret&&!secret.open&&Math.hypot(secret.wx-P.x,secret.wz-P.z)<3.4?' · 🧱 Muro crepato: sparagli o esplodilo!'
       :nd&&!siteAt(P.x,P.z)&&distTo(nd)<=Math.min(distTo(nc),distTo(ns),distTo(nt))?' · '+dronePrompt(nd)
       :nt&&!siteAt(P.x,P.z)?' · 🌀 E: attiva teleporter (boss + premio grosso'
         +(teleporter.mountain?' 🏔️x'+teleporter.mountain+' premio x'+mountainMul().toFixed(1):'')+')'
@@ -2135,7 +2216,7 @@ function newRun(daily){
   autoW={bolt:0,rockets:0,blades:0};autoCd={bolt:1.2,rockets:2};rocketsArr=[];bladeAngle=0;prockets=[];P.kx=0;P.kz=0;
   wave=0;kills=0;shots=0;hits=0;runCoins=0;contracts=[];contractsDone=0;roundDamage=0;clutches=0;bestClutch=0;resetRoundStats();comboN=0;comboT=0;bestCombo=0;over=false;startAt=performance.now();
   runTime=0;noiseLvl=0;stepAcc=0;chestsOpened=0;chests=[];shrines=[];teleporter=null;bomb=null;plantT=0;roundT=0;lossStreak=0;bountyLevel=0;roundEvent=null;
-  scoreW=0;scoreL=0;winStreak=0;bestWinStreak=0;roundHistory=[];hideScoreboard();
+  scoreW=0;scoreL=0;winStreak=0;bestWinStreak=0;roundHistory=[];hideScoreboard();hostage=null;hostagesSaved=0;
   const ch=applyCharacter(); // personaggio scelto nel menu (passivo pro/contro)
   setTimeout(()=>feed('🎭 Personaggio: '+ch.icon+' '+ch.name+' — '+ch.ds),70);
   startBuy();}
@@ -2222,7 +2303,7 @@ function kamiExplode(e){const i=enemies.indexOf(e);if(i<0)return false;
   if(dp<KAMI_RADIUS&&lineOfSight(e.x,e.y+1,e.z,P.x,P.y+1,P.z)){
     hurtYaw=Math.atan2(-(e.x-P.x),-(e.z-P.z));hurtT=1;
     hurtPlayer(Math.round(62*(1-dp/5.4)),'un kamikaze');}
-  if(enemies.length===0&&phase==='fight'&&!teleActive())waveCleared();
+  if(enemies.length===0&&phase==='fight'&&!teleActive()&&!hostagePending())waveCleared();
   updateHud();return true;}
 // Granatiere (round 6+): utility nemica stile CS. Tiene 10-15m, ogni
 // ~5s telegrafa (popup+bip, granata lampeggiante in mano) e lancia una
@@ -2388,7 +2469,7 @@ function contractKill(e,head,src,stealth){
   if(WEAPONS[src]&&src!=='knife'&&Math.hypot(e.x-P.x,e.z-P.z)>18)
     contractEvent('long');
   contractEvent('combo',comboN,'max');}
-function startBuy(){phase='buy';phaseT=20;enemies=[];
+function startBuy(){phase='buy';phaseT=20;enemies=[];hostage=null;
   const needStage=stageForWave(wave+1);
   if(needStage>stage){stage=needStage; // boss battuto: nuovo stage, arena e bioma nuovi (RoR2)
     genMap(dailyMode?'daily-'+dailyDate+'-s'+stage:(mpRoom?mpRoom+'-s'+stage:null));
@@ -2442,7 +2523,8 @@ function startWave(){snapshotLoadout();wave++;phase='fight';sHorn();roundT=ROUND
       alert:type==='boss'?999:0,homeX:x,homeZ:z,patrolX:x,patrolZ:z,
       patrolT:rnd(1,3),stepAcc:rnd(0,2)});}
   markBounty(); // 🎯 taglia/nemesi dal round 2
-  banner((boss?'👑 BOSS — Round '+wave:'⚔ Round '+wave)
+  spawnHostage(); // 🆘 round ostaggio CS (2,6,14...)
+  banner((boss?'👑 BOSS — Round '+wave:'⚔ Round '+wave)+(hostage?' · 🆘 OSTAGGIO da salvare!':'')
     +(roundEvent?' · 🎲 '+roundEvent.icon+' '+roundEvent.name:''));
   const clsN={};for(const e of enemies)if(e.cls)clsN[e.cls]=(clsN[e.cls]||0)+1;
   const clsList=Object.keys(clsN).map(c=>CLASSES[c].icon+' '+CLASSES[c].name+' x'+clsN[c]);
@@ -2885,7 +2967,7 @@ function hitEnemy(e,dmg,head,src){
     maybeDropTrinket(e); // trinket Isaac: boss 100%, elite 30%, soldati 2.5%
     maybeDropAspect(e); // 🌟 aspect RoR2: boss garantito, elite 30%
     checkShrineCombat(e);checkTeleporterBoss(e);
-    if(enemies.length===0&&phase==='fight'&&!teleActive())waveCleared(bombExploding?'bomb':undefined);}
+    if(enemies.length===0&&phase==='fight'&&!teleActive()&&!hostagePending())waveCleared(bombExploding?'bomb':undefined);}
   else{sHit();e.alert=Math.max(e.alert||0,7);e.heardX=P.x;e.heardZ=P.z; // colpito = sa dove sei
     if(e.flashWarn){e.flashWarn=false;e.flashT=Math.max(e.flashT||0,2.2); // sparagli nel telegrafo: flash interrotta
       popup(e.x,e.y+2.5*e.scale,e.z,'💡 INTERROTTO!','#22d3ee',1.2);}}
@@ -3376,6 +3458,9 @@ function explode(gr){
       hitEnemy(e,Math.round((gr.hostile?90:150*biome.boomMul)*(1-d/7)),false,'he');} // hostile: fuoco amico sfruttatile
   for(const b of[...barrels])
     if(Math.hypot(b.x-gr.x,b.z-gr.z)<5.5)damageBarrel(b,150);
+  if(hostagePending()){const dh=Math.hypot(hostage.x-gr.x,hostage.z-gr.z);
+    if(dh<5.5&&lineOfSight(gr.x,gr.y,gr.z,hostage.x,hostage.y+1,hostage.z))
+      hurtHostage(Math.round(90*(1-dh/7)),gr.hostile?'enemy':'player');}
   blastSecret(gr.x,gr.z,5.5,150); // HE sul muro crepato: stanza segreta aperta
   const dpN=Math.hypot(P.x-gr.x,P.z-gr.z);
   if(gr.hostile){if(dpN<NADE_RADIUS&&lineOfSight(gr.x,gr.y,gr.z,P.x,P.y+1,P.z)){
@@ -3537,7 +3622,9 @@ function update(dt,now){
           hitEnemy(e,10,false,'molotov');
         for(const b of[...barrels])if(Math.hypot(b.x-zn.x,b.z-zn.z)<zn.r)damageBarrel(b,22);
         if(Math.hypot(P.x-zn.x,P.z-zn.z)<zn.r&&Math.abs(P.y-zn.y)<2.6)
-          hurtPlayer(6,'la tua molotov');}}}
+          hurtPlayer(6,'la tua molotov');
+        if(hostagePending()&&Math.hypot(hostage.x-zn.x,hostage.z-zn.z)<zn.r
+          &&Math.abs(hostage.y-zn.y)<2.6)hurtHostage(8,'player');}}}
   for(let i=popups.length-1;i>=0;i--){popups[i].t+=dt;popups[i].y+=dt*1.2;
     if(popups[i].t>1.1)popups.splice(i,1);}
   if(!playing||over||paused)return;
@@ -3606,6 +3693,7 @@ function update(dt,now){
     if(gr.t>1.25){grenades.splice(i,1);explode(gr);}}
   if(phase!=='fight')return;
   updateTeleporter(dt); // carica/ondate/boss RoR2
+  updateHostage(dt); // 🆘 segue te, zona verde = salvato
   // ===== bomba CS: timer round, plant, miccia, disinnesco =====
   if(!bomb){if(!teleActive())roundT-=dt; // timer fermo durante l'evento teleporter
     const st=siteAt(P.x,P.z);
@@ -3776,6 +3864,47 @@ function buildWorld(){
   for(const d of decorations){
     if(d.quad)addQuad(d.x,d.y,d.z,d.sx,d.sy,d.color,d.rot||0);
     else addBox(d.x,d.y,d.z,d.sx,d.sy,d.sz,d.color,d.rot||0);}}
+function drawHostage(now){const h=hostage;if(!h)return;
+  if(hostagePending()){const zn=h.zone,gy=groundHeightAt(zn.x,zn.z,2),
+      pulse=.5+.5*Math.sin(now/280); // zona salvataggio: pad verde + faro
+    addBox(zn.x,gy+.07,zn.z,RESCUE_R*2,.14,RESCUE_R*2,'#16a34a');
+    addBox(zn.x,gy+.16,zn.z,RESCUE_R*1.2,.06,RESCUE_R*1.2,'#dcfce7');
+    addBox(zn.x,gy+3.2,zn.z,.22,6.4,.22,pulse>.5?'#4ade80':'#dcfce7');
+    addBox(zn.x,gy+6.7,zn.z,.8,.8,.8,'#4ade80',now/500);}
+  if(h.rescued)return;
+  blobShadow(h.x,h.y,h.z,1.1);
+  const yaw=h.yaw,sin=Math.sin(yaw),cos=Math.cos(yaw);
+  const local=(lx,ly,lz)=>[h.x+lx*cos-lz*sin,h.y+ly,h.z-lx*sin-lz*cos];
+  const box=(lx,ly,lz,sx,sy,sz,color)=>{const[wx,wy,wz]=local(lx,ly,lz);
+    addBox(wx,wy,wz,sx,sy,sz,color,yaw);};
+  if(h.dead){box(0,.22,0,.6,.35,1.5,'#f59e0b');box(0,.3,-.95,.45,.4,.45,'#e8b88a');
+    return;}
+  const swing=h.moving?Math.sin(h.walkPh)*.38:0;
+  box(-.16,.42,swing*.5,.26,.84,.3,'#33526e'); // jeans
+  box(.16,.42,-swing*.5,.26,.84,.3,'#33526e');
+  box(-.16,.06,swing*.5-.04,.28,.12,.42,'#e8e3d8');
+  box(.16,.06,-swing*.5-.04,.28,.12,.42,'#e8e3d8');
+  box(0,1.12,0,.66,.62,.4,'#f59e0b'); // gilet arancio: civile, non sparare
+  box(0,1.12,-.24,.56,.5,.1,'#fde68a');
+  box(0,1.28,-.3,.4,.12,.06,'#92400e');
+  if(h.following){box(-.44,1.18,swing*.4,.22,.55,.24,'#f59e0b');
+    box(.44,1.18,-swing*.4,.22,.55,.24,'#f59e0b');
+    box(-.44,.86,swing*.4,.18,.18,.18,'#e8b88a');
+    box(.44,.86,-swing*.4,.18,.18,.18,'#e8b88a');}
+  else{box(-.5,1.78,0,.2,.62,.22,'#f59e0b'); // mani in alto: aspetta te
+    box(.5,1.78,0,.2,.62,.22,'#f59e0b');
+    box(-.5,2.18,0,.18,.2,.18,'#e8b88a');
+    box(.5,2.18,0,.18,.2,.18,'#e8b88a');}
+  box(0,1.72,0,.52,.52,.52,'#e8b88a');
+  box(0,1.97,0,.56,.16,.56,'#16a34a'); // cappellino verde
+  box(0,1.9,-.36,.4,.07,.24,'#14532d');
+  const pul=.3+Math.sin(now/180)*.06; // rombo verde pulsante sopra la testa
+  addBox(h.x,h.y+2.55,h.z,pul,pul,pul,'#4ade80',now/320);
+  if(h.hp<h.maxhp){const bw=1.1,frac=Math.max(0,h.hp/h.maxhp);
+    addBox(h.x,h.y+2.3,h.z,bw,.11,.05,'#22262b',P.yaw);
+    const off=-(bw-bw*frac)/2;
+    addBox(h.x+off*Math.cos(P.yaw),h.y+2.3,h.z-off*Math.sin(P.yaw),
+      bw*frac,.09,.06,'#4ade80',P.yaw);}}
 function drawEnemy(e,now){
   const s=e.scale*(e.spawnT>0?1-e.spawnT/.6*.6:1);
   blobShadow(e.x,e.y,e.z,1.2*s);
@@ -4033,6 +4162,7 @@ function render(now){
     addBox(pk.x,pk.y+bob-.22,pk.z,.11,.3,.16,'#4a4a52',a);
     addBox(pk.x+Math.sin(a)*.62,pk.y+bob-.05,pk.z+Math.cos(a)*.62,.13,.26,.3,'#8a5a2b',a);}
   for(const e of enemies)drawEnemy(e,now);
+  drawHostage(now); // 🆘 civile a blocchi + zona verde
   for(const r of remotes.values())drawEnemy(r,now); // giocatori remoti, stesso modello a blocchi
   for(const f of familiars)drawFamiliar(f,now);
   for(const d of brokenDrones)drawBrokenDrone(d,now);
@@ -4146,6 +4276,8 @@ function drawRadar(){
       ?(e.cls==='rusher'?'#f97316':e.cls==='sniper'?'#d946ef':e.cls==='shield'?'#60a5fa':e.cls==='kami'?(e.fuseT!==undefined&&Math.sin(Date.now()/80)>0?'#ffffff':'#dc2626'):e.cls==='medic'?'#4ade80':e.cls==='breacher'?'#22d3ee':'#ff5a5a')
       :'#c9a86a',e.bounty?4.6:e.type==='boss'?4.5:(e.alert>0?3:2.4));
   for(const r of remotes.values())plot(r.x,r.z,'#8be9ff',3.5);
+  if(hostagePending()){plot(hostage.zone.x,hostage.zone.z,'#16a34a',5);
+    plot(hostage.x,hostage.z,Math.sin(Date.now()/150)>0?'#4ade80':'#ffffff',4.4);}
   radarCtx.fillStyle='#8dff6a';
   radarCtx.beginPath();radarCtx.moveTo(c,c-7);radarCtx.lineTo(c-5,c+5);radarCtx.lineTo(c+5,c+5);
   radarCtx.closePath();radarCtx.fill();}
@@ -4385,6 +4517,16 @@ function drawLabels(){const box=$('labels');if(!box)return;
     d.style.color=pp.color;d.style.opacity=Math.max(0,1-pp.t/1.1);
     d.style.fontSize=Math.round((15*(pp.scale||1))*clamp(9/pr[2],.55,1.5))+'px';
     if(d.textContent!==pp.txt)d.textContent=pp.txt;}
+  if(hostage){if(!hostage._label){hostage._label=document.createElement('div');
+      hostage._label.className='plabel';box.appendChild(hostage._label);}
+    const pr=playing&&hostagePending()?project(hostage.x,hostage.y+2.95,hostage.z):null;
+    if(!pr||pr[2]>45)hostage._label.style.display='none';
+    else{hostage._label.style.display='block';
+      hostage._label.style.left=pr[0]+'px';hostage._label.style.top=pr[1]+'px';
+      hostage._label.style.color='#4ade80';
+      hostage._label.textContent=hostage.following
+        ?'🆘 SEGUIMI → zona verde ❤'+Math.ceil(hostage.hp)
+        :'🆘 OSTAGGIO — E per farlo seguire ❤'+Math.ceil(hostage.hp);}}
   for(const r of remotes.values()){
     if(!r.label){r.label=document.createElement('div');r.label.className='plabel';
       box.appendChild(r.label);}
@@ -4564,7 +4706,11 @@ if(typeof module!=='undefined')module.exports={P,genMap,navReachable,groundHeigh
   HALF_ROUNDS,winStreakBonus,recordRound,showScoreboard,hideScoreboard,scoreLine,
   get scoreW(){return scoreW;},get scoreL(){return scoreL;},
   get winStreak(){return winStreak;},get bestWinStreak(){return bestWinStreak;},
-  get roundHistory(){return roundHistory;}};
+  get roundHistory(){return roundHistory;},
+  HOSTAGE_EVERY,HOSTAGE_HP,RESCUE_R,hostageRound,hostageBonus,hostagePending,
+  nearHostage,spawnHostage,pickupHostage,hurtHostage,rescueHostage,updateHostage,
+  get hostage(){return hostage;},set hostage(v){hostage=v;},
+  set hostageOff(v){hostageOff=v;},get hostagesSaved(){return hostagesSaved;}};
 </script>
 </body>
 </html>
