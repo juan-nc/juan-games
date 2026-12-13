@@ -136,6 +136,11 @@
   <h1 style="font-size:30px">🛒 Buy Menu</h1>
   <p id="buyInfo"></p>
   <div class="shop" id="shopGrid"></div>
+  <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:4px 0">
+    <button class="bigbtn" id="autoBuyBtn" style="background:#2563eb">⚡ Auto-buy (F1)</button>
+    <button class="bigbtn" id="rebuyBtn" style="background:#7c3aed">🔁 Rebuy (F2)</button>
+    <button class="bigbtn" id="ecoBtn" style="background:#b45309">💸 Eco (F3)</button>
+  </div>
   <button class="bigbtn" id="buyDone">▶ Al combattimento</button>
 </div>
 
@@ -1427,6 +1432,7 @@ const P={x:0,y:0,z:8,yaw:Math.PI,pitch:0,vy:0,hp:100,maxhp:100,armor:0,soul:0,bl
 let wallChain=0,wallSlideFxT=0; // 🧗 catena wall-jump (reset a terra) + timer scintille wall-slide
 let enemies=[],parts=[],tracers=[],grenades=[],booms=[],popups=[],zones=[],familiars=[]; // familiari Isaac // zones: smoke/molotov attive
 let owned={usp:true,knife:true},mags={usp:12,knife:1},weapon='usp',he=1,flashN=1,smokeN=1,molN=1,decoyN=1;
+let lastLoadout=null; // kit a inizio round precedente, per il rebuy CS (F2)
 let swingT=0,lastKnife=0;
 let wave=0,playing=false,over=false,paused=false,phase='menu',phaseT=0;
 let sprayHeat=0; // Negev: spray continuo -> precisione laser
@@ -1963,7 +1969,7 @@ function newRun(daily){
   P.maxhp=100+(meta.perks.hp?25:0);P.hp=P.maxhp;
   P.armor=meta.perks.armor?50:0;P.helmet=false;
   P.money=800+(meta.perks.money?700:0);
-  owned={usp:true,knife:true};mags={usp:12,knife:1};weapon='usp';he=1;flashN=1;smokeN=1;molN=1;decoyN=1;swingT=0;lastKnife=0;reloading=0;lastShot=0;firing=false;
+  owned={usp:true,knife:true};mags={usp:12,knife:1};weapon='usp';he=1;flashN=1;smokeN=1;molN=1;decoyN=1;lastLoadout=null;swingT=0;lastKnife=0;reloading=0;lastShot=0;firing=false;
   up={dmg:1,speed:1,crit:.05,lifesteal:0,multishot:0,regen:0,moneyMul:1,doubleJump:false,familiars:0,pierce:0,homing:0,split:0};
   upCount={};synDone={};transDone={};
   art={...meta.artifacts};
@@ -2256,7 +2262,7 @@ function startBuy(){phase='buy';phaseT=20;enemies=[];
     +roundEvent.name+' — '+roundEvent.ds+' · vinci il round: +'
     +roundEvent.coins+' 🪙 extra');
   banner('🛒 Round '+(wave+1)+' — Buy time!'+(stage>1&&wave%5===0?' · '+biome.icon+' '+biome.name:''));updateHud();}
-function startWave(){wave++;phase='fight';sHorn();roundT=ROUND_TIME;bomb=null;plantT=0;roundDamage=0;resetRoundStats();
+function startWave(){snapshotLoadout();wave++;phase='fight';sHorn();roundT=ROUND_TIME;bomb=null;plantT=0;roundDamage=0;resetRoundStats();
   if(barrels.length<6)spawnBarrels(6-barrels.length);
   const boss=wave%5===0;let count=boss?3+wave:3+wave*2;
   if(art.swarm)count=Math.ceil(count*1.6);
@@ -2385,6 +2391,81 @@ function buyItem(id){
     feed('🪝 Rampino equipaggiato: U per agganciare muri e tetti, U/Spazio per sganciarti con slancio');}
   else if(id==='medkit'){if(P.hp>=P.maxhp)return false;P.hp=Math.min(P.maxhp,P.hp+50);}
   P.money-=price;sBuy();updateHud();renderShop();return true;}
+// ===== AUTO-BUY / REBUY / ECO stile Counter-Strike (F1/F2/F3) =====
+// planBuy e' puro: dato uno snapshot dello stato ritorna la lista di id
+// da comprare in ordine di priorita', simulando prezzi (priceMul inclusa)
+// e regole di buyItem (elmetto solo col Kevlar, niente doppioni, tetti
+// alle granate). Non muta lo snapshot: testabile senza toccare il gioco.
+const PRIMARY_WEAPONS=['ak','m4','awp','rpg','p90','scout','negev','mp5','nova'];
+function priceOf(id){const it=SHOP.find(x=>x.id===id);if(!it)return 0;
+  return Math.round((it.kind==='weapon'?WEAPONS[id].price:it.price)*priceMul());}
+function snapshotLoadout(){ // kit con cui parti questo round = rebuy del prossimo
+  lastLoadout={primary:PRIMARY_WEAPONS.find(id=>owned[id])||null,
+    deagle:!!owned.deagle,zeus:!!owned.zeus,armor:P.armor>0,helmet:P.helmet,
+    he,flash:flashN,smoke:smokeN,mol:molN,decoy:decoyN};
+  return lastLoadout;}
+function liveBuyState(){return{money:P.money,owned:{...owned},armor:P.armor,
+  helmet:P.helmet,he,flash:flashN,smoke:smokeN,mol:molN,decoy:decoyN,
+  grapple:grappleOwned,hp:P.hp,maxhp:P.maxhp,last:lastLoadout};}
+function planBuy(mode,st){
+  const plan=[];let money=st.money;
+  const own={...st.owned};let armor=st.armor,helmet=st.helmet;
+  const n={he:st.he,flash:st.flash,smoke:st.smoke,mol:st.mol,decoy:st.decoy};
+  const buy=id=>{const pr=priceOf(id);if(!pr||money<pr)return false;
+    if(WEAPONS[id]&&own[id])return false; // gia' tua: niente ricarica a pagamento
+    if(id==='armor'&&armor>=100)return false;
+    if(id==='helmet'&&(helmet||armor<=0))return false;
+    if(id==='grapple'&&st.grapple)return false;
+    if(id==='medkit'&&st.hp>=st.maxhp)return false;
+    money-=pr;plan.push(id);
+    if(WEAPONS[id])own[id]=true;
+    else if(id==='armor')armor=100;
+    else if(id==='helmet')helmet=true;
+    else if(n[id]!==undefined)n[id]++;
+    return true;};
+  const topUp=(id,cap)=>{while(n[id]<cap&&buy(id));};
+  if(mode==='eco'){ // eco CS: spendi al massimo ~$800 e salva per il full buy
+    if(!own.deagle&&money>=priceOf('deagle')){buy('deagle');buy('decoy');}
+    else if(armor<100&&money>=priceOf('armor')){buy('armor');buy('decoy');}
+    else{topUp('flash',2);topUp('decoy',1);}
+    return plan;}
+  if(mode==='rebuy'){const L=st.last;if(!L)return plan;
+    if(L.primary)buy(L.primary); // arma persa prima di tutto
+    if(L.deagle)buy('deagle');
+    if(L.zeus)buy('zeus');
+    if(L.armor)buy('armor');
+    if(L.helmet)buy('helmet');
+    topUp('he',L.he);topUp('flash',L.flash);topUp('smoke',L.smoke);
+    topUp('mol',L.mol);topUp('decoy',L.decoy);
+    return plan;}
+  // auto-buy: full buy se puoi, force a meta', Deagle da eroe se sei povero.
+  // Le soglie riservano i soldi per il Kevlar: mai fucile nudo come in CS.
+  const hasPrimary=PRIMARY_WEAPONS.some(id=>own[id]);
+  if(!hasPrimary){
+    if(money>=priceOf('ak')+priceOf('armor'))buy('ak');
+    else if(money>=priceOf('mp5')+priceOf('armor'))buy('mp5');
+    else if(money>=priceOf('nova')+priceOf('armor'))buy('nova');
+    else if(money>=priceOf('deagle'))buy('deagle');}
+  buy('armor');buy('helmet');
+  topUp('smoke',1);topUp('flash',2);topUp('he',2);topUp('mol',1);topUp('decoy',1);
+  if(!own.deagle&&money>=priceOf('deagle')+300)buy('deagle'); // sidearm di riserva
+  if(!own.zeus&&money>=priceOf('zeus')+1000)buy('zeus');
+  if(!st.grapple&&money>=priceOf('grapple')+650)buy('grapple'); // ricco: mobilita'
+  if(st.hp<=55)buy('medkit');
+  return plan;}
+function planCost(plan){return plan.reduce((a,id)=>a+priceOf(id),0);}
+function doAutoBuy(mode){ // esegue il piano col buyItem vero (suoni, HUD, shop)
+  if(phase!=='buy'&&$('buy').classList.contains('hidden'))return 0;
+  const plan=planBuy(mode,liveBuyState()),before=P.money;let bought=0;
+  for(const id of plan)if(buyItem(id))bought++;
+  const spent=before-P.money;
+  if(bought)feed((mode==='rebuy'?'🔁 Rebuy':mode==='eco'?'💸 Eco':'⚡ Auto-buy')+
+    ': '+plan.slice(0,bought).map(id=>WEAPONS[id]?WEAPONS[id].name:
+    (SHOP.find(x=>x.id===id)||{}).name||id).join(', ')+' — $'+spent);
+  else feed(mode==='rebuy'?'🔁 Rebuy: niente da ricomprare (kit gia\' a posto o soldi corti)'
+    :'⚡ Niente da comprare con $'+P.money);
+  renderShop();return spent;}
+
 function renderShop(){
   $('buyInfo').innerHTML='Soldi: <b style="color:#8dff6a">$'+P.money+'</b> · Vita '+Math.ceil(P.hp)+
     ' · Armatura '+Math.ceil(P.armor)+(P.helmet?' ⛑️ elmetto':'')+' · 🧨 '+he+' · 💡 '+flashN+' · 💨 '+smokeN+' · 🔥 '+molN+' · 🎭 '+decoyN+
@@ -2401,7 +2482,13 @@ function renderShop(){
       '<div class="nm">'+w.icon+' '+name+(own?' ✅':'')+'</div><div class="pr">$'+price+
       (own?(it.id==='grapple'?' (equipaggiato)':' (munizioni)'):'')+'</div><div class="ds">'+ds+'</div></div>';}).join('');
   $('shopGrid').querySelectorAll('[data-buy]').forEach(el=>
-    el.addEventListener('click',()=>buyItem(el.dataset.buy)));}
+    el.addEventListener('click',()=>buyItem(el.dataset.buy)));
+  const st=liveBuyState(); // anteprima: quanto spenderebbe ogni preset adesso
+  [['autoBuyBtn','⚡ Auto-buy (F1)','auto'],['rebuyBtn','🔁 Rebuy (F2)','rebuy'],
+   ['ecoBtn','💸 Eco (F3)','eco']].forEach(([bid,label,mode])=>{
+    const el=$(bid),cost=planCost(planBuy(mode,st));
+    el.textContent=label+(cost?' — $'+cost:' — niente');
+    el.style.opacity=cost?'1':'.45';});}
 function toggleBuy(force){
   const el=$('buy'),open=force!==undefined?force:el.classList.contains('hidden');
   if(open){renderShop();el.classList.remove('hidden');
@@ -2409,6 +2496,9 @@ function toggleBuy(force){
   else{el.classList.add('hidden');
     if(playing&&!document.body.classList.contains('touch'))
       cv.requestPointerLock&&cv.requestPointerLock();}}
+$('autoBuyBtn').addEventListener('click',()=>doAutoBuy('auto'));
+$('rebuyBtn').addEventListener('click',()=>doAutoBuy('rebuy'));
+$('ecoBtn').addEventListener('click',()=>doAutoBuy('eco'));
 $('buyDone').addEventListener('click',()=>{
   toggleBuy(false);if(phase==='buy')startWave();});
 
@@ -3904,6 +3994,10 @@ addEventListener('keydown',e=>{keys[e.code]=true;
     if(idx!==undefined&&cards[idx])cards[idx].click();return;}
   if(e.code==='KeyR')reload();
   if(e.code==='KeyB'&&playing)toggleBuy();
+  if(['F1','F2','F3'].includes(e.code)&&playing&&
+     (phase==='buy'||!$('buy').classList.contains('hidden'))){
+    e.preventDefault(); // F1/F2/F3 = auto-buy/rebuy/eco come in CS
+    doAutoBuy(e.code==='F1'?'auto':e.code==='F2'?'rebuy':'eco');}
   if(e.code==='KeyG')throwNade('he');
   if(e.code==='KeyF')throwNade('flash');
   if(e.code==='KeyX')throwNade('smoke');
@@ -4225,6 +4319,9 @@ if(typeof module!=='undefined')module.exports={P,genMap,navReachable,groundHeigh
   ARTIFACTS,artCoinMul,priceMul,artIcons,get art(){return art;},get meta(){return meta;},
   CURSES,rollCurse,applyCurse,curseCoinMul,showDraft,updateHud,rerollCost,doReroll,get draftRerolls(){return draftRerolls;},
   get curse(){return curse;},set curseForce(v){curseForce=v;},
+  planBuy,doAutoBuy,priceOf,planCost,snapshotLoadout,liveBuyState,
+  get lastLoadout(){return lastLoadout;},set lastLoadout(v){lastLoadout=v;},
+  get he(){return he;},get flashN(){return flashN;},
   TOMES,dropTome,collectTome,updateTomes,tomeIcons,maybeDropTomes,
   get tomes(){return tomes;},get tomeCount(){return tomeCount;},
   ASPECT_TIME,ASPECT_RADIUS,ASPECT_SPLASH,ASPECT_DS,aspectById,aspectActive,
