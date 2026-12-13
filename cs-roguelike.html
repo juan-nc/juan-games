@@ -606,14 +606,27 @@ function startMusic(){if(!AC||musicGain)return;
     lfo.connect(lg).connect(g.gain);lfo.start();});}
 
 // ================= meta =================
-let meta={coins:0,perks:{}};
+let meta={coins:0,perks:{},artifacts:{}};
 try{meta=Object.assign(meta,JSON.parse(localStorage.getItem('cs-meta')||'{}'));}catch(e){}
+meta.artifacts=meta.artifacts||{};
 function saveMeta(){try{localStorage.setItem('cs-meta',JSON.stringify(meta));}catch(e){}}
 const PERKS=[
  {id:'money',icon:'💵',name:'Fondo iniziale',ds:'Parti con +$700',cost:60},
  {id:'hp',icon:'❤',name:'Costituzione',ds:'+25 vita massima',cost:80},
  {id:'armor',icon:'🛡',name:'Giubbotto',ds:'Parti con armatura 50',cost:70},
  {id:'choice',icon:'🃏',name:'Fortuna',ds:'Draft con 4 scelte invece di 3',cost:150}];
+// Artefatti mutatori (Risk of Rain 2): toggle nel menu, valgono per la run
+// intera, tradeoff vero in cambio di Progresso Coins moltiplicati.
+const ARTIFACTS=[
+ {id:'glass',icon:'💎',name:'Vetro',ds:'Danni +80%, vita massima dimezzata',coin:1.5},
+ {id:'swarm',icon:'🐜',name:'Sciame',ds:'+60% nemici, ma con -40% vita',coin:1.4},
+ {id:'honor',icon:'⚔️',name:'Onore',ds:'Nemici +35% danni e +15% velocità',coin:1.5},
+ {id:'greed',icon:'🤑',name:'Avidità',ds:'Soldi x2, prezzi negozio +40%',coin:1.3},
+ {id:'chaos',icon:'🌀',name:'Caos',ds:'+25% critico, -30 vita massima',coin:1.3}];
+let art={}; // snapshot artefatti attivi nella run corrente
+function artCoinMul(){let m=1;for(const a of ARTIFACTS)if(art[a.id])m*=a.coin;return m;}
+function priceMul(){return art.greed?1.4:1;}
+function artIcons(){return ARTIFACTS.filter(a=>art[a.id]).map(a=>a.icon).join('');}
 function renderMeta(){const b=$('metaBox');
   b.innerHTML='<p style="margin:4px 0">🪙 Progresso Coins: <b style="color:#ffd23f">'+meta.coins+'</b> — vantaggi permanenti:</p>'+
    '<div class="cards">'+PERKS.map(p=>{const owned=meta.perks[p.id];
@@ -624,7 +637,21 @@ function renderMeta(){const b=$('metaBox');
   b.querySelectorAll('[data-perk]').forEach(el=>el.addEventListener('click',()=>{
     const p=PERKS.find(x=>x.id===el.dataset.perk);
     if(meta.perks[p.id]||meta.coins<p.cost)return;
-    meta.coins-=p.cost;meta.perks[p.id]=1;saveMeta();audio();sBuy();renderMeta();}));}
+    meta.coins-=p.cost;meta.perks[p.id]=1;saveMeta();audio();sBuy();renderMeta();}));
+  const act=ARTIFACTS.filter(a=>meta.artifacts[a.id]);
+  const cm=act.reduce((m,a)=>m*a.coin,1);
+  b.innerHTML+='<p style="margin:8px 0 4px">🏺 Artefatti (mutatori di run'+
+   (act.length?', coins x'+cm.toFixed(2):'')+'):</p><div class="cards">'+
+   ARTIFACTS.map(a=>{const on=meta.artifacts[a.id];
+     return '<div class="card" data-art="'+a.id+'" style="width:150px;padding:10px;'+
+     (on?'border-color:#c084fc':'opacity:.65')+'"><div class="ic" style="font-size:26px">'+a.icon+
+     '</div><div class="nm">'+a.name+'</div><div class="ds">'+a.ds+'</div>'+
+     '<div class="ds" style="color:'+(on?'#c084fc':'#9db8c8')+'">'+
+     (on?'✅ Attivo':'Tocca per attivare')+' · coins x'+a.coin+'</div></div>';}).join('')+'</div>';
+  b.querySelectorAll('[data-art]').forEach(el=>el.addEventListener('click',()=>{
+    const id=el.dataset.art;
+    if(meta.artifacts[id])delete meta.artifacts[id];else meta.artifacts[id]=1;
+    saveMeta();audio();sBuy();renderMeta();}));}
 
 // ================= armi / negozio / upgrade =================
 // rec/kick: rinculo visivo e salita mirino · reloadT: s · move: moltiplicatore
@@ -724,6 +751,7 @@ function updateHud(){
     :phase==='fight'?('⚔ Round '+wave+' · 👻 '+enemies.length+' nemici')
     :phase==='draft'?'🃏 Scegli un upgrade':'')
     +(playing&&phase!=='draft'?' · ⏱ '+fmtTime(runTime)+' '+DIFF_NAMES[diffLevel()]:'')
+    +(playing&&artIcons()?' · 🏺'+artIcons():'' )
     +(phase==='fight'?(bomb?(' · 💣 '+bomb.site+' esplode tra '+Math.ceil(bomb.fuse)+'s'+(bomb.defuseT>0?' · 🧯 DISINNESCO '+Math.round(bomb.defuseT/DEFUSE_TIME*100)+'%!':''))
       :(' · ⌛ '+Math.ceil(Math.max(0,roundT))+'s · 💣 pianta in A/B (tieni E)')):'')
     +(plantT>0?' · 💣 Piantando '+Math.round(plantT/PLANT_TIME*100)+'%':'')
@@ -739,6 +767,13 @@ function newRun(){
   owned={usp:true,knife:true};mags={usp:12,knife:1};weapon='usp';he=1;flashN=1;smokeN=1;molN=1;swingT=0;lastKnife=0;
   up={dmg:1,speed:1,crit:.05,lifesteal:0,multishot:0,regen:0,moneyMul:1,doubleJump:false,familiars:0,pierce:0,homing:0,split:0};
   upCount={};synDone={};
+  art={...meta.artifacts};
+  if(art.glass){up.dmg*=1.8;P.maxhp=Math.ceil(P.maxhp/2);}
+  if(art.chaos){up.crit+=.25;P.maxhp=Math.max(40,P.maxhp-30);}
+  if(art.greed)up.moneyMul*=2;
+  P.hp=P.maxhp;
+  if(artIcons())setTimeout(()=>feed('🏺 Artefatti attivi: '+artIcons()+
+    ' · coins x'+artCoinMul().toFixed(2)),50);
   enemies=[];parts=[];tracers=[];grenades=[];booms=[];popups=[];zones=[];familiars=[];
   wave=0;kills=0;shots=0;hits=0;runCoins=0;over=false;startAt=performance.now();
   runTime=0;chestsOpened=0;chests=[];shrines=[];bomb=null;plantT=0;roundT=0;lossStreak=0;
@@ -772,7 +807,8 @@ function startBuy(){phase='buy';phaseT=20;enemies=[];
   banner('🛒 Round '+(wave+1)+' — Buy time!');updateHud();}
 function startWave(){wave++;phase='fight';sHorn();roundT=ROUND_TIME;bomb=null;plantT=0;
   if(barrels.length<6)spawnBarrels(6-barrels.length);
-  const boss=wave%5===0,count=boss?3+wave:3+wave*2;
+  const boss=wave%5===0;let count=boss?3+wave:3+wave*2;
+  if(art.swarm)count=Math.ceil(count*1.6);
   enemies=[];
   for(let i=0;i<count;i++){
     let x=0,z=-14,tries=0;
@@ -786,6 +822,8 @@ function startWave(){wave++;phase='fight';sHorn();roundT=ROUND_TIME;bomb=null;pl
       :type==='elite'?rollAffixes(wave>=8&&Math.random()<.5?2:1):[];
     if(affixes.length){const st=applyAffixes({hp,sp,dmg,scale,acc},affixes);
       hp=st.hp;sp=st.sp;dmg=st.dmg;scale=st.scale;acc=st.acc;}
+    if(art.swarm&&type!=='boss')hp*=.6;
+    if(art.honor){dmg*=1.35;sp*=1.15;}
     enemies.push({x,z,y:groundHeightAt(x,z,2),vy:0,hp,maxhp:hp,speed:sp,dmg,scale,type,acc,affixes,
       vest:affixes.length?AFFIXES.find(a=>a.id===affixes[0]).vest:undefined,
       atk:rnd(.6,1.6),ph:rnd(0,7),flash:0,stuckT:0,lx:x,lz:z,side:1,steer:0,spawnT:.6,
@@ -832,7 +870,7 @@ function showDraft(){
   updateHud();}
 function buyItem(id){
   const it=SHOP.find(x=>x.id===id);if(!it)return false;
-  const price=it.kind==='weapon'?WEAPONS[id].price:it.price;
+  const price=Math.round((it.kind==='weapon'?WEAPONS[id].price:it.price)*priceMul());
   if(P.money<price)return false;
   if(it.kind==='weapon'){owned[id]=true;mags[id]=WEAPONS[id].mag;weapon=id;}
   else if(id==='armor')P.armor=100;
@@ -850,7 +888,7 @@ function renderShop(){
     '<br>💣 Round: pianta in A/B (+$500) o elimina tutti. Il round inizia tra '+Math.ceil(phaseT)+'s — o premi ▶ quando sei pronto.';
   $('shopGrid').innerHTML=SHOP.map(it=>{
     const w=it.kind==='weapon'?WEAPONS[it.id]:it;
-    const price=it.kind==='weapon'?w.price:it.price;
+    const price=Math.round((it.kind==='weapon'?w.price:it.price)*priceMul());
     const name=it.kind==='weapon'?w.name:it.name;
     const ds=it.kind==='weapon'?('Danno '+w.dmg+(w.pellets>1?' x'+w.pellets:'')+' · caricatore '+w.mag+(w.ds?' — '+w.ds:'')):it.ds;
     const own=it.kind==='weapon'&&owned[it.id];
@@ -1173,13 +1211,13 @@ function die(by,byId){
   over=true;playing=false;document.exitPointerLock&&document.exitPointerLock();
   const secs=Math.round((performance.now()-startAt)/1000);
   const acc=shots?Math.round(hits/shots*100):0;
-  const earned=runCoins+wave*10;
+  const earned=Math.round((runCoins+wave*10)*artCoinMul());
   meta.coins+=earned;saveMeta();
   let best=0;try{best=+localStorage.getItem('cs-best-wave')||0;
     if(wave>best){best=wave;localStorage.setItem('cs-best-wave',best);}}catch(e){}
   $('overText').innerHTML='Caduto al round '+wave+' per mano di '+(by||'le ombre')+'.<br>'+
     '🎯 Uccisioni: '+kills+' · Precisione: '+acc+'% · Tempo: '+secs+'s<br>'+
-    '🪙 Progresso Coins guadagnati: +'+earned+' (totale '+meta.coins+') · Record round: '+best;
+    '🪙 Progresso Coins guadagnati: +'+earned+(artIcons()?' (artefatti '+artIcons()+' x'+artCoinMul().toFixed(2)+')':'')+' (totale '+meta.coins+') · Record round: '+best;
   $('over').classList.remove('hidden');renderMeta();}
 
 // ================= update =================
@@ -1873,7 +1911,8 @@ if(typeof module!=='undefined')module.exports={P,genMap,navReachable,groundHeigh
   get familiars(){return familiars;},updateFamiliars,syncFamiliars,
   render,rebuildStatic,adaptQuality,AFFIXES,rollAffixes,applyAffixes,hasAffix,affixLabel,explodeAffix,
   get staticCount(){return staticCount;},get vn(){return vn;},get frameVerts(){return frameVerts;},
-  get dprCap(){return dprCap;},get fpsEMA(){return fpsEMA;}};
+  get dprCap(){return dprCap;},get fpsEMA(){return fpsEMA;},
+  ARTIFACTS,artCoinMul,priceMul,artIcons,get art(){return art;},get meta(){return meta;}};
 </script>
 </body>
 </html>
