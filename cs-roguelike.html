@@ -88,7 +88,7 @@
 
 <div id="start" class="overlay">
   <h1>🎯 Counter Progresso 3D</h1>
-  <p>FPS 3D vero, stile Krunker × Counter-Strike, anima roguelike: arena a blocchi nuova a ogni run, salta sui tetti, scivola, compra armi tra un round e l'altro e scegli 1 upgrade su 3 (o il 😈 devil deal: potere vero pagato in vita massima; certe coppie di upgrade sbloccano sinergie; il 🤖 familiare drone ti orbita intorno e spara da solo; tra gli upgrade anche i tear modifier stile Isaac 🏹 perforante 🧲 teleguidato ✂️ schegge (impilabili, con sinergie); in arena trovi anche 2 santuari stile Risk of Rain 2 (E per usarli): 🎲 Fortuna (paghi $, chance di upgrade impilabile, ogni fallimento +10% e costo su), 🩸 Sangue (vita in cambio di $), ⚔️ Combattimento (in fight: evoca elite con affisso, uccidili tutti per un premio grosso); elite e boss hanno affissi casuali ⚡ veloce 🛡️ corazzato 💣 esplosivo 💚 rigenerante 🔥 furioso — colore del giubbotto = affisso, l'esplosivo salta in aria morendo — e pagano di più). Se cadi, la run finisce: i 🪙 Progresso Coins restano per i vantaggi permanenti.<br><br>
+  <p>FPS 3D vero, stile Krunker × Counter-Strike, anima roguelike: arena a blocchi nuova a ogni run, salta sui tetti, scivola, compra armi tra un round e l'altro e scegli 1 upgrade su 3 (o il 😈 devil deal: potere vero pagato in vita massima; certe coppie di upgrade sbloccano sinergie; il 🤖 familiare drone ti orbita intorno e spara da solo; tra gli upgrade anche i tear modifier stile Isaac 🏹 perforante 🧲 teleguidato ✂️ schegge (impilabili, con sinergie); in arena trovi anche 2 santuari stile Risk of Rain 2 (E per usarli): 🎲 Fortuna (paghi $, chance di upgrade impilabile, ogni fallimento +10% e costo su), 🩸 Sangue (vita in cambio di $), ⚔️ Combattimento (in fight: evoca elite con affisso, uccidili tutti per un premio grosso); elite e boss hanno affissi casuali ⚡ veloce 🛡️ corazzato 💣 esplosivo 💚 rigenerante 🔥 furioso — colore del giubbotto = affisso, l'esplosivo salta in aria morendo — e pagano di più). Ogni run può cadere una ☠️ maledizione stile Isaac (45% nessuna, dura tutta la run): 🌑 Oscurità radar spento · 🙈 Cecità draft a sorpresa · 💸 Avarizia prezzi +40% ma soldi +40% · 🦴 Fragilità -25 vita max ma +25% danni · 🐆 Fretta nemici +20% velocità e tu +12% · ❓ Ignoto vita nascosta — in cambio i Progresso Coins si moltiplicano. Se cadi, la run finisce: i 🪙 Progresso Coins restano per i vantaggi permanenti.<br><br>
   Desktop: WASD · mouse · click spara · destro mira (Scout/AWP = mirino) · Spazio salta · C scivola (salta a fine slide = slide-jump, rimbalza appena tocchi terra = bhop: accumuli velocità!) · Shift corri · B compra · G granata · F flashbang · X smoke (blocca la vista nemica) · Q molotov (area di fuoco) · R ricarica · 1-5 armi · 6/V coltello (kill = +$1500, destro = affondo pesante, alle spalle = x2) · 7 Deagle · 8 Scout · 9 P90 · 0 Negev (150 colpi: più spari senza fermarti più diventa laser) · 🧱 WALLBANG: i fucili trapassano casse/alberi sottili con danno ridotto, ogni arma ha la sua penetrazione armatura (AWP/Deagle quasi la ignorano) · T sfottò · E apri chest 🧰 / usa santuari 🎲🩸⚔️ · 💣 BOMBA: hai 105s a round, pianta in un sito A (arancio) o B (azzurro) tenendo premuto E per 3.2s (+$500), difendi la miccia di 35s: se esplode vinci grosso, se ti disinnescano o scade il tempo perdi il round ma incassi il loss bonus (streak crescente, stile CS). Kill reward per arma: Nova $900, SMG $600, coltello $1500, AWP/Scout $100.<br>
   ⏱ La difficoltà sale col tempo (stile Risk of Rain 2): non fermarti a farmare!<br>
   Telefono: joystick · trascina per guardare · FUOCO · ⬆ salta · 🎯 mira · 🛒 compra · 🧨 granata · 💨 smoke · 🔥 molotov · 🔪 coltello · 💣 tieni premuto in un sito per piantare</p>
@@ -625,8 +625,28 @@ const ARTIFACTS=[
  {id:'chaos',icon:'🌀',name:'Caos',ds:'+25% critico, -30 vita massima',coin:1.3}];
 let art={}; // snapshot artefatti attivi nella run corrente
 function artCoinMul(){let m=1;for(const a of ARTIFACTS)if(art[a.id])m*=a.coin;return m;}
-function priceMul(){return art.greed?1.4:1;}
+function priceMul(){return (art.greed?1.4:1)*((curse&&curse.id==='avarizia')?1.4:1);}
 function artIcons(){return ARTIFACTS.filter(a=>art[a.id]).map(a=>a.icon).join('');}
+// Maledizioni (Binding of Isaac): a ogni run 55% di beccarne una a caso,
+// resta per tutta la run. Svantaggio vero, in cambio Progresso Coins x.
+const CURSES=[
+ {id:'darkness',icon:'🌑',name:'Oscurità',ds:'Radar spento',coin:1.3},
+ {id:'blind',icon:'🙈',name:'Cecità',ds:'Draft upgrade a sorpresa (il devil deal resta visibile)',coin:1.3},
+ {id:'avarizia',icon:'💸',name:'Avarizia',ds:'Prezzi negozio +40%, ma soldi guadagnati +40%',coin:1.25},
+ {id:'fragility',icon:'🦴',name:'Fragilità',ds:'-25 vita massima, ma +25% danni',coin:1.35},
+ {id:'haste',icon:'🐆',name:'Fretta',ds:'Nemici +20% velocità, tu +12%',coin:1.3},
+ {id:'unknown',icon:'❓',name:'Ignoto',ds:'Vita nascosta nell HUD',coin:1.4}];
+let curse=null,curseForce=undefined; // curseForce: solo per i test (null=id forzata)
+function rollCurse(){
+  if(curseForce!==undefined)
+    return curseForce?CURSES.find(c=>c.id===curseForce)||null:null;
+  if(Math.random()<.45)return null; // 45% run pulita
+  return CURSES[Math.floor(Math.random()*CURSES.length)];}
+function applyCurse(){if(!curse)return;
+  if(curse.id==='avarizia')up.moneyMul*=1.4;
+  else if(curse.id==='fragility'){P.maxhp=Math.max(40,P.maxhp-25);up.dmg*=1.25;}
+  else if(curse.id==='haste')up.speed*=1.12;}
+function curseCoinMul(){return curse?curse.coin:1;}
 function renderMeta(){const b=$('metaBox');
   b.innerHTML='<p style="margin:4px 0">🪙 Progresso Coins: <b style="color:#ffd23f">'+meta.coins+'</b> — vantaggi permanenti:</p>'+
    '<div class="cards">'+PERKS.map(p=>{const owned=meta.perks[p.id];
@@ -742,7 +762,7 @@ function feed(t){const f=$('feed');const d=document.createElement('div');d.textC
   f.appendChild(d);while(f.children.length>4)f.removeChild(f.firstChild);
   setTimeout(()=>{if(d.parentNode)d.parentNode.removeChild(d);},5000);}
 function updateHud(){
-  $('hHp').textContent=Math.max(0,Math.ceil(P.hp));
+  $('hHp').textContent=(curse&&curse.id==='unknown')?'❓':Math.max(0,Math.ceil(P.hp));
   $('hHp').style.color=P.hp<30?'#ff5a5a':'#fff';
   $('hAr').textContent='🛡 '+Math.max(0,Math.ceil(P.armor))+' · 💨 '+smokeN+' · 🔥 '+molN;
   $('hMoney').textContent='$'+P.money;
@@ -754,6 +774,7 @@ function updateHud(){
     :phase==='draft'?'🃏 Scegli un upgrade':'')
     +(playing&&phase!=='draft'?' · ⏱ '+fmtTime(runTime)+' '+DIFF_NAMES[diffLevel()]:'')
     +(playing&&artIcons()?' · 🏺'+artIcons():'' )
+    +(playing&&curse?' · ☠️'+curse.icon+' '+curse.name:'')
     +(phase==='fight'?(bomb?(' · 💣 '+bomb.site+' esplode tra '+Math.ceil(bomb.fuse)+'s'+(bomb.defuseT>0?' · 🧯 DISINNESCO '+Math.round(bomb.defuseT/DEFUSE_TIME*100)+'%!':''))
       :(' · ⌛ '+Math.ceil(Math.max(0,roundT))+'s · 💣 pianta in A/B (tieni E)')):'')
     +(plantT>0?' · 💣 Piantando '+Math.round(plantT/PLANT_TIME*100)+'%':'')
@@ -773,9 +794,12 @@ function newRun(){
   if(art.glass){up.dmg*=1.8;P.maxhp=Math.ceil(P.maxhp/2);}
   if(art.chaos){up.crit+=.25;P.maxhp=Math.max(40,P.maxhp-30);}
   if(art.greed)up.moneyMul*=2;
+  curse=rollCurse();applyCurse();
   P.hp=P.maxhp;
   if(artIcons())setTimeout(()=>feed('🏺 Artefatti attivi: '+artIcons()+
     ' · coins x'+artCoinMul().toFixed(2)),50);
+  if(curse)setTimeout(()=>feed('☠️ Maledizione: '+curse.icon+' '+curse.name+
+    ' — '+curse.ds+' · coins x'+curse.coin),80);
   enemies=[];parts=[];tracers=[];grenades=[];booms=[];popups=[];zones=[];familiars=[];
   wave=0;kills=0;shots=0;hits=0;runCoins=0;over=false;startAt=performance.now();
   runTime=0;chestsOpened=0;chests=[];shrines=[];bomb=null;plantT=0;roundT=0;lossStreak=0;
@@ -826,6 +850,7 @@ function startWave(){wave++;phase='fight';sHorn();roundT=ROUND_TIME;bomb=null;pl
       hp=st.hp;sp=st.sp;dmg=st.dmg;scale=st.scale;acc=st.acc;}
     if(art.swarm&&type!=='boss')hp*=.6;
     if(art.honor){dmg*=1.35;sp*=1.15;}
+    if(curse&&curse.id==='haste')sp*=1.2;
     enemies.push({x,z,y:groundHeightAt(x,z,2),vy:0,hp,maxhp:hp,speed:sp,dmg,scale,type,acc,affixes,
       vest:affixes.length?AFFIXES.find(a=>a.id===affixes[0]).vest:undefined,
       atk:rnd(.6,1.6),ph:rnd(0,7),flash:0,stuckT:0,lx:x,lz:z,side:1,steer:0,spawnT:.6,
@@ -849,9 +874,11 @@ function showDraft(){
   const devil=DEVILS[Math.floor(Math.random()*DEVILS.length)];
   const devilOk=P.maxhp-devil.cost>=40;
   $('draftInfo').textContent+=' Coppie giuste = sinergia ✨.';
+  const blind=curse&&curse.id==='blind';
+  if(blind)$('draftInfo').textContent+=' 🙈 Cecità: scegli alla cieca!';
   $('draftCards').innerHTML=picks.map((u,i)=>
-    '<div class="card" data-up="'+u.id+'"><div class="ic">'+u.icon+'</div><div class="nm">'+u.name+
-    '</div><div class="ds">'+u.ds+'</div><div class="ds" style="margin-top:6px;color:#9db8c8">tasto '+(i+1)+'</div></div>').join('')+
+    '<div class="card" data-up="'+u.id+'"><div class="ic">'+(blind?'❓':u.icon)+'</div><div class="nm">'+(blind?'???':u.name)+
+    '</div><div class="ds">'+(blind?'Maledizione della Cecità: scoprilo scegliendo':u.ds)+'</div><div class="ds" style="margin-top:6px;color:#9db8c8">tasto '+(i+1)+'</div></div>').join('')+
     '<div class="card devil" data-devil="'+devil.id+'"><div class="ic">'+devil.icon+'</div><div class="nm">'+devil.name+'</div>'+
     '<div class="ds">'+devil.ds+'<br><b style="color:#ff6b6b">Prezzo: -'+devil.cost+' vita massima</b>'+
     (devilOk?'':'<br>(vita max troppo bassa)')+'</div>'+
@@ -1239,13 +1266,13 @@ function die(by,byId){
   over=true;playing=false;document.exitPointerLock&&document.exitPointerLock();
   const secs=Math.round((performance.now()-startAt)/1000);
   const acc=shots?Math.round(hits/shots*100):0;
-  const earned=Math.round((runCoins+wave*10)*artCoinMul());
+  const earned=Math.round((runCoins+wave*10)*artCoinMul()*curseCoinMul());
   meta.coins+=earned;saveMeta();
   let best=0;try{best=+localStorage.getItem('cs-best-wave')||0;
     if(wave>best){best=wave;localStorage.setItem('cs-best-wave',best);}}catch(e){}
   $('overText').innerHTML='Caduto al round '+wave+' per mano di '+(by||'le ombre')+'.<br>'+
     '🎯 Uccisioni: '+kills+' · Precisione: '+acc+'% · Tempo: '+secs+'s<br>'+
-    '🪙 Progresso Coins guadagnati: +'+earned+(artIcons()?' (artefatti '+artIcons()+' x'+artCoinMul().toFixed(2)+')':'')+' (totale '+meta.coins+') · Record round: '+best;
+    '🪙 Progresso Coins guadagnati: +'+earned+(artIcons()?' (artefatti '+artIcons()+' x'+artCoinMul().toFixed(2)+')':'')+(curse?' (maledizione '+curse.icon+' '+curse.name+' x'+curse.coin+')':'')+' (totale '+meta.coins+') · Record round: '+best;
   $('over').classList.remove('hidden');renderMeta();}
 
 // ================= update =================
@@ -1616,6 +1643,7 @@ function drawOverlays(now){
 const radarCv=$('radar'),radarCtx=radarCv.getContext('2d');
 function drawRadar(){
   const c=59,R=56;radarCtx.clearRect(0,0,118,118);
+  if(curse&&curse.id==='darkness')return; // 🌑 radar spento
   radarCtx.strokeStyle='rgba(255,255,255,.35)';
   for(const r of[18,36,54]){radarCtx.beginPath();radarCtx.arc(c,c,r,0,7);radarCtx.stroke();}
   const scale=R/22,cos=Math.cos(P.yaw),sin=Math.sin(P.yaw);
@@ -1943,7 +1971,9 @@ if(typeof module!=='undefined')module.exports={P,genMap,navReachable,groundHeigh
   render,rebuildStatic,adaptQuality,wallbang,rayBoxExit,get sprayHeat(){return sprayHeat;},AFFIXES,rollAffixes,applyAffixes,hasAffix,affixLabel,explodeAffix,
   get staticCount(){return staticCount;},get vn(){return vn;},get frameVerts(){return frameVerts;},
   get dprCap(){return dprCap;},get fpsEMA(){return fpsEMA;},
-  ARTIFACTS,artCoinMul,priceMul,artIcons,get art(){return art;},get meta(){return meta;}};
+  ARTIFACTS,artCoinMul,priceMul,artIcons,get art(){return art;},get meta(){return meta;},
+  CURSES,rollCurse,applyCurse,curseCoinMul,showDraft,updateHud,
+  get curse(){return curse;},set curseForce(v){curseForce=v;}};
 </script>
 </body>
 </html>
