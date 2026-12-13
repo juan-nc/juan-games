@@ -382,7 +382,7 @@ function updateDash(dt){
     dashT=Math.max(0,dashT-dt);}}
 const PLANT_TIME=3.2,BOMB_FUSE=35,ROUND_TIME=105,DEFUSE_TIME=10;
 // kill reward per arma come CS: pompa/SMG/coltello pagano, cecchini no
-const KILL_REWARD={usp:300,duals:300,fiveseven:300,cz75:300,glock:300,deagle:300,r8:300,mp5:600,mac10:600,bizon:600,ump:600,p90:600,negev:300,ak:300,m4:300,famas:300,aug:300,sg553:300,galil:300,nova:900,xm1014:300,mag7:900,scout:100,awp:100,g3sg1:100,rpg:200,knife:1500,zeus:0,familiar:300,he:300,barrel:300,molotov:300,bomb:0,equipment:300,card:300,drone:300,aspect:300,turret:300,ally:300,crash:300,mine:300};
+const KILL_REWARD={usp:300,duals:300,fiveseven:300,cz75:300,glock:300,tec9:300,deagle:300,r8:300,mp5:600,mac10:600,bizon:600,ump:600,p90:600,negev:300,ak:300,m4:300,famas:300,aug:300,sg553:300,galil:300,nova:900,xm1014:300,mag7:900,scout:100,awp:100,g3sg1:100,rpg:200,knife:1500,zeus:0,familiar:300,he:300,barrel:300,molotov:300,bomb:0,equipment:300,card:300,drone:300,aspect:300,turret:300,ally:300,crash:300,mine:300};
 function lossBonus(){return Math.min(2100,900+300*Math.max(0,lossStreak-1));} // 900,1200,1500,1800,2100
 // ===== 🏆 SCOREBOARD stile Counter-Strike: punteggio round vinti/persi,
 // serie di vittorie con bonus momentum (dalla 3a di fila, come il win
@@ -2466,6 +2466,7 @@ function shotNoiseRadius(id){ // CS: il silenziatore spegne l'allerta pattuglie
   if(id==='fiveseven')return 22; // botto secco anti-armatura
  if(id==='cz75')return 24; // raffica automatica: si sente eccome
  if(id==='glock')return 20; // raffica da 3: tre botti secchi
+ if(id==='tec9')return 23; // run-and-gun: si sente arrivare
   if(id==='rpg')return 40; // il botto piu' forte del gioco: tutti lo sentono
   if(id==='awp'||id==='scout'||id==='g3sg1'||id==='nova'||id==='mag7'||id==='r8')return 32; // revolver: botto grosso
   return 26;}
@@ -2477,6 +2478,16 @@ function alertAll(t){for(const e of enemies)e.alert=Math.max(e.alert||0,t||7);}
 function crouchEyeH(c){return 1.62-.5*clamp(c||0,0,1);} // 1.62 -> 1.12
 function crouchSpeedMul(c){return 1-.55*clamp(c||0,0,1);} // x0.45 a fondo
 function crouchSpreadMul(c){return 1-.45*clamp(c||0,0,1);} // spread x0.55
+// 🏃 SPREAD IN MOVIMENTO stile CS: correndo si spara storto, fermarsi di
+// colpo (counter-strafe) ridà subito la precisione. Tetto per classe:
+// cecchini inguardabili in corsa, pompa quasi uguale, Tec-9 quasi immune.
+function moveSpreadMul(id,speed){const w=WEAPONS[id];if(!w||!(speed>0))return 1;
+  const cap=w.moveSpread??(['awp','scout','g3sg1'].includes(id)?3.2:
+    ['ak','m4','famas','aug','sg553','galil','negev'].includes(id)?2.3:
+    ['nova','xm1014','mag7'].includes(id)?1.35:
+    ['mp5','mac10','bizon','ump','p90'].includes(id)?1.55:
+    ['knife','zeus','rpg'].includes(id)?1:1.7);
+  return 1+clamp(speed/9,0,1)*(cap-1);}
 function stepRadius(o){ // o:{silent,sliding,running,ads,knife,crouch}
   if(o.silent||o.crouch)return 0; // accovacciato: passi muti come CS
   let r=o.sliding?9:o.running?14:o.ads?4:9;
@@ -2685,13 +2696,14 @@ function renderMeta(){const b=$('metaBox');
 // (0 = nessuno) · spray: spread extra tenendo premuto · scope: mirino telescopico
 const WEAPONS={
  usp:{name:'USP',icon:'🔫',price:0,rate:260,mag:12,dmg:26,pellets:1,spread:.012,auto:false,zoom:1.25,rec:.55,kick:.008,reloadT:1.1,move:1.02,fall:34,ap:.50,pen:.8,ds:'Pistola di partenza, precisa'},
- duals:{name:'Dual Berettas',icon:'👯',price:400,rate:110,mag:30,dmg:22,pellets:1,spread:.02,auto:false,zoom:1.2,rec:.45,kick:.007,reloadT:2.2,move:1.04,fall:26,ap:.575,pen:.9,ds:'Doppia pistola CS (tasto 1 alterna con la USP): $400, 30 colpi alternati sinistra/destra rapidissimi da vicino, ma ricarica lunga di entrambe e danno cala in fretta con la distanza — la eco da rush'},
+ duals:{moveSpread:1.35,name:'Dual Berettas',icon:'👯',price:400,rate:110,mag:30,dmg:22,pellets:1,spread:.02,auto:false,zoom:1.2,rec:.45,kick:.007,reloadT:2.2,move:1.04,fall:26,ap:.575,pen:.9,ds:'Doppia pistola CS (tasto 1 alterna con la USP): $400, 30 colpi alternati sinistra/destra rapidissimi da vicino, ma ricarica lunga di entrambe e danno cala in fretta con la distanza — la eco da rush'},
  fiveseven:{name:'Five-SeveN',icon:'5️⃣',price:500,rate:150,mag:20,dmg:32,pellets:1,spread:.009,auto:false,zoom:1.3,rec:.6,kick:.009,reloadT:2,move:1.03,fall:38,ap:.914,pen:1.2,ds:'Pistola anti-armatura CS (tasto 1 cicla USP/Dual/Five-SeveN): $500, 20 colpi semi-automatici rapidi e precisi con penetrazione armatura 91% — i corazzati e gli elmetti quasi non la fermano, headshot letale anche a distanza. Danno al corpo modesto: mira alla testa'},
  cz75:{name:'CZ75-Auto',icon:'🔥',price:500,rate:100,mag:12,dmg:29,pellets:1,spread:.026,auto:true,zoom:1.2,rec:.5,kick:.008,reloadT:2.4,move:1.04,fall:24,spray:1.7,ap:.575,pen:.9,ds:'Pistola AUTOMATICA CS (tasto 1 cicla USP/Dual/Five-SeveN/CZ75): $500, unica pistola full-auto — 12 colpi a 600/min cancellano da vicino come una mini-MP5, ma il caricatore finisce in un secondo, lo spray sale e scarroccia e la ricarica e\' eterna: raffiche corte o sei morto a secco'},
  glock:{name:'Glock-18',icon:'🇦🇹',price:200,rate:75,mag:20,dmg:24,pellets:1,spread:.02,auto:false,burst:3,burstCd:380,zoom:1.2,rec:.45,kick:.007,reloadT:1.8,move:1.05,fall:26,ap:.47,pen:.8,ds:'Pistola CS a raffica da 3 (tasto 1 cicla USP/Dual/Five-SeveN/CZ75/Glock): $200, la sidearm piu\' economica — un click = 3 colpi in 150ms che da vicino cancellano, 20 colpi e corri veloce. Ma penetrazione armatura solo 47% e danno che crolla con la distanza: contro i corazzati e\' una cerbottana, rush o niente'},
+ tec9:{name:'Tec-9',icon:'🇸🇪',price:500,rate:120,mag:18,dmg:33,pellets:1,spread:.02,auto:false,zoom:1.2,rec:.65,kick:.01,reloadT:2.2,move:1.04,fall:22,ap:.904,pen:1,moveSpread:1.12,ds:'Pistola eco CS run-and-gun (tasto 1 cicla le pistole): $500, 18 colpi da 33 danni con penetrazione armatura 90% — e soprattutto precisa IN CORSA: lo spread in movimento quasi non la tocca (x1.12 contro x1.7 delle altre pistole, x2.3 dei fucili), quindi rush e counter-strafe non servono. Ma il danno crolla con la distanza e la ricarica e\' lenta: da lontano e\' un giocattolo'},
  r8:{name:'R8 Revolver',icon:'🤠',price:600,rate:900,mag:8,dmg:86,pellets:1,spread:.004,auto:false,zoom:1.3,rec:1.8,kick:.026,reloadT:2.3,move:1,fall:40,ap:.93,pen:1.6,ds:'Revolver CS (tasto 7 alterna con la Deagle): $600, il sinistro si carica 0.38s col click del cane poi spara 86 danni quasi da Scout — il destro tenuto e\' FAN-FIRE: 8 colpi rapidissimi ma imprecisi da 52 danni. Tamburo da 8, ricarica lenta'},
  deagle:{name:'Desert Eagle',icon:'🦅',price:700,rate:420,mag:7,dmg:53,pellets:1,spread:.008,auto:false,zoom:1.35,rec:1.5,kick:.022,reloadT:1.6,move:1,fall:44,ap:.93,pen:1.5,ds:'Un colpo, mezzo nemico. Eco da eroi'},
- mac10:{name:'MAC-10',icon:'🧨',price:1050,rate:75,mag:30,dmg:20,pellets:1,spread:.05,auto:true,zoom:1.2,rec:.55,kick:.006,reloadT:1.5,move:1.08,fall:18,spray:2.2,ap:.575,pen:.8,ds:'Mitraglietta eco CS (tasto 2 alterna con la MP5): $1050, 800 colpi/min e corri velocissimo, kill reward $600 come gli SMG veri — ma imprecisa e il danno crolla con la distanza: rush da vicino o niente'},
+ mac10:{moveSpread:1.35,name:'MAC-10',icon:'🧨',price:1050,rate:75,mag:30,dmg:20,pellets:1,spread:.05,auto:true,zoom:1.2,rec:.55,kick:.006,reloadT:1.5,move:1.08,fall:18,spray:2.2,ap:.575,pen:.8,ds:'Mitraglietta eco CS (tasto 2 alterna con la MP5): $1050, 800 colpi/min e corri velocissimo, kill reward $600 come gli SMG veri — ma imprecisa e il danno crolla con la distanza: rush da vicino o niente'},
  bizon:{name:'PP-Bizon',icon:'🌀',price:1400,rate:80,mag:64,dmg:16,pellets:1,spread:.035,auto:true,zoom:1.2,rec:.5,kick:.005,reloadT:2.4,move:1.05,fall:20,spray:1.6,ap:.575,pen:.8,ds:'SMG CS col caricatore elicoidale (tasto 2 cicla MP5/MAC-10/Bizon): $1400, 64 colpi a 750/min e kill reward $600 — spray infinito senza ricaricare, ma danno basso per colpo, ricarica lenta e danno che crolla con la distanza: tieni premuto e falcia da vicino'},
  ump:{name:'UMP-45',icon:'🐘',price:1200,rate:90,mag:25,dmg:33,pellets:1,spread:.028,auto:true,zoom:1.25,rec:.65,kick:.008,reloadT:2,move:1,fall:32,spray:1.2,ap:.65,pen:1.0,ds:'SMG pesante CS (tasto 2 cicla MP5/MAC-10/Bizon/UMP): $1200, 25 colpi da .45 a 666/min — la SMG che fa piu male a colpo, penetrazione armatura 65% e danno che tiene la distanza, kill reward $600. Ma e la piu lenta delle SMG, caricatore piccolo e ricarica lenta: raffiche corte mirate, non spray'},
  mp5:{name:'MP5',icon:'⚙️',price:1500,rate:95,mag:30,dmg:17,pellets:1,spread:.03,auto:true,zoom:1.25,rec:.5,kick:.006,reloadT:1.4,move:1.04,fall:30,spray:1.25,ap:.60,pen:.9,ds:'Automatica stabile, ottima in movimento'},
@@ -2737,7 +2749,7 @@ function sprayOffset(id,n){ // offset del colpo n (0-based) dello spray
   const last=pat[pat.length-1]; // oltre il pattern: resta in zona, vaga piano
   return[last[0]+Math.sin((n-pat.length)*.9)*.008,last[1]];}
 const SHOP=[
- {id:'duals',kind:'weapon'},{id:'fiveseven',kind:'weapon'},{id:'cz75',kind:'weapon'},{id:'glock',kind:'weapon'},{id:'deagle',kind:'weapon'},{id:'r8',kind:'weapon'},{id:'zeus',kind:'weapon'},{id:'mac10',kind:'weapon'},{id:'bizon',kind:'weapon'},{id:'ump',kind:'weapon'},{id:'mp5',kind:'weapon'},{id:'p90',kind:'weapon'},
+ {id:'duals',kind:'weapon'},{id:'fiveseven',kind:'weapon'},{id:'cz75',kind:'weapon'},{id:'glock',kind:'weapon'},{id:'tec9',kind:'weapon'},{id:'deagle',kind:'weapon'},{id:'r8',kind:'weapon'},{id:'zeus',kind:'weapon'},{id:'mac10',kind:'weapon'},{id:'bizon',kind:'weapon'},{id:'ump',kind:'weapon'},{id:'mp5',kind:'weapon'},{id:'p90',kind:'weapon'},
  {id:'galil',kind:'weapon'},{id:'ak',kind:'weapon'},{id:'m4',kind:'weapon'},{id:'famas',kind:'weapon'},{id:'aug',kind:'weapon'},{id:'sg553',kind:'weapon'},{id:'negev',kind:'weapon'},{id:'nova',kind:'weapon'},{id:'xm1014',kind:'weapon'},{id:'mag7',kind:'weapon'},{id:'scout',kind:'weapon'},{id:'awp',kind:'weapon'},{id:'g3sg1',kind:'weapon'},{id:'rpg',kind:'weapon'},
  {id:'armor',kind:'item',name:'Giubbotto Kevlar',icon:'🛡',price:650,ds:'Armatura a 100: assorbe il 50% dei danni al corpo (CS)'},
  {id:'helmet',kind:'item',name:'Elmetto',icon:'⛑️',price:350,ds:'Richiede il Kevlar: gli headshot nemici (18%, cecchino 35%) non fanno x2.2 — anche in PvP'},
@@ -3259,7 +3271,7 @@ function enemyWeaponFor(e,r){
   if(e.cls==='jammer')return 'm4'; // firma: la M4A1-S silenziata da tecnico
   if(e.cls==='trapper')return 'famas'; // firma: il FAMAS da guastatore
   if(e.type==='elite')return['ak','m4','p90','famas','xm1014','aug','galil'][Math.floor(r*7)%7];
-  const pool=wave>=6?['mp5','mac10','bizon','ump','ak','deagle','r8','fiveseven','cz75','glock','nova','p90','famas','aug','xm1014','mag7','galil','sg553']:wave>=4?['mp5','mac10','bizon','ump','ak','deagle','r8','fiveseven','cz75','glock','nova','p90','famas','xm1014','mag7','galil']:['mac10','mp5','deagle','r8','fiveseven','cz75','glock','nova','galil','duals'];
+  const pool=wave>=6?['mp5','mac10','bizon','ump','ak','deagle','r8','fiveseven','cz75','glock','tec9','nova','p90','famas','aug','xm1014','mag7','galil','sg553']:wave>=4?['mp5','mac10','bizon','ump','ak','deagle','r8','fiveseven','cz75','glock','tec9','nova','p90','famas','xm1014','mag7','galil']:['mac10','mp5','deagle','r8','fiveseven','cz75','glock','tec9','nova','galil','duals'];
   return pool[Math.floor(r*pool.length)%pool.length];}
 function dropWeapon(x,y,z,id,ammo){
   if(!WEAPONS[id]||id==='knife'||id==='zeus')return null;
@@ -4249,7 +4261,7 @@ function priceOf(id){const it=SHOP.find(x=>x.id===id);if(!it)return 0;
   return Math.round((it.kind==='weapon'?WEAPONS[id].price:it.price)*priceMul());}
 function snapshotLoadout(){ // kit con cui parti questo round = rebuy del prossimo
   lastLoadout={primary:PRIMARY_WEAPONS.find(id=>owned[id])||null,
-    duals:!!owned.duals,fiveseven:!!owned.fiveseven,cz75:!!owned.cz75,glock:!!owned.glock,deagle:!!owned.deagle,r8:!!owned.r8,zeus:!!owned.zeus,armor:P.armor>0,helmet:P.helmet,
+    duals:!!owned.duals,fiveseven:!!owned.fiveseven,cz75:!!owned.cz75,glock:!!owned.glock,tec9:!!owned.tec9,deagle:!!owned.deagle,r8:!!owned.r8,zeus:!!owned.zeus,armor:P.armor>0,helmet:P.helmet,
     he,flash:flashN,smoke:smokeN,mol:molN,decoy:decoyN};
   return lastLoadout;}
 function liveBuyState(){return{money:P.money,owned:{...owned},armor:P.armor,
@@ -4275,6 +4287,7 @@ function planBuy(mode,st){
   if(mode==='eco'){ // eco CS: spendi al massimo ~$800 e salva per il full buy
     if(!own.deagle&&money>=priceOf('deagle')){buy('deagle');buy('decoy');}
     else if(!own.fiveseven&&money>=priceOf('fiveseven')+priceOf('decoy')){buy('fiveseven');buy('decoy');} // eco anti-armatura
+    else if(!own.tec9&&money>=priceOf('tec9')+priceOf('decoy')){buy('tec9');buy('decoy');} // eco rush: Tec-9 precisa in corsa + decoy
     else if(!own.cz75&&money>=priceOf('cz75'))buy('cz75'); // eco povera: full-auto da $500, niente decoy
     else if(!own.deagle&&!own.glock&&money>=priceOf('glock')){buy('glock');buy('decoy');} // eco misera: raffica da $200 + decoy
     else if(armor<100&&money>=priceOf('armor')){buy('armor');buy('decoy');}
@@ -4286,6 +4299,7 @@ function planBuy(mode,st){
     if(L.fiveseven)buy('fiveseven');
     if(L.cz75)buy('cz75');
     if(L.glock)buy('glock');
+    if(L.tec9)buy('tec9');
     if(L.deagle)buy('deagle');
     if(L.r8)buy('r8');
     if(L.zeus)buy('zeus');
@@ -5088,7 +5102,7 @@ function shoot(now,fan){cancelInspect();
   for(let p=0;p<pellets;p++){
     const heatK=w.heat?Math.max(.12,1-sprayHeat*.88):1; // Negev calda: spread quasi azzerato
     const spread=w.spread*(ads?.35:1)*(firing&&w.spray?w.spray:1)*(!P.grounded?1.7:1)*heatK*crouchSpreadMul(P.crouch)
-      *(SPRAY_PATTERNS[weapon]?.45:1); // col pattern lo spread casuale cala: conta la traiettoria
+      *(SPRAY_PATTERNS[weapon]?.45:1)*moveSpreadMul(weapon,P.moveSpd||0); // pattern + spread in movimento CS (counter-strafe!)
     const yaw=P.yaw+spOff[0]*spK+rnd(-spread,spread),
           pitch=P.pitch+spOff[1]*spK+rnd(-spread,spread);
     let[dx,dy,dz]=lookDir(yaw,pitch);
@@ -5438,6 +5452,7 @@ function update(dt,now){
   const sp=6.4*up.speed*aspectSpeedMul()*evMul('pSpd')*run*(ads?.55:1)*(P.sliding>0?1.75:1)*WEAPONS[weapon].move
     *(silentWalk?.45:1)*crouchSpeedMul(P.crouch)+(ads||silentWalk||crouched?0:P.momentum);
   const m=Math.hypot(f,s);
+  P.moveSpd=(m>0&&!onLadder)?sp:0; // velocita' voluta: alimenta lo spread in movimento
   if(m>0&&!onLadder&&!onZipline){f/=Math.max(1,m);s/=Math.max(1,m);
     const dx=(-Math.sin(P.yaw)*f+Math.cos(P.yaw)*s)*sp*dt;
     const dz=(-Math.cos(P.yaw)*f-Math.sin(P.yaw)*s)*sp*dt;
@@ -5936,6 +5951,9 @@ function drawViewmodel(now){
     B(0,-.13,.045,.085,.2,.115,'#17181b');B(0,.11,-.24,.025,.05,.035,accent); // impugnatura 20 colpi + mirino
     B(-.052,.045,-.03,.018,.035,.07,accent);B(.052,.045,-.03,.018,.035,.07,accent); // selettore BURST ai lati
     B(0,.0,-.14,.07,.03,.16,dark);} // slitta sotto la canna
+  else if(weapon==='tec9'){B(0,.02,-.07,.085,.12,.44,Bc('#2b2f36'));B(0,.065,-.3,.055,.05,.14,dark); // tubo lungo svedese
+    B(0,-.16,.02,.08,.28,.1,'#1c1f24');B(0,.11,-.36,.025,.05,.035,accent); // caricatore dritto 18 colpi + mirino
+    B(0,.0,-.18,.06,.025,.2,dark);B(-.048,.03,-.1,.014,.04,.16,accent);B(.048,.03,-.1,.014,.04,.16,accent);} // fori di ventilazione sul tubo
   else if(weapon==='deagle'){B(0,.02,-.08,.1,.15,.42,Bc('#3d434c'));B(0,.08,-.3,.08,.07,.14,dark);
     B(0,-.14,.06,.11,.22,.14,'#5b3a1e');B(0,.12,-.34,.03,.06,.04,accent);}
   else if(weapon==='r8'){const spin=r8ChargeAt?Math.sin(now/28)*.014:0; // tamburo che gira mentre carica
@@ -5982,7 +6000,7 @@ function drawViewmodel(now){
   else if(weapon==='scout'){B(0,0,-.14,.08,.13,.7,Bc('#4a4238'));B(0,.02,-.56,.04,.04,.2,dark);
     B(0,.12,-.16,.06,.08,.22,dark);B(0,.12,-.27,.08,.1,.07,'#7fd4ff');
     B(0,-.15,-.02,.07,.2,.1,dark);B(0,-.1,.22,.09,.14,.16,wood);}
-  if(flash>0){const fz={awp:-.78,scout:-.7,ak:-.6,nova:-.56,xm1014:-.64,mag7:-.5,mp5:-.5,mac10:-.56,bizon:-.58,ump:-.5,p90:-.5,negev:-.7,deagle:-.42,r8:-.44,duals:-.34,fiveseven:-.36,cz75:-.34,glock:-.33,zeus:-.42,m4:-.72,famas:-.58,aug:-.6,sg553:-.64,g3sg1:-.8,galil:-.64,rpg:-.95}[weapon]||-.3;
+  if(flash>0){const fz={awp:-.78,scout:-.7,ak:-.6,nova:-.56,xm1014:-.64,mag7:-.5,mp5:-.5,mac10:-.56,bizon:-.58,ump:-.5,p90:-.5,negev:-.7,deagle:-.42,r8:-.44,duals:-.34,fiveseven:-.36,cz75:-.34,glock:-.33,tec9:-.4,zeus:-.42,m4:-.72,famas:-.58,aug:-.6,sg553:-.64,g3sg1:-.8,galil:-.64,rpg:-.95}[weapon]||-.3;
     const fx=weapon==='duals'?((mags.duals%2)?-.15:.15):0; // lampo sulla canna che ha sparato
     addBox(gx+fx,gy+.03,gz+fz,.3*flash+.1,.3*flash+.1,.3*flash+.1,'#ffd23f',now/90);
     addBox(gx+fx,gy+.03,gz+fz,.16*flash+.05,.16*flash+.05,.16*flash+.05,'#fff3c4',-now/70);}}
@@ -6444,7 +6462,7 @@ addEventListener('keydown',function keydown(e){keys[e.code]=true;
   if(e.code==='KeyJ'&&owned.rpg)swapWeapon('rpg'); // J = jet, RPG-7
   if(e.code==='KeyE'&&playing&&!siteAt(P.x,P.z))interact(); // nel sito E tenuto = plant
   const slot={Digit1:'usp',Digit2:'mp5',Digit3:'ak',Digit4:'nova',Digit5:'awp',Digit6:'knife',Digit7:'deagle',Digit8:'scout',Digit9:'p90',Digit0:'negev'}[e.code];
-  if(e.code==='Digit1'&&(owned.duals||owned.fiveseven||owned.cz75||owned.glock)&&['usp','duals','fiveseven','cz75','glock'].includes(weapon)){const cyc=['usp','duals','fiveseven','cz75','glock'].filter(w=>owned[w]);swapWeapon(cyc[(cyc.indexOf(weapon)+1)%cyc.length]);} // 1 cicla le pistole possedute
+  if(e.code==='Digit1'&&(owned.duals||owned.fiveseven||owned.cz75||owned.glock||owned.tec9)&&['usp','duals','fiveseven','cz75','glock','tec9'].includes(weapon)){const cyc=['usp','duals','fiveseven','cz75','glock','tec9'].filter(w=>owned[w]);swapWeapon(cyc[(cyc.indexOf(weapon)+1)%cyc.length]);} // 1 cicla le pistole possedute
   else if(e.code==='Digit2'&&['mp5','mac10','bizon','ump'].some(w=>owned[w])){const cyc=['mp5','mac10','bizon','ump'].filter(w=>owned[w]);swapWeapon(cyc.includes(weapon)?cyc[(cyc.indexOf(weapon)+1)%cyc.length]:cyc[0]);} // 2 cicla le SMG possedute MP5/MAC-10/Bizon/UMP
   else if(e.code==='Digit4'&&['nova','xm1014','mag7'].some(w=>owned[w])){const cyc=['nova','xm1014','mag7'].filter(w=>owned[w]);swapWeapon(cyc.includes(weapon)?cyc[(cyc.indexOf(weapon)+1)%cyc.length]:cyc[0]);} // 4 cicla i pompa posseduti Nova/XM1014/MAG-7
   else if(e.code==='Digit3'&&owned.sg553&&(weapon==='ak'||!owned.ak))swapWeapon('sg553'); // 3 alterna AK/SG 553 scoped
@@ -6551,7 +6569,7 @@ function pollGamepad(dt){if(!playing||over||paused||!navigator.getGamepads)retur
   if(firing&&!wasFiring&&!WEAPONS[weapon].auto)shoot(performance.now());
   ads=btn(6)&&weapon!=='r8';fanFiring=btn(6)&&weapon==='r8'; // LT col R8 = fan-fire
   if(btn(1)&&!pollGamepad._b1)jump();pollGamepad._b1=btn(1);
-  if(btn(3)&&!pollGamepad._b3){const order=['usp','duals','fiveseven','cz75','glock','r8','mac10','bizon','ump','mp5','galil','ak','famas','aug','sg553','negev','nova','xm1014','mag7','awp','g3sg1','rpg','knife','zeus'].filter(w=>owned[w]);
+  if(btn(3)&&!pollGamepad._b3){const order=['usp','duals','fiveseven','cz75','glock','tec9','r8','mac10','bizon','ump','mp5','galil','ak','famas','aug','sg553','negev','nova','xm1014','mag7','awp','g3sg1','rpg','knife','zeus'].filter(w=>owned[w]);
     swapWeapon(order[(order.indexOf(weapon)+1)%order.length]);}pollGamepad._b3=btn(3);
   if(btn(2)&&!pollGamepad._b2)reload();pollGamepad._b2=btn(2);
   if(btn(5)&&!pollGamepad._b5)knifeAttack(performance.now(),false);pollGamepad._b5=btn(5);
@@ -6770,7 +6788,7 @@ function loop(now){const rawDt=(now-last)/1000;
   pollGamepad(dt);update(dt,now);updateBossBar(dt);render(now);
   requestAnimationFrame(loop);}
 requestAnimationFrame(loop);
-if(typeof module!=='undefined')module.exports={P,keys,eyePos,crouchEyeH,crouchSpeedMul,crouchSpreadMul,stepRadius,genMap,navReachable,groundHeightAt,blockedAt,
+if(typeof module!=='undefined')module.exports={P,keys,eyePos,crouchEyeH,crouchSpeedMul,crouchSpreadMul,moveSpreadMul,stepRadius,genMap,navReachable,groundHeightAt,blockedAt,
   rayBox,rayWorld,lineOfSight,newRun,startWave,shoot,update,begin,buyItem,hitEnemy,
   hurtPlayer,throwNade,explode,jump,knifeAttack,swapWeapon,UPGRADES,WEAPONS,meta,
   DEVILS,SYNERGIES,takeUpgrade,takeDevil,homingDir,splitShards,bounceShot,
