@@ -88,8 +88,8 @@
 
 <div id="start" class="overlay">
   <h1>🎯 Counter Progresso 3D</h1>
-  <p>FPS 3D vero, stile Krunker × Counter-Strike, anima roguelike: arena a blocchi nuova a ogni run, salta sui tetti, scivola, compra armi tra un round e l'altro e scegli 1 upgrade su 3 (o il 😈 devil deal: potere vero pagato in vita massima; certe coppie di upgrade sbloccano sinergie; il 🤖 familiare drone ti orbita intorno e spara da solo; tra gli upgrade anche i tear modifier stile Isaac 🏹 perforante 🧲 teleguidato ✂️ schegge (impilabili, con sinergie); elite e boss hanno affissi casuali ⚡ veloce 🛡️ corazzato 💣 esplosivo 💚 rigenerante 🔥 furioso — colore del giubbotto = affisso, l'esplosivo salta in aria morendo — e pagano di più). Se cadi, la run finisce: i 🪙 Progresso Coins restano per i vantaggi permanenti.<br><br>
-  Desktop: WASD · mouse · click spara · destro mira (Scout/AWP = mirino) · Spazio salta · C scivola (salta a fine slide = slide-jump, rimbalza appena tocchi terra = bhop: accumuli velocità!) · Shift corri · B compra · G granata · F flashbang · X smoke (blocca la vista nemica) · Q molotov (area di fuoco) · R ricarica · 1-5 armi · 6/V coltello (kill = +$1500, destro = affondo pesante, alle spalle = x2) · 7 Deagle · 8 Scout · 9 P90 · T sfottò · E apri chest 🧰 (costa $, upgrade impilabile) · 💣 BOMBA: hai 105s a round, pianta in un sito A (arancio) o B (azzurro) tenendo premuto E per 3.2s (+$500), difendi la miccia di 35s: se esplode vinci grosso, se ti disinnescano o scade il tempo perdi il round ma incassi il loss bonus (streak crescente, stile CS). Kill reward per arma: Nova $900, SMG $600, coltello $1500, AWP/Scout $100.<br>
+  <p>FPS 3D vero, stile Krunker × Counter-Strike, anima roguelike: arena a blocchi nuova a ogni run, salta sui tetti, scivola, compra armi tra un round e l'altro e scegli 1 upgrade su 3 (o il 😈 devil deal: potere vero pagato in vita massima; certe coppie di upgrade sbloccano sinergie; il 🤖 familiare drone ti orbita intorno e spara da solo; tra gli upgrade anche i tear modifier stile Isaac 🏹 perforante 🧲 teleguidato ✂️ schegge (impilabili, con sinergie); in arena trovi anche 2 santuari stile Risk of Rain 2 (E per usarli): 🎲 Fortuna (paghi $, chance di upgrade impilabile, ogni fallimento +10% e costo su), 🩸 Sangue (vita in cambio di $), ⚔️ Combattimento (in fight: evoca elite con affisso, uccidili tutti per un premio grosso); elite e boss hanno affissi casuali ⚡ veloce 🛡️ corazzato 💣 esplosivo 💚 rigenerante 🔥 furioso — colore del giubbotto = affisso, l'esplosivo salta in aria morendo — e pagano di più). Se cadi, la run finisce: i 🪙 Progresso Coins restano per i vantaggi permanenti.<br><br>
+  Desktop: WASD · mouse · click spara · destro mira (Scout/AWP = mirino) · Spazio salta · C scivola (salta a fine slide = slide-jump, rimbalza appena tocchi terra = bhop: accumuli velocità!) · Shift corri · B compra · G granata · F flashbang · X smoke (blocca la vista nemica) · Q molotov (area di fuoco) · R ricarica · 1-5 armi · 6/V coltello (kill = +$1500, destro = affondo pesante, alle spalle = x2) · 7 Deagle · 8 Scout · 9 P90 · T sfottò · E apri chest 🧰 / usa santuari 🎲🩸⚔️ · 💣 BOMBA: hai 105s a round, pianta in un sito A (arancio) o B (azzurro) tenendo premuto E per 3.2s (+$500), difendi la miccia di 35s: se esplode vinci grosso, se ti disinnescano o scade il tempo perdi il round ma incassi il loss bonus (streak crescente, stile CS). Kill reward per arma: Nova $900, SMG $600, coltello $1500, AWP/Scout $100.<br>
   ⏱ La difficoltà sale col tempo (stile Risk of Rain 2): non fermarti a farmare!<br>
   Telefono: joystick · trascina per guardare · FUOCO · ⬆ salta · 🎯 mira · 🛒 compra · 🧨 granata · 💨 smoke · 🔥 molotov · 🔪 coltello · 💣 tieni premuto in un sito per piantare</p>
   <div id="metaBox"></div>
@@ -278,7 +278,7 @@ const PALETTE=['#e8e3d8','#d8cfc0','#c9b8a3','#f2c14e','#e07a3f','#7fb069','#4e9
 function addCollider(x,z,sx,sz,h,color,y0){colliders.push({x,z,hx:sx/2,hz:sz/2,y0:y0||0,y1:(y0||0)+h,color});}
 function genMap(seed){
   if(seed)seededRng=mulberry32(hashSeed(String(seed)));
-  colliders=[];decorations=[];barrels=[];chests=[];sites=[];bomb=null;plantT=0;
+  colliders=[];decorations=[];barrels=[];chests=[];shrines=[];sites=[];bomb=null;plantT=0;
   // perimetro
   const H2=WORLD/2;
   addCollider(0,-H2-1,WORLD+4,2,7,'#8d99ae');addCollider(0,H2+1,WORLD+4,2,7,'#8d99ae');
@@ -402,6 +402,138 @@ function openChest(c,lootId){
   popup(c.x,1.9,c.z,'🧰 '+label,'#ffd23f');
   feed('🧰 Chest aperta (-$'+c.cost+'): '+label);
   updateHud();return true;}
+
+// ===== Risk of Rain 2: santuari (Fortuna / Sangue / Combattimento) =====
+// 2 per round in arena (top-up al buy time). Fortuna: paghi, chance di
+// upgrade impilabile, i fallimenti alzano la chance ma anche il costo,
+// max 2 vincite. Sangue: vita attuale in cambio di $, max 3 usi.
+// Combattimento: solo in fight, evoca elite con affisso intorno al
+// santuario; uccisi tutti, premio grosso e santuario consumato.
+let shrines=[],shrineSeq=0;
+const SHRINE_TYPES={
+ chance:{icon:'🎲',name:'Santuario della Fortuna',color:'#9b7ede'},
+ blood:{icon:'🩸',name:'Santuario del Sangue',color:'#e11d48'},
+ combat:{icon:'⚔️',name:'Santuario del Combattimento',color:'#f97316'}};
+function shrineCost(sh){return sh.kind==='chance'
+  ?Math.round(250*Math.pow(1.8,sh.uses)/10)*10:0;}
+function shrineChance(sh){return Math.min(.95,.55+.1*sh.fails);}
+function bloodHpCost(sh){return Math.round(P.maxhp*(.25+.15*sh.uses));}
+function bloodReward(sh){return Math.round((500+wave*120+sh.uses*250)*up.moneyMul);}
+function spawnShrines(n){
+  const kinds=Object.keys(SHRINE_TYPES)
+    .sort(()=>Math.random()-.5)
+    .sort((a,b)=>(shrines.some(x=>x.kind===a)?1:0)-(shrines.some(x=>x.kind===b)?1:0));
+  for(let i=0;i<n;i++){
+    const kind=kinds[i%kinds.length];
+    for(let tr=0;tr<40;tr++){
+      const x=rnd(-WORLD/2+2.5,WORLD/2-2.5),z=rnd(-WORLD/2+2.5,WORLD/2-2.5);
+      if(Math.hypot(x,z)<5||Math.hypot(x-P.x,z-P.z)<6)continue;
+      if(blockedAt(x,z,0,.7)||groundHeightAt(x,z,2)>0)continue;
+      if(shrines.some(o=>Math.hypot(o.x-x,o.z-z)<9))continue;
+      if(chests.some(c=>Math.hypot(c.x-x,c.z-z)<5))continue;
+      if(barrels.some(b=>Math.hypot(b.x-x,b.z-z)<3))continue;
+      if(sites.some(st=>Math.hypot(st.x-x,st.z-z)<6))continue;
+      addCollider(x,z,1.0,1.0,1.5,'#4a4458');
+      colliders[colliders.length-1].dyn=true;
+      shrines.push({id:++shrineSeq,kind,x,z,uses:0,fails:0,wins:0,active:false,
+        col:colliders[colliders.length-1]});
+      break;}}
+  buildNav();}
+function nearShrine(){let best=null,bd=2.8;
+  for(const sh of shrines){const d=Math.hypot(sh.x-P.x,sh.z-P.z);
+    if(d<bd&&Math.abs(P.y)<2.2){bd=d;best=sh;}}
+  return best;}
+function removeShrine(sh){
+  const i=shrines.indexOf(sh);if(i>=0)shrines.splice(i,1);
+  const ci=colliders.indexOf(sh.col);if(ci>=0)colliders.splice(ci,1);
+  buildNav();}
+function shrinePrompt(sh){
+  if(sh.kind==='chance')return SHRINE_TYPES.chance.icon+' E: Fortuna $'+shrineCost(sh)
+    +' ('+Math.round(shrineChance(sh)*100)+'% upgrade)';
+  if(sh.kind==='blood')return SHRINE_TYPES.blood.icon+' E: Sangue -'+bloodHpCost(sh)
+    +' vita → +$'+bloodReward(sh);
+  return SHRINE_TYPES.combat.icon+' E: Combattimento (evoca elite, premio $'
+    +Math.round((1000+wave*150)*up.moneyMul)+')';}
+function useShrine(sh,opt){
+  sh=sh||nearShrine();if(!sh||!shrines.includes(sh))return false;
+  if(Math.hypot(sh.x-P.x,sh.z-P.z)>3.2)return false;
+  const T=SHRINE_TYPES[sh.kind];
+  if(sh.kind==='chance'){
+    const cost=shrineCost(sh);
+    if(P.money<cost){banner(T.icon+' Fortuna: servono $'+cost+' (hai $'+P.money+')');
+      beep(180,.18,'square',.08);return false;}
+    P.money-=cost;sh.uses++;
+    const roll=opt&&opt.roll!==undefined?opt.roll:Math.random();
+    if(roll<shrineChance(sh)){
+      sh.wins++;sh.fails=0;
+      const u=opt&&opt.lootId?UPGRADES.find(x=>x.id===opt.lootId)
+        :UPGRADES[Math.floor(Math.random()*UPGRADES.length)];
+      takeUpgrade(u);
+      popup(sh.x,2.4,sh.z,T.icon+' '+u.icon+' '+u.name+' (x'+upCount[u.id]+')','#c4b5fd',1.2);
+      feed(T.icon+' Fortuna (-$'+cost+'): VINTO '+u.icon+' '+u.name+'!');
+      spawnParts(sh.x,1.6,sh.z,'#9b7ede',30,4.5);spawnParts(sh.x,1.6,sh.z,'#ffd23f',16,3);
+      beep(880,.16,'sine',.14);setTimeout(()=>beep(1318,.24,'sine',.13),110);
+      if(sh.wins>=2)removeShrine(sh); // il santuario si spegne dopo 2 vincite
+    }else{
+      sh.fails++;
+      popup(sh.x,2.4,sh.z,T.icon+' Niente…','#9db8c8',1.1);
+      feed(T.icon+' Fortuna (-$'+cost+'): niente. Prossima chance '
+        +Math.round(shrineChance(sh)*100)+'% (costo $'+shrineCost(sh)+')');
+      spawnParts(sh.x,1.6,sh.z,'#8a939c',18,3);
+      beep(220,.3,'sawtooth',.1,-80);}
+    updateHud();return true;}
+  if(sh.kind==='blood'){
+    const hpCost=bloodHpCost(sh),reward=bloodReward(sh);
+    if(P.hp<=hpCost+5){banner(T.icon+' Sangue: vita troppo bassa per il patto');
+      beep(180,.18,'square',.08);return false;}
+    P.hp-=hpCost;P.money+=reward;sh.uses++;hurtFx=1;
+    popup(sh.x,2.4,sh.z,T.icon+' +$'+reward,'#fb7185',1.2);
+    feed(T.icon+' Sangue: -'+hpCost+' vita → +$'+reward);
+    spawnParts(sh.x,1.6,sh.z,'#e11d48',30,4);spawnParts(sh.x,1.6,sh.z,'#ffd23f',14,3);
+    beep(160,.35,'sawtooth',.13,240);
+    if(sh.uses>=3)removeShrine(sh);
+    updateHud();return true;}
+  // combat
+  if(phase!=='fight'){banner(T.icon+' Combattimento: si attiva solo durante il round!');
+    beep(180,.18,'square',.08);return false;}
+  if(sh.active)return false;
+  sh.active=true;sh.uses++;
+  const n=3+Math.floor(wave/2);
+  for(let i=0;i<n;i++){
+    let x=sh.x+6,z=sh.z;
+    for(let tr=0;tr<30;tr++){
+      const a=rnd(0,6.28),r=rnd(5.5,8.5);
+      x=clamp(sh.x+Math.cos(a)*r,-20,20);z=clamp(sh.z+Math.sin(a)*r,-20,20);
+      if(!blockedAt(x,z,0,.4)&&Math.hypot(x-P.x,z-P.z)>4)break;}
+    const affixes=rollAffixes(1);
+    const st=applyAffixes({hp:(70+wave*9)*diffMul()*2.1,sp:rnd(2.9,3.7)+wave*.12,
+      dmg:(7+wave*.7)*1.5*(1+runTime/450),scale:1.18,acc:.44},affixes);
+    enemies.push({x,z,y:groundHeightAt(x,z,2),vy:0,hp:st.hp,maxhp:st.hp,speed:st.sp,
+      dmg:st.dmg,scale:st.scale,type:'elite',acc:st.acc,affixes,shrine:sh.id,
+      vest:AFFIXES.find(a=>a.id===affixes[0]).vest,
+      atk:rnd(.6,1.6),ph:rnd(0,7),flash:0,stuckT:0,lx:x,lz:z,side:1,steer:0,spawnT:.6,
+      blindT:0,strafe:rnd(-1,1),strafeT:rnd(1,2.5),yaw:0,walkPh:rnd(0,7),moving:0});}
+  banner(T.icon+' '+T.name+': '+n+' elite in arrivo!');
+  feed(T.icon+' Uccidili tutti per il premio $'+Math.round((1000+wave*150)*up.moneyMul));
+  spawnParts(sh.x,2,sh.z,'#f97316',40,6);shake=Math.min(.6,shake+.25);
+  beep(110,.5,'sawtooth',.16,90);
+  computeFlow(P.x,P.z);updateHud();return true;}
+function checkShrineCombat(e){ // chiamato alla kill: ultimo elite del santuario = premio
+  if(!e.shrine)return;
+  if(enemies.some(o=>o.shrine===e.shrine))return;
+  const sh=shrines.find(x=>x.id===e.shrine);if(!sh)return;
+  const reward=Math.round((1000+wave*150)*up.moneyMul);
+  P.money+=reward;runCoins+=10;
+  popup(sh.x,2.6,sh.z,'⚔️ Premio santuario +$'+reward,'#fdba74',1.3);
+  feed('⚔️ Santuario del Combattimento completato: +$'+reward+' e +10 🪙');
+  spawnParts(sh.x,1.8,sh.z,'#f97316',36,5);spawnParts(sh.x,1.8,sh.z,'#ffd23f',20,3.5);
+  beep(784,.16,'sine',.14);setTimeout(()=>beep(1046,.22,'sine',.13),120);
+  removeShrine(sh);}
+function interact(){ // E: il piu' vicino tra chest e santuario
+  const c=nearChest(),sh=nearShrine();
+  if(sh&&(!c||Math.hypot(sh.x-P.x,sh.z-P.z)<=Math.hypot(c.x-P.x,c.z-P.z)))
+    return useShrine(sh);
+  return openChest(c);}
 function groundHeightAt(x,z,maxY){
   let g=0;
   for(const c of colliders){
@@ -587,7 +719,7 @@ function updateHud(){
   $('hMoney').textContent='$'+P.money;
   const w=WEAPONS[weapon];
   $('hAmmo').textContent=w.melee?w.icon+' ∞ (V/6, kill +$1500)':w.icon+' '+(reloading>0?'…':mags[weapon])+' / '+w.mag;
-  const nc=playing?nearChest():null;
+  const nc=playing?nearChest():null,ns=playing?nearShrine():null;
   $('hudTop').textContent=(phase==='buy'?('🛒 Buy time — Round '+(wave+1)+' tra '+Math.ceil(phaseT)+'s (B per comprare)')
     :phase==='fight'?('⚔ Round '+wave+' · 👻 '+enemies.length+' nemici')
     :phase==='draft'?'🃏 Scegli un upgrade':'')
@@ -595,7 +727,9 @@ function updateHud(){
     +(phase==='fight'?(bomb?(' · 💣 '+bomb.site+' esplode tra '+Math.ceil(bomb.fuse)+'s'+(bomb.defuseT>0?' · 🧯 DISINNESCO '+Math.round(bomb.defuseT/DEFUSE_TIME*100)+'%!':''))
       :(' · ⌛ '+Math.ceil(Math.max(0,roundT))+'s · 💣 pianta in A/B (tieni E)')):'')
     +(plantT>0?' · 💣 Piantando '+Math.round(plantT/PLANT_TIME*100)+'%':'')
-    +(nc&&!siteAt(P.x,P.z)?' · 🧰 E: apri chest $'+nc.cost:'');}
+    +(ns&&!siteAt(P.x,P.z)&&(!nc||Math.hypot(ns.x-P.x,ns.z-P.z)<=Math.hypot(nc.x-P.x,nc.z-P.z))
+      ?' · '+shrinePrompt(ns)
+      :(nc&&!siteAt(P.x,P.z)?' · 🧰 E: apri chest $'+nc.cost:''));}
 function newRun(){
   genMap(mpRoom||null); // in multiplayer l'arena è identica per tutta la stanza
   P.x=0;P.z=14;P.y=groundHeightAt(0,14,10);P.yaw=Math.PI;P.pitch=0;P.vy=0;P.momentum=0;P.landT=0;P.sliding=0;fovKick=0;hitstopT=0;
@@ -607,7 +741,7 @@ function newRun(){
   upCount={};synDone={};
   enemies=[];parts=[];tracers=[];grenades=[];booms=[];popups=[];zones=[];familiars=[];
   wave=0;kills=0;shots=0;hits=0;runCoins=0;over=false;startAt=performance.now();
-  runTime=0;chestsOpened=0;chests=[];bomb=null;plantT=0;roundT=0;lossStreak=0;
+  runTime=0;chestsOpened=0;chests=[];shrines=[];bomb=null;plantT=0;roundT=0;lossStreak=0;
   startBuy();}
 // affissi elite/boss (Megabonk): modificatori casuali, il colore del
 // giubbotto dice l'affisso principale. Elite 1 affisso (2 dal round 8),
@@ -634,6 +768,7 @@ function affixLabel(e){return (e.affixes||[]).map(id=>{
   const a=AFFIXES.find(x=>x.id===id);return a?a.icon+' '+a.name:'';}).join(' ');}
 function startBuy(){phase='buy';phaseT=20;enemies=[];
   if(chests.length<3)spawnChests(3-chests.length); // nuove chest ogni round
+  if(shrines.length<2)spawnShrines(2-shrines.length); // santuari RoR2 top-up
   banner('🛒 Round '+(wave+1)+' — Buy time!');updateHud();}
 function startWave(){wave++;phase='fight';sHorn();roundT=ROUND_TIME;bomb=null;plantT=0;
   if(barrels.length<6)spawnBarrels(6-barrels.length);
@@ -806,6 +941,7 @@ function hitEnemy(e,dmg,head,src){
     spawnParts(e.x,e.y+1,e.z,'#b01a1a',26,4.5);
     spawnParts(e.x,e.y+1,e.z,'#ffd23f',10,3);
     if(hasAffix(e,'explosive'))explodeAffix(e);
+    checkShrineCombat(e);
     if(enemies.length===0&&phase==='fight')waveCleared(bombExploding?'bomb':undefined);}
   else sHit();
   updateHud();}
@@ -1328,6 +1464,13 @@ function render(now){
     addBox(c.x,.95+bob,c.z,1.3,.16,1.0,'#ffd23f');
     addBox(c.x,.62+bob,c.z,.22,.55,.98,'#5c3a12');
     addBox(c.x,1.28+bob,c.z,.3,.3,.3,'#fff3c4',now/400);}
+  for(const sh of shrines){ // santuario: piedistallo + cristallo fluttuante del colore del tipo
+    const T=SHRINE_TYPES[sh.kind],bob=Math.sin(now/420+sh.x)*.14;
+    addBox(sh.x,.35,sh.z,1.3,.7,1.3,'#3a3648');
+    addBox(sh.x,.95,sh.z,1.0,1.1,1.0,'#4a4458');
+    addBox(sh.x,1.58,sh.z,1.15,.18,1.15,T.color);
+    addBox(sh.x,2.15+bob,sh.z,.55,.85,.55,T.color,now/500);
+    addBox(sh.x,2.15+bob,sh.z,.3,.5,.3,'#ffffff',-now/380);}
   for(const st of sites){ // pad sito + faro: A arancio, B azzurro
     const col=st.name==='A'?'#e07a3f':'#2ea6c8',pulse=.5+.5*Math.sin(now/300);
     addBox(st.x,.07,st.z,st.r*2,.14,st.r*2,col);
@@ -1415,6 +1558,7 @@ function drawRadar(){
   for(const zn of zones)plot(zn.x,zn.z,zn.kind==='smoke'?'#c3ccd2':'#ff5a1a',4);
   for(const b of barrels)plot(b.x,b.z,'#ff9f43',2.4);
   for(const c of chests)plot(c.x,c.z,'#ffd23f',3.2);
+  for(const sh of shrines)plot(sh.x,sh.z,SHRINE_TYPES[sh.kind].color,3.8);
   for(const st of sites)plot(st.x,st.z,st.name==='A'?'#ff9f43':'#4dd0e1',5);
   if(bomb)plot(bomb.x,bomb.z,Math.sin(Date.now()/150)>0?'#ff2222':'#ffffff',4.5);
   for(const e of enemies)plot(e.x,e.z,e.type==='boss'?'#c084fc':'#ff5a5a',e.type==='boss'?4.5:3);
@@ -1440,7 +1584,7 @@ addEventListener('keydown',e=>{keys[e.code]=true;
   if(e.code==='KeyM')toggleMute();
   if(e.code==='KeyT')taunt();
   if(e.code==='KeyV')knifeAttack(performance.now(),false);
-  if(e.code==='KeyE'&&playing&&!siteAt(P.x,P.z))openChest(); // nel sito E tenuto = plant
+  if(e.code==='KeyE'&&playing&&!siteAt(P.x,P.z))interact(); // nel sito E tenuto = plant
   const slot={Digit1:'usp',Digit2:'mp5',Digit3:'ak',Digit4:'nova',Digit5:'awp',Digit6:'knife',Digit7:'deagle',Digit8:'scout',Digit9:'p90'}[e.code];
   if(slot)swapWeapon(slot);});
 addEventListener('keyup',e=>keys[e.code]=false);
@@ -1503,7 +1647,7 @@ tapBtn('buyBtn',()=>{if(playing)toggleBuy();});
 tapBtn('nadeBtn',()=>throwNade('he'));
 tapBtn('smokeBtn',()=>throwNade('smoke'));
 tapBtn('molBtn',()=>throwNade('molotov'));
-tapBtn('chestBtn',()=>{audio();if(playing)openChest();});
+tapBtn('chestBtn',()=>{audio();if(playing)interact();});
 const bombBtn=$('bombBtn');
 bombBtn.addEventListener('touchstart',e=>{e.preventDefault();audio();plantHold=true;},{passive:false});
 bombBtn.addEventListener('touchend',e=>{e.preventDefault();plantHold=false;},{passive:false});
@@ -1532,7 +1676,7 @@ function pollGamepad(dt){if(!playing||over||paused||!navigator.getGamepads)retur
     swapWeapon(order[(order.indexOf(weapon)+1)%order.length]);}pollGamepad._b3=btn(3);
   if(btn(2)&&!pollGamepad._b2)reload();pollGamepad._b2=btn(2);
   if(btn(5)&&!pollGamepad._b5)knifeAttack(performance.now(),false);pollGamepad._b5=btn(5);
-  if(btn(4)&&!pollGamepad._b4)openChest();pollGamepad._b4=btn(4);}
+  if(btn(4)&&!pollGamepad._b4)interact();pollGamepad._b4=btn(4);}
 
 // ================= multiplayer (MQTT su broker pubblico gratuito) =================
 // Arena condivisa (seed = codice stanza) e PvP libero; nemici, round, soldi e
@@ -1712,6 +1856,8 @@ if(typeof module!=='undefined')module.exports={P,genMap,navReachable,groundHeigh
   get zones(){return zones;},smokeBlocks,get smokeN(){return smokeN;},get molN(){return molN;},
   get barrels(){return barrels;},
   get chests(){return chests;},openChest,spawnChests,nearChest,chestCost,
+  get shrines(){return shrines;},spawnShrines,nearShrine,useShrine,interact,
+  shrineCost,shrineChance,bloodHpCost,bloodReward,SHRINE_TYPES,
   diffLevel,diffMul,fmtTime,DIFF_NAMES,
   get runTime(){return runTime;},set runTime(v){runTime=v;},
   get chestsOpened(){return chestsOpened;},
