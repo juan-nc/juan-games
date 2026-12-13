@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<title>Scacchi del Progresso</title>
+<style>
+body{font-family:Arial,sans-serif;background:#222;color:#eee;display:flex;flex-direction:column;align-items:center;margin:0;padding:20px}
+h1{margin:0 0 10px}
+#board{display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);width:min(92vw,480px);aspect-ratio:1;border:4px solid #444;box-sizing:border-box}
+.cell{display:flex;align-items:center;justify-content:center;font-size:clamp(28px,9vw,42px);cursor:pointer;user-select:none}
+.light{background:#f0d9b5}
+.dark{background:#b58863}
+.selected{outline:3px solid #ffeb3b;outline-offset:-3px}
+.possible{background:rgba(0,200,0,0.35)!important}
+.incheck{background:rgba(255,0,0,0.4)!important}
+#info{margin:10px;font-size:18px;min-height:24px}
+button{padding:8px 16px;font-size:16px;cursor:pointer}
+</style>
+</head>
+<body>
+<h1>Scacchi del Progresso</h1>
+<div id="info">Turno: Bianco</div>
+<div id="board"></div>
+<br>
+<button onclick="newGame()">Nuova partita</button>
+<script>
+const PIECES = {
+ wK:'♔',wQ:'♕',wR:'♖',wB:'♗',wN:'♘',wP:'♙',
+ bK:'♚',bQ:'♛',bR:'♜',bB:'♝',bN:'♞',bP:'♟'
+};
+let board = [];
+let selected = null;
+let legalMoves = [];
+let turn = 'w';
+let gameOver = false;
+let inCheckSq = null;
+
+const VAL = {P:100,N:320,B:330,R:500,Q:900,K:0};
+
+function idx(r,c){return r*8+c}
+function rc(i){return [Math.floor(i/8),i%8]}
+
+function initBoard(){
+ board = Array(64).fill(null);
+ const back = ['R','N','B','Q','K','B','N','R'];
+ for(let c=0;c<8;c++){board[idx(0,c)]='b'+back[c];board[idx(1,c)]='bP';board[idx(6,c)]='wP';board[idx(7,c)]='w'+back[c];}
+}
+
+function colorOf(p){return p?p[0]:null}
+function typeOf(p){return p?p[1]:null}
+
+function isAttacked(board,sq,byColor){
+ const [r,c]=rc(sq);
+ // pawn
+ const dir = byColor==='w'?-1:1;
+ for(const dc of [-1,1]){
+   const rr=r-dir, cc=c+dc; // pawn attacks from rr? compute squares from which pawn attacks sq
+ }
+ // easier: iterate all pieces of byColor
+ for(let i=0;i<64;i++){
+   const p=board[i];
+   if(!p||colorOf(p)!==byColor)continue;
+   const t=typeOf(p);
+   const [pr,pc]=rc(i);
+   if(t==='P'){
+     const d = byColor==='w'?-1:1;
+     if(pr+d===r && Math.abs(pc-c)===1) return true;
+   }else if(t==='N'){
+     if(Math.abs(pr-r)*Math.abs(pc-c)===2 && Math.abs(pr-r)+Math.abs(pc-c)===3) return true;
+   }else if(t==='K'){
+     if(Math.abs(pr-r)<=1 && Math.abs(pc-c)<=1 && !(pr===r&&pc===c)) return true;
+   }else{
+     // sliding
+     let dirs=[];
+     if(t==='B'||t==='Q')dirs.push([-1,-1],[-1,1],[1,-1],[1,1]);
+     if(t==='R'||t==='Q')dirs.push([-1,0],[1,0],[0,-1],[0,1]);
+     for(const [dr,dc] of dirs){
+       let rr=pr+dr,cc=pc+dc;
+       while(rr>=0&&rr<8&&cc>=0&&cc<8){
+         if(rr===r&&cc===c) return true;
+         if(board[idx(rr,cc)]) break;
+         rr+=dr;cc+=dc;
+       }
+     }
+   }
+ }
+ return false;
+}
+
+function inCheck(board,color){
+ // find king
+ let ksq=-1;
+ for(let i=0;i<64;i++){if(board[i]===color+'K'){ksq=i;break;}}
+ if(ksq<0)return false;
+ const opp = color==='w'?'b':'w';
+ return isAttacked(board,ksq,opp);
+}
+
+function genPseudo(board,color){
+ const moves=[];
+ for(let i=0;i<64;i++){
+   const p=board[i];
+   if(!p||colorOf(p)!==color)continue;
+   const t=typeOf(p);
+   const [r,c]=rc(i);
+   if(t==='P'){
+     const dir=color==='w'?-1:1;
+     const startRow=color==='w'?6:1;
+     const lastRow=color==='w'?0:7;
+     // forward
+     const r1=r+dir;
+     if(r1>=0&&r1<8){
+       if(!board[idx(r1,c)]){ moves.push({from:i,to:idx(r1,c)}); if(r===startRow){const r2=r+2*dir;if(!board[idx(r2,c)])moves.push({from:i,to:idx(r2,c)});} }
+     }
+     // captures
+     for(const dc of [-1,1]){
+       const cc=c+dc,rr=r+dir;
+       if(rr>=0&&rr<8&&cc>=0&&cc<8){
+         const target=board[idx(rr,cc)];
+         if(target&&colorOf(target)!==color){moves.push({from:i,to:idx(rr,cc)});}
+       }
+     }
+   }else if(t==='N'){
+     const ds=[[2,1],[2,-1],[-2,1],[-2,-1],[1,2],[1,-2],[-1,2],[-1,-2]];
+     for(const [dr,dc] of ds){
+       const rr=r+dr,cc=c+dc;
+       if(rr<0||rr>7||cc<0||cc>7)continue;
+       const target=board[idx(rr,cc)];
+       if(!target||colorOf(target)!==color)moves.push({from:i,to:idx(rr,cc)});
+     }
+   }else if(t==='K'){
+     for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++){
+       if(dr===0&&dc===0)continue;
+       const rr=r+dr,cc=c+dc;
+       if(rr<0||rr>7||cc<0||cc>7)continue;
+       const target=board[idx(rr,cc)];
+       if(!target||colorOf(target)!==color)moves.push({from:i,to:idx(rr,cc)});
+     }
+   }else{
+     let dirs=[];
+     if(t==='B'||t==='Q')dirs.push([-1,-1],[-1,1],[1,-1],[1,1]);
+     if(t==='R'||t==='Q')dirs.push([-1,0],[1,0],[0,-1],[0,1]);
+     for(const [dr,dc] of dirs){
+       let rr=r+dr,cc=c+dc;
+       while(rr>=0&&rr<8&&cc>=0&&cc<8){
+         const target=board[idx(rr,cc)];
+         if(!target){moves.push({from:i,to:idx(rr,cc)});}
+         else{ if(colorOf(target)!==color)moves.push({from:i,to:idx(rr,cc)}); break;}
+         rr+=dr;cc+=dc;
+       }
+     }
+   }
+ }
+ // add promotion flag
+ for(const m of moves){
+   const p=board[m.from];
+   if(typeOf(p)==='P'){
+     const toR=rc(m.to)[0];
+     if((color==='w'&&toR===0)||(color==='b'&&toR===7)){
+       m.promo='Q';
+     }
+   }
+ }
+ return moves;
+}
+
+function applyMove(board,m){
+ const nb=board.slice();
+ const p=nb[m.from];
+ nb[m.to]=m.promo?(colorOf(p)+m.promo):p;
+ nb[m.from]=null;
+ return nb;
+}
+
+function legalMovesFor(board,color){
+ const pseudo=genPseudo(board,color);
+ const res=[];
+ for(const m of pseudo){
+   const nb=applyMove(board,m);
+   if(!inCheck(nb,color))res.push(m);
+ }
+ return res;
+}
+
+function evalBoard(board){
+ let s=0;
+ for(let i=0;i<64;i++){
+   const p=board[i];
+   if(!p)continue;
+   const v=VAL[typeOf(p)];
+   s += colorOf(p)==='w'?v:-v;
+   // center bonus
+   const [r,c]=rc(i);
+   if(typeOf(p)!=='P' && r>=2&&r<=5&&c>=2&&c<=5){
+     s += colorOf(p)==='w'?10:-10;
+   }
+ }
+ return s;
+}
+
+function minimax(board,depth,alpha,beta,turnColor){
+ const moves=legalMovesFor(board,turnColor);
+ if(moves.length===0){
+   if(inCheck(board,turnColor)) return turnColor==='w'?-100000:100000;
+   return 0;
+ }
+ if(depth===0) return evalBoard(board);
+ const isMax = turnColor==='w';
+ if(isMax){
+   let best=-Infinity;
+   for(const m of moves){
+     const nb=applyMove(board,m);
+     const sc=minimax(nb,depth-1,alpha,beta,'b');
+     if(sc>best)best=sc;
+     alpha=Math.max(alpha,sc);
+     if(beta<=alpha)break;
+   }
+   return best;
+ }else{
+   let best=Infinity;
+   for(const m of moves){
+     const nb=applyMove(board,m);
+     const sc=minimax(nb,depth-1,alpha,beta,'w');
+     if(sc<best)best=sc;
+     beta=Math.min(beta,sc);
+     if(beta<=alpha)break;
+   }
+   return best;
+ }
+}
+
+function computerMove(){
+ if(gameOver)return;
+ const moves=legalMovesFor(board,'b');
+ if(moves.length===0){endIfNeeded();return;}
+ // choose best
+ let best=-Infinity,bestMoves=[];
+ for(const m of moves){
+   const nb=applyMove(board,m);
+   const sc=minimax(nb,2,-Infinity,Infinity,'w'); // depth 2 after move
+   if(sc>best){best=sc;bestMoves=[m];}
+   else if(sc===best)bestMoves.push(m);
+ }
+ const m=bestMoves[Math.floor(Math.random()*bestMoves.length)];
+ executeMove(m,false);
+}
+
+function executeMove(m,isHuman){
+ const nb=applyMove(board,m);
+ board=nb;
+ selected=null;legalMoves=[];
+ turn = turn==='w'?'b':'w';
+ updateCheck();
+ render();
+ if(checkEnd())return;
+ if(turn==='b' && !gameOver){
+   setTimeout(computerMove,300);
+ }
+}
+
+function updateCheck(){
+ inCheckSq=null;
+ if(inCheck(board,'w')||inCheck(board,'b')){
+   // find king of side in check
+   const c = inCheck(board,'w')?'w':'b';
+   if(inCheck(board,c)){
+     for(let i=0;i<64;i++)if(board[i]===c+'K'){inCheckSq=i;break;}
+   }
+ }
+}
+
+function checkEnd(){
+ const moves=legalMovesFor(board,turn);
+ if(moves.length===0){
+   gameOver=true;
+   if(inCheck(board,turn)){
+     const winner = turn==='w'?'Nero (computer)':'Bianco';
+     document.getElementById('info').textContent='Scaccomatto! Vince '+winner;
+   }else{
+     document.getElementById('info').textContent='Stallo!';
+   }
+   return true;
+ }
+ document.getElementById('info').textContent = 'Turno: '+(turn==='w'?'Bianco':'Nero (computer)') + (inCheck(board,turn)?' - SCACCO!':'');
+ return false;
+}
+
+function render(){
+ const boardEl=document.getElementById('board');
+ boardEl.innerHTML='';
+ for(let i=0;i<64;i++){
+   const [r,c]=rc(i);
+   const cell=document.createElement('div');
+   cell.className='cell '+((r+c)%2===0?'light':'dark');
+   if(selected===i)cell.classList.add('selected');
+   if(legalMoves.some(m=>m.to===i))cell.classList.add('possible');
+   if(inCheckSq===i)cell.classList.add('incheck');
+   const p=board[i];
+   if(p)cell.textContent=PIECES[p];
+   cell.onclick=()=>onClick(i);
+   boardEl.appendChild(cell);
+ }
+}
+
+function onClick(i){
+ if(gameOver||turn!=='w')return;
+ const p=board[i];
+ if(selected===null){
+   if(p&&colorOf(p)==='w'){selected=i;legalMoves=legalMovesFor(board,'w').filter(m=>m.from===i);render();}
+ }else{
+   const m=legalMoves.find(mv=>mv.to===i);
+   if(m){executeMove(m,true);}
+   else if(p&&colorOf(p)==='w'){selected=i;legalMoves=legalMovesFor(board,'w').filter(mv=>mv.from===i);render();}
+   else{selected=null;legalMoves=[];render();}
+ }
+}
+
+function newGame(){
+ initBoard();
+ selected=null;legalMoves=[];turn='w';gameOver=false;inCheckSq=null;
+ document.getElementById('info').textContent='Turno: Bianco';
+ render();
+}
+
+newGame();
+</script>
+</body>
+</html>
