@@ -360,7 +360,7 @@ function updateDash(dt){
     dashT=Math.max(0,dashT-dt);}}
 const PLANT_TIME=3.2,BOMB_FUSE=35,ROUND_TIME=105,DEFUSE_TIME=10;
 // kill reward per arma come CS: pompa/SMG/coltello pagano, cecchini no
-const KILL_REWARD={usp:300,deagle:300,mp5:600,p90:600,negev:300,ak:300,m4:300,famas:300,aug:300,galil:300,nova:900,xm1014:300,scout:100,awp:100,rpg:200,knife:1500,zeus:0,familiar:300,he:300,barrel:300,molotov:300,bomb:0,equipment:300,card:300,drone:300,aspect:300,turret:300,ally:300};
+const KILL_REWARD={usp:300,deagle:300,mp5:600,p90:600,negev:300,ak:300,m4:300,famas:300,aug:300,sg553:300,galil:300,nova:900,xm1014:300,scout:100,awp:100,rpg:200,knife:1500,zeus:0,familiar:300,he:300,barrel:300,molotov:300,bomb:0,equipment:300,card:300,drone:300,aspect:300,turret:300,ally:300};
 function lossBonus(){return Math.min(2100,900+300*Math.max(0,lossStreak-1));} // 900,1200,1500,1800,2100
 // ===== 🏆 SCOREBOARD stile Counter-Strike: punteggio round vinti/persi,
 // serie di vittorie con bonus momentum (dalla 3a di fila, come il win
@@ -1888,6 +1888,7 @@ const WEAPONS={
  m4:{name:'M4A1-S',icon:'🤫',price:2900,rate:100,mag:25,dmg:30,pellets:1,spread:.016,auto:true,zoom:1.3,rec:.6,kick:.007,reloadT:1.7,move:1,fall:42,spray:1.1,ap:.70,pen:1.6,silent:true,ds:'Fucile silenziato CS: gli spari NON allertano le pattuglie (solo chi e a 4m), niente lampo ne tracciante luminoso. Spray docile, 25 colpi (tasto H)'},
  famas:{name:'FAMAS',icon:'🇫🇷',price:2050,rate:80,mag:25,dmg:29,pellets:1,spread:.010,auto:false,burst:3,burstCd:420,zoom:1.35,rec:.5,kick:.006,reloadT:1.9,move:1,fall:40,ap:.70,pen:1.4,ds:'Bullpup CS a raffica da 3 colpi: un click = 3 colpi precisi in 160ms, poi pausa obbligata — letale a media distanza se miri alla testa, eco onesto a $2050 (tasto I)'},
  aug:{name:'AUG A3',icon:'🔭',price:3300,rate:100,mag:30,dmg:28,pellets:1,spread:.013,auto:true,zoom:1.9,scope:true,rec:.55,kick:.007,reloadT:1.9,move:.97,fall:44,spray:1.15,ap:.72,pen:1.7,ds:'Bullpup CS con mirino telescopico 1.9x (tasto O): unico automatico col vero scope — destro per mirare lontano anche in full-auto, spray docile che sale e deriva a destra, lento da scoped come da manuale'},
+ sg553:{name:'SG 553',icon:'⚔️',price:3000,rate:110,mag:30,dmg:31,pellets:1,spread:.014,auto:true,zoom:1.9,scope:true,rec:.7,kick:.009,reloadT:2,move:.96,fall:46,spray:1.3,ap:.775,pen:1.9,ds:'Fucile scoped CS lato T (tasto 3 alterna con l AK): $3000, ottica 1.9x come l AUG ma danno e penetrazione da AK, spray che sale e scarroccia a sinistra, cadenza e ricarica piu lente — l AUG dei terroristi'},
  galil:{name:'Galil AR',icon:'🌾',price:1800,rate:115,mag:35,dmg:30,pellets:1,spread:.024,auto:true,zoom:1.3,rec:.8,kick:.010,reloadT:2.2,move:1,fall:42,spray:1.5,ap:.775,pen:1.7,ds:'Fucile eco CS (tasto P): $1800 e 35 colpi nel caricatore, danno quasi da AK e penetrazione armatura uguale, ma spray che sale e scarroccia a sinistra e ricarica lenta — il fucile dei round poveri'},
  zeus:{name:'Zeus x27',icon:'⚡',price:200,rate:600,mag:1,dmg:500,pellets:1,spread:0,auto:false,zoom:1,rec:1.2,kick:.01,reloadT:0,move:1.12,fall:0,ap:1,pen:0,zeus:true,ds:'Taser CS: UNA sola carica (tasto Z), one-shot entro ~3m, poi va ricomprato. Kill reward $0, gloria infinita'},
  rpg:{name:'RPG-7',icon:'🚀',price:3200,rate:950,mag:4,dmg:95,pellets:1,spread:.004,auto:false,zoom:1.15,rec:2.3,kick:.028,reloadT:2.4,move:.9,fall:0,ap:.9,pen:0,proj:true,ds:'Lanciagranate a proiettile vero: esplode ad area (raggio 4.2m, splash calante, diretto x1.35), aggira lo scudo dello Scudato come una HE. Mira ai piedi e SALTA: rocket jump! Autodanno ridotto, kill reward $200 (tasto J)'}};
@@ -1904,6 +1905,7 @@ const SPRAY_PATTERNS={
  m4:[[0,0],[0,.008],[.001,.016],[.001,.024],[0,.031],[-.002,.037],[-.004,.042],[-.006,.046],[-.007,.049],[-.007,.051],[-.006,.052],[-.004,.052],[-.002,.052],[0,.051],[.002,.050],[.004,.049],[.005,.048],[.006,.047],[.006,.046],[.005,.045],[.004,.044],[.003,.043],[.002,.042],[.001,.041],[0,.040]],
  negev:[[0,0],[0,.010],[.002,.020],[.003,.029],[.002,.037],[-.001,.044],[-.005,.050],[-.009,.054],[-.012,.057],[-.013,.058],[-.012,.058],[-.008,.057],[-.003,.056],[.002,.055],[.007,.054],[.010,.053],[.011,.052],[.009,.051],[.005,.050],[0,.049],[-.004,.048],[-.007,.047],[-.008,.046],[-.007,.045],[-.004,.044],[0,.043],[.003,.042],[.006,.041],[.007,.040],[.006,.039]],
  galil:[[0,0],[-0.005,0.014],[-0.01,0.026],[-0.015,0.037],[-0.019,0.046],[-0.024,0.054],[-0.027,0.06],[-0.031,0.066],[-0.033,0.072],[-0.035,0.076],[-0.037,0.08],[-0.038,0.083],[-0.038,0.086],[-0.037,0.089],[-0.036,0.091],[-0.035,0.093],[-0.032,0.094],[-0.029,0.096],[-0.026,0.097],[-0.022,0.098],[-0.017,0.099],[-0.017,0.1],[-0.017,0.1],[-0.017,0.101],[-0.017,0.102],[-0.015,0.102],[-0.013,0.102],[-0.011,0.103],[-0.009,0.103],[-0.007,0.103],[-0.005,0.104],[-0.003,0.104],[-0.001,0.104],[0.001,0.104],[0.003,0.104]],
+ sg553:[[-0.0,0.0],[-0.0013,0.0108],[-0.0026,0.0211],[-0.0039,0.031],[-0.0052,0.0405],[-0.0065,0.0495],[-0.0078,0.0581],[-0.0091,0.0662],[-0.0104,0.0739],[-0.0117,0.0812],[-0.013,0.088],[-0.0143,0.0944],[-0.0156,0.1003],[-0.0169,0.1058],[-0.0182,0.1109],[-0.0195,0.1155],[-0.0208,0.1197],[-0.0202,0.1234],[-0.0196,0.1267],[-0.019,0.1296],[-0.0184,0.132],[-0.0178,0.134],[-0.0172,0.1355],[-0.0166,0.1366],[-0.016,0.1373],[-0.0154,0.1375],[-0.0148,0.1373],[-0.0142,0.1366],[-0.0136,0.1355],[-0.013,0.134]],
  aug:[[0,0],[0,.008],[.001,.017],[.002,.026],[.003,.035],[.004,.043],[.006,.050],[.008,.056],[.010,.061],[.012,.065],[.014,.068],[.015,.070],[.016,.071],[.017,.072],[.017,.072],[.018,.071],[.018,.070],[.019,.069],[.019,.068],[.020,.067],[.020,.066],[.021,.065],[.021,.064],[.022,.063],[.022,.062],[.023,.061],[.023,.060],[.024,.059],[.024,.058],[.025,.057]]};
 function sprayOffset(id,n){ // offset del colpo n (0-based) dello spray
   const pat=SPRAY_PATTERNS[id];if(!pat||n<=0)return[0,0];
@@ -1912,7 +1914,7 @@ function sprayOffset(id,n){ // offset del colpo n (0-based) dello spray
   return[last[0]+Math.sin((n-pat.length)*.9)*.008,last[1]];}
 const SHOP=[
  {id:'deagle',kind:'weapon'},{id:'zeus',kind:'weapon'},{id:'mp5',kind:'weapon'},{id:'p90',kind:'weapon'},
- {id:'galil',kind:'weapon'},{id:'ak',kind:'weapon'},{id:'m4',kind:'weapon'},{id:'famas',kind:'weapon'},{id:'aug',kind:'weapon'},{id:'negev',kind:'weapon'},{id:'nova',kind:'weapon'},{id:'xm1014',kind:'weapon'},{id:'scout',kind:'weapon'},{id:'awp',kind:'weapon'},{id:'rpg',kind:'weapon'},
+ {id:'galil',kind:'weapon'},{id:'ak',kind:'weapon'},{id:'m4',kind:'weapon'},{id:'famas',kind:'weapon'},{id:'aug',kind:'weapon'},{id:'sg553',kind:'weapon'},{id:'negev',kind:'weapon'},{id:'nova',kind:'weapon'},{id:'xm1014',kind:'weapon'},{id:'scout',kind:'weapon'},{id:'awp',kind:'weapon'},{id:'rpg',kind:'weapon'},
  {id:'armor',kind:'item',name:'Giubbotto Kevlar',icon:'🛡',price:650,ds:'Armatura a 100: assorbe il 50% dei danni al corpo (CS)'},
  {id:'helmet',kind:'item',name:'Elmetto',icon:'⛑️',price:350,ds:'Richiede il Kevlar: gli headshot nemici (18%, cecchino 35%) non fanno x2.2 — anche in PvP'},
  {id:'he',kind:'item',name:'Granata HE',icon:'🧨',price:300,ds:'Esplosione a area (G)'},
@@ -2290,7 +2292,7 @@ function enemyWeaponFor(e,r){
   if(e.cls==='grenadier')return 'mp5';
   if(e.cls==='breacher')return 'p90'; // firma: spray da breacher
   if(e.type==='elite')return['ak','m4','p90','famas','xm1014','aug','galil'][Math.floor(r*7)%7];
-  const pool=wave>=6?['mp5','ak','deagle','nova','p90','famas','aug','xm1014','galil']:wave>=4?['mp5','ak','deagle','nova','p90','famas','xm1014','galil']:['mp5','deagle','nova','galil'];
+  const pool=wave>=6?['mp5','ak','deagle','nova','p90','famas','aug','xm1014','galil','sg553']:wave>=4?['mp5','ak','deagle','nova','p90','famas','xm1014','galil']:['mp5','deagle','nova','galil'];
   return pool[Math.floor(r*pool.length)%pool.length];}
 function dropWeapon(x,y,z,id,ammo){
   if(!WEAPONS[id]||id==='knife'||id==='zeus')return null;
@@ -3078,7 +3080,7 @@ function buyItem(id){
 // da comprare in ordine di priorita', simulando prezzi (priceMul inclusa)
 // e regole di buyItem (elmetto solo col Kevlar, niente doppioni, tetti
 // alle granate). Non muta lo snapshot: testabile senza toccare il gioco.
-const PRIMARY_WEAPONS=['ak','m4','famas','aug','galil','awp','rpg','p90','scout','negev','mp5','nova','xm1014'];
+const PRIMARY_WEAPONS=['ak','m4','famas','aug','sg553','galil','awp','rpg','p90','scout','negev','mp5','nova','xm1014'];
 function priceOf(id){const it=SHOP.find(x=>x.id===id);if(!it)return 0;
   return Math.round((it.kind==='weapon'?WEAPONS[id].price:it.price)*priceMul());}
 function snapshotLoadout(){ // kit con cui parti questo round = rebuy del prossimo
@@ -4519,6 +4521,10 @@ function drawViewmodel(now){
     B(0,.16,-.16,.06,.1,.34,dark);B(0,.16,-.3,.08,.12,.09,'#7fd4ff');B(0,.16,-.02,.07,.11,.07,dark); // ottica telescopica integrata + lente
     B(0,-.17,.12,.08,.24,.11,dark);B(0,-.13,-.22,.09,.17,.1,dark); // caricatore dietro, impugnatura anteriore
     B(0,-.03,.27,.11,.16,.15,Bc('#454c38'));} // calcio bullpup
+  else if(weapon==='sg553'){B(0,0,-.1,.1,.15,.58,Bc('#3d4148'));B(0,.02,-.54,.045,.045,.2,dark); // corpo SG grigio
+    B(0,.14,-.16,.06,.09,.3,dark);B(0,.14,-.28,.08,.11,.09,'#7fd4ff');B(0,.14,-.04,.07,.1,.07,dark); // ottica telescopica + lente
+    B(0,-.03,-.36,.09,.12,.22,Bc('#2e3238'));B(0,-.2,-.04,.075,.25,.1,dark); // paramano + caricatore curvo
+    B(0,-.12,.14,.09,.16,.13,dark);B(0,-.04,.3,.1,.14,.2,Bc('#2e3238'));} // impugnatura + calcio pieghevole
   else if(weapon==='galil'){B(0,0,-.1,.1,.15,.56,Bc('#3a3f35'));B(0,.02,-.52,.045,.045,.22,dark); // canna lunga
     B(0,-.03,-.34,.09,.12,.24,wood);B(0,.11,-.2,.04,.07,.3,dark);B(0,.13,-.48,.03,.07,.04,accent); // paramano in legno + mirino
     B(0,-.2,-.02,.075,.26,.1,dark);B(0,-.26,.05,.07,.12,.09,dark); // caricatore curvo da 35
@@ -4531,7 +4537,7 @@ function drawViewmodel(now){
   else if(weapon==='scout'){B(0,0,-.14,.08,.13,.7,Bc('#4a4238'));B(0,.02,-.56,.04,.04,.2,dark);
     B(0,.12,-.16,.06,.08,.22,dark);B(0,.12,-.27,.08,.1,.07,'#7fd4ff');
     B(0,-.15,-.02,.07,.2,.1,dark);B(0,-.1,.22,.09,.14,.16,wood);}
-  if(flash>0){const fz={awp:-.78,scout:-.7,ak:-.6,nova:-.56,xm1014:-.64,mp5:-.5,p90:-.5,negev:-.7,deagle:-.42,zeus:-.42,m4:-.72,famas:-.58,aug:-.6,galil:-.64,rpg:-.95}[weapon]||-.3;
+  if(flash>0){const fz={awp:-.78,scout:-.7,ak:-.6,nova:-.56,xm1014:-.64,mp5:-.5,p90:-.5,negev:-.7,deagle:-.42,zeus:-.42,m4:-.72,famas:-.58,aug:-.6,sg553:-.64,galil:-.64,rpg:-.95}[weapon]||-.3;
     addBox(gx,gy+.03,gz+fz,.3*flash+.1,.3*flash+.1,.3*flash+.1,'#ffd23f',now/90);
     addBox(gx,gy+.03,gz+fz,.16*flash+.05,.16*flash+.05,.16*flash+.05,'#fff3c4',-now/70);}}
 function render(now){
@@ -4842,6 +4848,7 @@ addEventListener('keydown',function keydown(e){keys[e.code]=true;
   if(e.code==='KeyE'&&playing&&!siteAt(P.x,P.z))interact(); // nel sito E tenuto = plant
   const slot={Digit1:'usp',Digit2:'mp5',Digit3:'ak',Digit4:'nova',Digit5:'awp',Digit6:'knife',Digit7:'deagle',Digit8:'scout',Digit9:'p90',Digit0:'negev'}[e.code];
   if(e.code==='Digit4'&&owned.xm1014&&(weapon==='nova'||!owned.nova))swapWeapon('xm1014'); // 4 alterna i due pompa
+  else if(e.code==='Digit3'&&owned.sg553&&(weapon==='ak'||!owned.ak))swapWeapon('sg553'); // 3 alterna AK/SG 553 scoped
   else if(slot)swapWeapon(slot);});
 addEventListener('keyup',e=>{keys[e.code]=false;if(e.code==='Tab')hideScoreboard();});
 cv.addEventListener('mousedown',e=>{if(!playing)return;
@@ -4942,7 +4949,7 @@ function pollGamepad(dt){if(!playing||over||paused||!navigator.getGamepads)retur
   if(firing&&!wasFiring&&!WEAPONS[weapon].auto)shoot(performance.now());
   ads=btn(6);
   if(btn(1)&&!pollGamepad._b1)jump();pollGamepad._b1=btn(1);
-  if(btn(3)&&!pollGamepad._b3){const order=['usp','mp5','galil','ak','famas','aug','negev','nova','xm1014','awp','rpg','knife','zeus'].filter(w=>owned[w]);
+  if(btn(3)&&!pollGamepad._b3){const order=['usp','mp5','galil','ak','famas','aug','sg553','negev','nova','xm1014','awp','rpg','knife','zeus'].filter(w=>owned[w]);
     swapWeapon(order[(order.indexOf(weapon)+1)%order.length]);}pollGamepad._b3=btn(3);
   if(btn(2)&&!pollGamepad._b2)reload();pollGamepad._b2=btn(2);
   if(btn(5)&&!pollGamepad._b5)knifeAttack(performance.now(),false);pollGamepad._b5=btn(5);
