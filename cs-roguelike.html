@@ -88,7 +88,7 @@
 
 <div id="start" class="overlay">
   <h1>🎯 Counter Progresso 3D</h1>
-  <p>FPS 3D vero, stile Krunker × Counter-Strike, anima roguelike: arena a blocchi nuova a ogni run, salta sui tetti, scivola, compra armi tra un round e l'altro e scegli 1 upgrade su 3 (o il 😈 devil deal: potere vero pagato in vita massima; certe coppie di upgrade sbloccano sinergie; il 🤖 familiare drone ti orbita intorno e spara da solo; elite e boss hanno affissi casuali ⚡ veloce 🛡️ corazzato 💣 esplosivo 💚 rigenerante 🔥 furioso — colore del giubbotto = affisso, l'esplosivo salta in aria morendo — e pagano di più). Se cadi, la run finisce: i 🪙 Progresso Coins restano per i vantaggi permanenti.<br><br>
+  <p>FPS 3D vero, stile Krunker × Counter-Strike, anima roguelike: arena a blocchi nuova a ogni run, salta sui tetti, scivola, compra armi tra un round e l'altro e scegli 1 upgrade su 3 (o il 😈 devil deal: potere vero pagato in vita massima; certe coppie di upgrade sbloccano sinergie; il 🤖 familiare drone ti orbita intorno e spara da solo; tra gli upgrade anche i tear modifier stile Isaac 🏹 perforante 🧲 teleguidato ✂️ schegge (impilabili, con sinergie); elite e boss hanno affissi casuali ⚡ veloce 🛡️ corazzato 💣 esplosivo 💚 rigenerante 🔥 furioso — colore del giubbotto = affisso, l'esplosivo salta in aria morendo — e pagano di più). Se cadi, la run finisce: i 🪙 Progresso Coins restano per i vantaggi permanenti.<br><br>
   Desktop: WASD · mouse · click spara · destro mira (Scout/AWP = mirino) · Spazio salta · C scivola (salta a fine slide = slide-jump, rimbalza appena tocchi terra = bhop: accumuli velocità!) · Shift corri · B compra · G granata · F flashbang · X smoke (blocca la vista nemica) · Q molotov (area di fuoco) · R ricarica · 1-5 armi · 6/V coltello (kill = +$1500, destro = affondo pesante, alle spalle = x2) · 7 Deagle · 8 Scout · 9 P90 · T sfottò · E apri chest 🧰 (costa $, upgrade impilabile) · 💣 BOMBA: hai 105s a round, pianta in un sito A (arancio) o B (azzurro) tenendo premuto E per 3.2s (+$500), difendi la miccia di 35s: se esplode vinci grosso, se ti disinnescano o scade il tempo perdi il round ma incassi il loss bonus (streak crescente, stile CS). Kill reward per arma: Nova $900, SMG $600, coltello $1500, AWP/Scout $100.<br>
   ⏱ La difficoltà sale col tempo (stile Risk of Rain 2): non fermarti a farmare!<br>
   Telefono: joystick · trascina per guardare · FUOCO · ⬆ salta · 🎯 mira · 🛒 compra · 🧨 granata · 💨 smoke · 🔥 molotov · 🔪 coltello · 💣 tieni premuto in un sito per piantare</p>
@@ -529,7 +529,10 @@ const UPGRADES=[
  {id:'armor',icon:'🛡',name:'Piastre rinforzate',ds:'Armatura a 100',apply:()=>P.armor=100},
  {id:'nade',icon:'🧨',name:'Zaino esplosivo',ds:'+2 HE, +1 flash, +1 smoke, +1 molotov',apply:()=>{he+=2;flashN+=1;smokeN+=1;molN+=1;}},
  {id:'familiar',icon:'🤖',name:'Familiare drone',ds:'Un drone ti segue in orbita e spara al nemico più vicino (impilabile)',apply:()=>{up.familiars++;syncFamiliars();}},
- {id:'jump',icon:'🦘',name:'Gambe a molla',ds:'Salti più alti, doppio salto',apply:()=>up.doubleJump=true}];
+ {id:'jump',icon:'🦘',name:'Gambe a molla',ds:'Salti più alti, doppio salto',apply:()=>up.doubleJump=true},
+ {id:'pierce',icon:'🏹',name:'Proiettili perforanti',ds:'I colpi trafiggono +1 nemico in linea (danno -25% a ogni passaggio, impilabile)',apply:()=>up.pierce++},
+ {id:'homing',icon:'🧲',name:'Colpi teleguidati',ds:'I colpi curvano verso il nemico vicino al mirino (impilabile: cono più largo e curva più forte)',apply:()=>up.homing++},
+ {id:'split',icon:'✂️',name:'Schegge',ds:'All\'impatto partono 2 schegge (40% danno) sui nemici vicini al bersaglio (impilabile)',apply:()=>up.split++}];
 // Binding of Isaac: devil deal = upgrade forte pagato in vita massima, per sempre (nella run)
 const DEVILS=[
  {id:'devil_dmg',icon:'😈',name:'Patto di sangue',cost:25,ds:'+60% danni a tutte le armi',apply:()=>up.dmg*=1.6},
@@ -543,7 +546,9 @@ const SYNERGIES=[
  {id:'syn_parkour',a:'speed',b:'jump',name:'🏃 Parkour',ds:'+10% velocità',apply:()=>up.speed*=1.10},
  {id:'syn_killer',a:'dmg',b:'money',name:'💼 Contratto killer',ds:'+10% danni, +25% soldi',apply:()=>{up.dmg*=1.10;up.moneyMul*=1.25;}},
  {id:'syn_swarm',a:'familiar',b:'multi',name:'🐝 Sciame',ds:'+1 familiare gratis',apply:()=>{up.familiars++;syncFamiliars();}},
- {id:'syn_bunker',a:'hp',b:'armor',name:'🏰 Bunker',ds:'+20 vita max, armatura a 100',apply:()=>{P.maxhp+=20;P.hp=Math.min(P.maxhp,P.hp+20);P.armor=100;}}];
+ {id:'syn_bunker',a:'hp',b:'armor',name:'🏰 Bunker',ds:'+20 vita max, armatura a 100',apply:()=>{P.maxhp+=20;P.hp=Math.min(P.maxhp,P.hp+20);P.armor=100;}},
+ {id:'syn_shrapnel',a:'pierce',b:'split',name:'🌪 Tempesta di schegge',ds:'+1 livello Schegge gratis',apply:()=>up.split++},
+ {id:'syn_fate',a:'homing',b:'crit',name:'🧿 Destino segnato',ds:'+10% critico',apply:()=>up.crit+=.10}];
 let upCount={},synDone={};
 function checkSynergies(){const got=[];
   for(const sy of SYNERGIES){if(synDone[sy.id])continue;
@@ -567,7 +572,7 @@ let swingT=0,lastKnife=0;
 let wave=0,playing=false,over=false,paused=false,phase='menu',phaseT=0;
 let recoil=0,flash=0,hurtFx=0,hitmarkT=0,hitmarkKill=false,lastShot=0,reloading=0,firing=false,ads=false;
 let kills=0,shots=0,hits=0,runCoins=0,startAt=0,sens=1;
-let up={dmg:1,speed:1,crit:.05,lifesteal:0,multishot:0,regen:0,moneyMul:1,doubleJump:false,familiars:0};
+let up={dmg:1,speed:1,crit:.05,lifesteal:0,multishot:0,regen:0,moneyMul:1,doubleJump:false,familiars:0,pierce:0,homing:0,split:0};
 let hurtYaw=0,hurtT=0,shake=0,flowT=0,bobT=0,fovKick=0,hitstopT=0; // juice Megabonk
 const keys={};
 function banner(t){const b=$('banner');b.textContent=t;b.style.opacity=1;
@@ -598,7 +603,7 @@ function newRun(){
   P.armor=meta.perks.armor?50:0;
   P.money=800+(meta.perks.money?700:0);
   owned={usp:true,knife:true};mags={usp:12,knife:1};weapon='usp';he=1;flashN=1;smokeN=1;molN=1;swingT=0;lastKnife=0;
-  up={dmg:1,speed:1,crit:.05,lifesteal:0,multishot:0,regen:0,moneyMul:1,doubleJump:false,familiars:0};
+  up={dmg:1,speed:1,crit:.05,lifesteal:0,multishot:0,regen:0,moneyMul:1,doubleJump:false,familiars:0,pierce:0,homing:0,split:0};
   upCount={};synDone={};
   enemies=[];parts=[];tracers=[];grenades=[];booms=[];popups=[];zones=[];familiars=[];
   wave=0;kills=0;shots=0;hits=0;runCoins=0;over=false;startAt=performance.now();
@@ -882,6 +887,37 @@ function knifeAttack(now,heavy){
       const t=rayBox(ex,ey,ez,dx,dy,dz,b.x-.55,0,b.z-.55,b.x+.55,1.3,b.z+.55);
       if(t>0&&t<range){hits++;damageBarrel(b,heavy?115:55);break;}}}
   return true;}
+// ===== tear modifier (Isaac): perforante / teleguidato / schegge =====
+// Teleguidato: piega la direzione del colpo verso il nemico più vicino
+// all'asse del mirino (cono che si allarga impilando), solo con LOS libera.
+function homingDir(ex,ey,ez,dx,dy,dz){
+  if(!up.homing)return[dx,dy,dz];
+  const cosMin=Math.cos(.14+.07*up.homing);
+  let best=null,bestDot=cosMin;
+  for(const e of enemies){if(e.spawnT>0)continue;
+    const tx=e.x-ex,ty=e.y+1.2*e.scale-ey,tz=e.z-ez;
+    const d=Math.hypot(tx,ty,tz);if(d<1||d>45)continue;
+    const dot=(tx*dx+ty*dy+tz*dz)/d;
+    if(dot>bestDot&&lineOfSight(ex,ey,ez,e.x,e.y+1.2*e.scale,e.z)){bestDot=dot;best=[tx/d,ty/d,tz/d];}}
+  if(!best)return[dx,dy,dz];
+  const k=Math.min(.85,.5+.18*up.homing);
+  let nx=dx+(best[0]-dx)*k,ny=dy+(best[1]-dy)*k,nz=dz+(best[2]-dz)*k;
+  const l=Math.hypot(nx,ny,nz)||1;
+  return[nx/l,ny/l,nz/l];}
+// Schegge: all'impatto, 2 schegge per livello (40% danno) sui nemici
+// più vicini al bersaglio entro 7m. Niente ricorsione: solo colpi diretti.
+function splitShards(src,baseDmg,srcId){
+  if(!up.split)return 0;
+  const cand=enemies.filter(e=>e!==src&&e.spawnT<=0&&
+    Math.hypot(e.x-src.x,e.z-src.z)<7)
+    .sort((a,b)=>Math.hypot(a.x-src.x,a.z-src.z)-Math.hypot(b.x-src.x,b.z-src.z))
+    .slice(0,2*up.split);
+  for(const c of cand){
+    tracers.push({x1:src.x,y1:src.y+1.2*src.scale,z1:src.z,
+      x2:c.x,y2:c.y+1.2*c.scale,z2:c.z,t:0,color:'#f0abfc'});
+    popup(c.x,c.y+2.2*c.scale,c.z,'✂','#f0abfc',.9);
+    hitEnemy(c,baseDmg*.4,false,srcId);}
+  return cand.length;}
 function shoot(now){
   if(weapon==='knife'){knifeAttack(now,false);return;}
   if(!playing||over||paused||reloading>0)return;
@@ -899,36 +935,47 @@ function shoot(now){
   for(let p=0;p<pellets;p++){
     const spread=w.spread*(ads?.35:1)*(firing&&w.spray?w.spray:1)*(!P.grounded?1.7:1);
     const yaw=P.yaw+rnd(-spread,spread),pitch=P.pitch+rnd(-spread,spread);
-    const[dx,dy,dz]=lookDir(yaw,pitch);
-    let bestT=rayWorld(ex,ey,ez,dx,dy,dz),best=null,head=false;
+    let[dx,dy,dz]=lookDir(yaw,pitch);
+    [dx,dy,dz]=homingDir(ex,ey,ez,dx,dy,dz); // 🧲 teleguidato
+    const wallT=rayWorld(ex,ey,ez,dx,dy,dz);
+    const eHits=[]; // tutti i nemici in linea, per il perforante 🏹
     for(const e of enemies){if(e.spawnT>0)continue;
-      const s=e.scale;
-      const tBody=rayBox(ex,ey,ez,dx,dy,dz,e.x-.42*s,e.y,e.z-.42*s,e.x+.42*s,e.y+1.45*s,e.z+.42*s);
-      const tHead=rayBox(ex,ey,ez,dx,dy,dz,e.x-.3*s,e.y+1.45*s,e.z-.3*s,e.x+.3*s,e.y+2.05*s,e.z+.3*s);
+      const sc=e.scale;
+      const tBody=rayBox(ex,ey,ez,dx,dy,dz,e.x-.42*sc,e.y,e.z-.42*sc,e.x+.42*sc,e.y+1.45*sc,e.z+.42*sc);
+      const tHead=rayBox(ex,ey,ez,dx,dy,dz,e.x-.3*sc,e.y+1.45*sc,e.z-.3*sc,e.x+.3*sc,e.y+2.05*sc,e.z+.3*sc);
       let t=-1,h=false;
       if(tHead>0&&(tBody<0||tHead<tBody)){t=tHead;h=true;}else t=tBody;
-      if(t>0&&t<bestT){bestT=t;best=e;head=h;}}
-    let bestR=null,headR=false; // PvP: giocatore remoto più vicino di nemici/muri
+      if(t>0&&t<wallT)eHits.push({e,t,head:h});}
+    eHits.sort((a,b)=>a.t-b.t);
+    let bestT=eHits.length?eHits[0].t:wallT;
+    let bestR=null,headR=false; // PvP: giocatore remoto più vicino di nemici/muri (niente pierce/split su umani, fair)
     if(mpOn)for(const r of remotes.values()){
       const tB=rayBox(ex,ey,ez,dx,dy,dz,r.x-.42,r.y,r.z-.42,r.x+.42,r.y+1.45,r.z+.42);
       const tH=rayBox(ex,ey,ez,dx,dy,dz,r.x-.3,r.y+1.45,r.z-.3,r.x+.3,r.y+2.05,r.z+.3);
       let t=-1,h=false;
       if(tH>0&&(tB<0||tH<tB)){t=tH;h=true;}else t=tB;
-      if(t>0&&t<bestT){bestT=t;bestR=r;headR=h;best=null;}}
-    const tx=ex+dx*bestT,ty=ey+dy*bestT,tz=ez+dz*bestT;
-    tracers.push({x1:ex+dx*.6,y1:ey-.12+dy*.6,z1:ez+dz*.6,x2:tx,y2:ty,z2:tz,t:0,color:'#ffe696'});
+      if(t>0&&t<bestT){bestT=t;bestR=r;headR=h;}}
+    const pierced=bestR?[]:eHits.slice(0,1+up.pierce);
+    // tracciante: attraversa i trafitto, si ferma sull'ultimo (o sul muro se avanza perforazione)
+    const endT=bestR?bestT:(pierced.length&&pierced.length>=1+up.pierce?pierced[pierced.length-1].t:wallT);
+    const tx=ex+dx*endT,ty=ey+dy*endT,tz=ez+dz*endT;
+    tracers.push({x1:ex+dx*.6,y1:ey-.12+dy*.6,z1:ez+dz*.6,x2:tx,y2:ty,z2:tz,t:0,color:up.pierce?'#fda4af':'#ffe696'});
     if(bestR){hits++;hitmarkT=.14;sHit();
       const falloff=w.fall?Math.max(.25,1-bestT/w.fall):1;
       spawnParts(tx,ty,tz,'#d92626',headR?12:7,3.4);
       mpSend({t:'hit',to:bestR.id,from:myId,fromName:myName,x:P.x,z:P.z,
         dmg:Math.round(w.dmg*falloff*up.dmg*(headR?2.2:1)),head:headR});}
-    else if(best){hits++;
-      const falloff=w.fall?Math.max(.25,1-bestT/w.fall):1;
-      hitEnemy(best,w.dmg*falloff,head,weapon);}
+    else if(pierced.length){hits++;
+      let firstBase=0;
+      pierced.forEach((ph,idx)=>{
+        const falloff=w.fall?Math.max(.25,1-ph.t/w.fall):1;
+        if(idx===0)firstBase=w.dmg*falloff;
+        hitEnemy(ph.e,w.dmg*falloff*Math.pow(.75,idx),ph.head,weapon);});
+      splitShards(pierced[0].e,firstBase,weapon);} // ✂️ schegge dal primo impatto
     else{let hitB=false;
       for(const b of[...barrels]){
         const t=rayBox(ex,ey,ez,dx,dy,dz,b.x-.43,0,b.z-.43,b.x+.43,1.15,b.z+.43);
-        if(t>0&&t<=bestT+.02){hits++;damageBarrel(b,w.dmg);hitB=true;break;}}
+        if(t>0&&t<=wallT+.02){hits++;damageBarrel(b,w.dmg);hitB=true;break;}}
       if(!hitB)spawnParts(tx,ty,tz,'#d8d2c4',3,1.6);}}
   if(mags[weapon]===0)reload();
   updateHud();}
@@ -1652,7 +1699,7 @@ requestAnimationFrame(loop);
 if(typeof module!=='undefined')module.exports={P,genMap,navReachable,groundHeightAt,blockedAt,
   rayBox,rayWorld,lineOfSight,newRun,startWave,shoot,update,begin,buyItem,hitEnemy,
   hurtPlayer,throwNade,explode,jump,knifeAttack,swapWeapon,UPGRADES,WEAPONS,meta,
-  DEVILS,SYNERGIES,takeUpgrade,takeDevil,
+  DEVILS,SYNERGIES,takeUpgrade,takeDevil,homingDir,splitShards,
   get upCount(){return upCount;},get synDone(){return synDone;},
   get colliders(){return colliders;},
   get enemies(){return enemies;},set enemies(v){enemies=v;},
