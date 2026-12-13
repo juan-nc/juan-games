@@ -2011,6 +2011,7 @@ function spawnTeleEnemy(isBoss){
     hp=st.hp;sp=st.sp;dmg=st.dmg;scale=st.scale;acc=st.acc;}
   if(art.swarm&&!isBoss)hp*=.6;
   if(art.honor){dmg*=1.35;sp*=1.15;}
+  if(art.evo&&evoTotal()){const st=applyEvo({hp,sp,dmg,acc});hp=st.hp;sp=st.sp;dmg=st.dmg;acc=st.acc;}
   if(curse&&curse.id==='haste')sp*=1.2;
     sp*=biome.enemySpd;hp*=evMul('eHp');sp*=evMul('eSpd');dmg*=evMul('eDmg');
     hp*=loopHpMul();dmg*=loopDmgMul(); // 🔁 Loop+: tutti piu' duri
@@ -2759,7 +2760,39 @@ const ARTIFACTS=[
  {id:'swarm',icon:'🐜',name:'Sciame',ds:'+60% nemici, ma con -40% vita',coin:1.4},
  {id:'honor',icon:'⚔️',name:'Onore',ds:'Nemici +35% danni e +15% velocità',coin:1.5},
  {id:'greed',icon:'🤑',name:'Avidità',ds:'Soldi x2, prezzi negozio +40%',coin:1.3},
- {id:'chaos',icon:'🌀',name:'Caos',ds:'+25% critico, -30 vita massima',coin:1.3}];
+ {id:'chaos',icon:'🌀',name:'Caos',ds:'+25% critico, -30 vita massima',coin:1.3},
+ {id:'kin',icon:'👪',name:'Stirpe',ds:'Dal round 2 tutti i soldati del round sono della stessa classe',coin:1.4},
+ {id:'evo',icon:'🧬',name:'Evoluzione',ds:'Ogni round dal 2 i nemici guadagnano un buff impilabile a caso (+vita/danni/velocita/precisione), per tutta la run',coin:1.6},
+ {id:'sacrifice',icon:'🩸',name:'Sacrificio',ds:'Niente chest in arena: le kill droppano upgrade impilabili (soldati 10%, elite 35%, boss 100%)',coin:1.4}];
+// 👪 Stirpe (RoR2 Artifact of Kin): una sola classe per round, scelta tra
+// quelle sbloccate a quel round (stesse soglie di rollClass, senza
+// comandante/mini-divisore). r in [0,1) deterministico per i test.
+function kinPool(wave){const pool=['rusher'];
+  if(wave>=4)pool.push('sniper');if(wave>=5)pool.push('kami');
+  if(wave>=6)pool.push('shield','grenadier');if(wave>=7)pool.push('medic','drone');
+  if(wave>=8)pool.push('breacher','trapper');if(wave>=9)pool.push('jammer','stalker');
+  if(wave>=10)pool.push('splitter');return pool;}
+function kinClass(wave,r){if(wave<2)return null;const pool=kinPool(wave);
+  return pool[Math.min(pool.length-1,Math.floor(r*pool.length))];}
+// 🧬 Evoluzione (RoR2): stack permanenti nella run, uno a round dal 2.
+let evo={hp:0,dmg:0,sp:0,acc:0};
+const EVO_KEYS=['hp','dmg','sp','acc'];
+const EVO_LABEL={hp:'+7% vita',dmg:'+6% danni',sp:'+4% velocita',acc:'+2% precisione'};
+function evoRoll(r){const k=EVO_KEYS[Math.min(3,Math.floor(r*4))];evo[k]++;return k;}
+function evoTotal(){return evo.hp+evo.dmg+evo.sp+evo.acc;}
+function applyEvo(st){ // muta {hp,sp,dmg,acc} in place, come applyClass
+  st.hp*=1+.07*evo.hp;st.dmg*=1+.06*evo.dmg;st.sp*=1+.04*evo.sp;
+  st.acc=Math.min(.85,st.acc+.02*evo.acc);return st;}
+// 🩸 Sacrificio (RoR2): niente chest, gli upgrade cadono dalle kill.
+function sacrificeChance(e){return !e?0:e.type==='boss'?1:e.type==='elite'?.35:.10;}
+function sacrificeDrop(e,r){ // r in [0,1): drop si/no; upgrade a caso da UPGRADES
+  if(!art.sacrifice||(e&&e.cls==='splitling'))return null;
+  if(r>=sacrificeChance(e))return null;
+  const u=UPGRADES[Math.floor(Math.random()*UPGRADES.length)];
+  takeUpgrade(u);
+  popup(e.x,e.y+3*e.scale,e.z,'🩸 '+u.icon+' '+u.name,'#fb7185',1.35);
+  feed('🩸 Sacrificio: caduto '+u.icon+' '+u.name+' (impilabile, gratis)');
+  beep(880,.14,'triangle',.1);return u;}
 let art={}; // snapshot artefatti attivi nella run corrente
 function artCoinMul(){let m=1;for(const a of ARTIFACTS)if(art[a.id])m*=a.coin;return m;}
 function priceMul(){return (art.greed?1.4:1)*((curse&&curse.id==='avarizia')?1.4:1);}
@@ -3758,7 +3791,7 @@ function newRun(daily){
   up={dmg:1,speed:1,crit:.05,lifesteal:0,multishot:0,regen:0,moneyMul:1,doubleJump:false,familiars:0,pierce:0,homing:0,split:0,bounce:0,bleed:0,gasoline:0,frost:0,sticky:0};
   upCount={};synDone={};transDone={};devilTaken=false;angelChance=ANGEL_BASE;
   banished={};banishLeft=BANISH_PER_RUN;skipsUsed=0;draftPicks=[];draftDevil=null;draftAngel=null;
-  art={...meta.artifacts};
+  art={...meta.artifacts};evo={hp:0,dmg:0,sp:0,acc:0}; // 🧬 evoluzione azzerata
   if(art.glass){up.dmg*=1.8;P.maxhp=Math.ceil(P.maxhp/2);}
   if(art.chaos){up.crit+=.25;P.maxhp=Math.max(40,P.maxhp-30);}
   if(art.greed)up.moneyMul*=2;
@@ -4219,7 +4252,7 @@ function startBuy(){phase='buy';phaseT=20;enemies=[];hostage=null;turrets=[];if(
     feed('🗺️ STAGE '+stage+' — '+biome.icon+' '+biome.name+': '+biome.ds);
     beep(523,.18,'triangle',.12);setTimeout(()=>beep(784,.22,'triangle',.12),140);}
   if(dailyMode)seededRng=dailyRng('arena-'+(wave+1)); // daily: chest/santuari/droni/teleporter fissi per round
-  if(chests.length<3)spawnChests(3-chests.length); // nuove chest ogni round
+  if(!art.sacrifice&&chests.length<3)spawnChests(3-chests.length); // nuove chest ogni round (🩸 Sacrificio: nessuna)
   if(shrines.length<2)spawnShrines(2-shrines.length); // santuari RoR2 top-up
   if(printers.length<1)spawnPrinters(1-printers.length); // stampante 3D RoR2 top-up
   if(lunarPods.length<1)spawnLunarPods(1-lunarPods.length); // pod lunare RoR2 top-up
@@ -4246,6 +4279,10 @@ function startWave(){snapshotLoadout();wave++;phase='fight';sHorn();roundT=ROUND
   if(barrels.length<6)spawnBarrels(6-barrels.length);
   const boss=wave%5===0,fin=isFinalWave(wave);let count=boss?3+wave:3+wave*2;
   if(art.swarm)count=Math.ceil(count*1.6);
+  const kinCls=art.kin?kinClass(wave,Math.random()):null; // 👪 una classe per tutti
+  if(kinCls)feed('👪 Stirpe: questo round sono TUTTI '+CLASSES[kinCls].icon+' '+CLASSES[kinCls].name);
+  if(art.evo&&wave>=2){const ek=evoRoll(Math.random()); // 🧬 un buff a round, impilabile
+    feed('🧬 Evoluzione: i nemici guadagnano '+EVO_LABEL[ek]+' (stack totali '+evoTotal()+', per tutta la run)');}
   enemies=[];
   for(let i=0;i<count;i++){
     let x=0,z=-14,tries=0;
@@ -4259,11 +4296,12 @@ function startWave(){snapshotLoadout();wave++;phase='fight';sHorn();roundT=ROUND
       :type==='elite'?rollAffixes(wave>=8&&Math.random()<.5?2:1):[];
     if(affixes.length){const st=applyAffixes({hp,sp,dmg,scale,acc},affixes);
       hp=st.hp;sp=st.sp;dmg=st.dmg;scale=st.scale;acc=st.acc;}
-    const cls=type==='norm'?rollClass(wave,Math.random()):null;
+    const cls=type==='norm'?(kinCls||rollClass(wave,Math.random())):null;
     if(cls){const st=applyClass({hp,sp,dmg,scale,acc},cls);
       hp=st.hp;sp=st.sp;dmg=st.dmg;scale=st.scale;acc=st.acc;}
     if(art.swarm&&type!=='boss')hp*=.6;
     if(art.honor){dmg*=1.35;sp*=1.15;}
+    if(art.evo&&evoTotal()){const st=applyEvo({hp,sp,dmg,acc});hp=st.hp;sp=st.sp;dmg=st.dmg;acc=st.acc;}
     if(curse&&curse.id==='haste')sp*=1.2;
     sp*=biome.enemySpd;hp*=evMul('eHp');sp*=evMul('eSpd');dmg*=evMul('eDmg');
     hp*=loopHpMul();dmg*=loopDmgMul(); // 🔁 Loop+: tutti piu' duri
@@ -4852,6 +4890,7 @@ function hitEnemy(e,dmg,head,src){
       maybeDropWeapon(e); // arma del nemico a terra (CS): boss 100%, elite 55%, soldati 18%
       maybeDropTrinket(e); // trinket Isaac: boss 100%, elite 30%, soldati 2.5%
       maybeDropAspect(e);} // 🌟 aspect RoR2: boss garantito, elite 30%
+    if(art.sacrifice)sacrificeDrop(e,Math.random()); // 🩸 Sacrificio: upgrade dalle kill (guard: niente RNG a vuoto)
     maybeDropXp(e); // 💎 gemma XP Megabonk: ogni kill, anche mini-divisori
     gasolineIgnite(e); // ⛽ Benzina: la kill incendia i vicini
     detonateStickies(e); // 📌 le bombe sul cadavere esplodono comunque
@@ -7063,6 +7102,7 @@ if(typeof module!=='undefined')module.exports={P,keys,eyePos,crouchEyeH,crouchSp
   get staticCount(){return staticCount;},get vn(){return vn;},get frameVerts(){return frameVerts;},
   get dprCap(){return dprCap;},get fpsEMA(){return fpsEMA;},
   ARTIFACTS,artCoinMul,priceMul,artIcons,get art(){return art;},get meta(){return meta;},
+  kinPool,kinClass,evoRoll,evoTotal,applyEvo,EVO_LABEL,sacrificeChance,sacrificeDrop,get evo(){return evo;},set evo(v){evo=v;},
   CURSES,rollCurse,applyCurse,curseCoinMul,showDraft,updateHud,rerollCost,doReroll,get draftRerolls(){return draftRerolls;},
   banishUpgrade,skipDraft,draftPool,randomUpgrade,skipMoney,BANISH_PER_RUN,BANISH_CAP,SKIP_MONEY,SKIP_COINS,
   get banished(){return banished;},get banishLeft(){return banishLeft;},set banishLeft(v){banishLeft=v;},
