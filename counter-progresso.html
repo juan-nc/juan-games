@@ -231,8 +231,9 @@ summary{cursor:pointer;font-weight:700;color:#fff}
     <p><b>Fucile Tesla ⚡:</b> nel buy costa <b>$2600</b> (si seleziona ciclando le armi con <b>🔀</b> sul telefono, i tasti numerici sono finiti): spara un <b>fulmine vero</b> che colpisce il nemico mirato entro 26 metri e poi <b>salta da solo</b> al nemico più vicino, fino a <b>5 nemici</b> in catena — ogni salto fa un po' meno danno, ma tutti restano <b>storditi</b> quasi mezzo secondo (il boss molto meno) con scintille azzurre addosso. Le coperture bloccano il primo fulmine e anche i salti: se i nemici sono sparpagliati o dietro i muri, la catena si spezza. Perfetto contro rusher in gruppo, kamikaze (stordito = miccia ferma) e Fantasma (lo stordimento lo rivela). 8 cariche, poi ricarica.</p>
     <p><b>Achievement 🏅:</b> 18 traguardi permanenti salvati sul dispositivo (kill, headshot, boss, contratti, salvataggi, PvP…): quando ne sblocchi uno compare un <b>banner dorato</b> in partita e guadagni <b>Progresso Coins</b> da spendere nel negozio permanente. Nel menu iniziale vedi la griglia completa con i progressi (es. 37/50): quelli dorati sono fatti, gli altri dicono quanto manca. Restano per sempre, anche se la run finisce male.</p>
     <p><b>Skin 🎨:</b> nel menu iniziale scegli la <b>skin</b> delle tue armi e del tuo soldato: Standard gratis, poi Deserto, Neon Cyberpunk, Magma, Ghiaccio, Vuoto Viola e Oro Massiccio da sbloccare con le <b>Progresso Coins</b> (restano tue per sempre, salvate sul dispositivo). La skin colora <b>tutte le armi</b> che impugni — corpo, strisce luminose e guanti — e in <b>multiplayer</b> gli altri giocatori vedono il tuo soldato con la tua uniforme e i tuoi accenti: è così che ci si riconosce in arena.</p>
+    <p><b>Musica 🎵:</b> colonna sonora <b>synthwave procedurale</b> generata dal browser (niente file): nel buy è un tappeto calmo (pad + basso + arpeggio), in combattimento entrano <b>cassa, rullante e hi-hat</b>, e con tanti nemici, il boss o poca vita sale al massimo con basso a ottave e cassa extra. In pausa e nel menu tace; il volume segue le impostazioni ⚙️.</p>
     <p><b>Zipline 🛝:</b> due <b>cavi diagonali</b> attraversano l'arena sopra le coperture, tra <b>4 torri</b> agli angoli (punti gialli sul radar). Alla base di ogni torre c'è un <b>pad luminoso</b>: <b>stacci sopra</b> e l'ascensore ti porta in cima; lì premi <b>E</b> (o 🧨) per agganciarti e <b>sfrecciare dall'altra parte</b> — in volo puoi <b>sparare</b>, e con <b>Spazio</b> ti sganci a metà strada e piombi dove vuoi. Veloce per ruotare da A a B o scappare, ma sul cavo sei scoperto: cecchini e Falco ti vedono benissimo.</p>
-    <p><b>Motore:</b> Babylon.js, modelli e animazioni procedurali, ombre dinamiche. Versione 54 del remake.</p>
+    <p><b>Motore:</b> Babylon.js, modelli e animazioni procedurali, ombre dinamiche. Versione 55 del remake.</p>
   </details>
 </div>
 
@@ -984,8 +985,29 @@ function cpSkinBuy(coins,state,id){if(!cpSkinCanBuy(coins,state,id))return null;
   return{coins:(coins|0)-d.cost,state:st};}
 function cpSkinSelect(state,id){const st=cpSkinClean(state);
   if(!st.owned[id])return st;st.sel=id;return st;}
+
+// ---------- Colonna sonora dinamica v55: sequencer synthwave procedurale ----------
+const CP_MUSIC={bpm:112,roots:[45,41,48,43],chords:[[0,3,7],[0,4,7],[0,4,7],[0,4,7]],
+  arp:[0,null,12,null,15,null,12,19],gain:.15};
+function cpMusicStepDur(){return 60/CP_MUSIC.bpm/2;}
+function cpMidiFreq(m){return 440*Math.pow(2,(m-69)/12);}
+function cpMusicIntensity(state,alive,boss,hpFrac){
+  if(state==="buy")return 1;
+  if(state!=="fight")return 0;
+  if(!alive)return 1;
+  return (boss||alive>=6||(hpFrac!=null&&hpFrac<.3))?3:2;}
+function cpMusicNote(step,intensity){
+  const s=((step%8)+8)%8,bar=((Math.floor(step/8)%4)+4)%4,root=CP_MUSIC.roots[bar];
+  if(intensity<=0)return{bass:null,arp:null,pad:null,kick:false,snare:false,hat:false};
+  return{
+    bass:s%2===0?root:(intensity>=3?root+12:null),
+    arp:CP_MUSIC.arp[s]==null?null:root+24+CP_MUSIC.arp[s],
+    pad:s===0?CP_MUSIC.chords[bar].map(iv=>root+12+iv):null,
+    kick:intensity>=2&&(s===0||s===4||(intensity>=3&&s===7)),
+    snare:intensity>=2&&(s===2||s===6),
+    hat:intensity>=3||(intensity>=2&&s%2===1)};}
 /*ENDPURE*/
-if(typeof module!=="undefined"&&module.exports){module.exports={CP_WEAPONS,CP_UPGRADES,cpKillReward,cpRoundBonus,cpDamage,cpEnemyCount,cpEnemyHp,cpCoins,cpDraftPick,cpEnemyHitScale,cpDamageAngle,CP_ENEMY_TYPES,cpEnemyType,cpShieldDamage,CP_KNIFE,cpPellets,cpFalloff,cpKnifeDamage,CP_BOMB,CP_SITES,cpInSite,cpBombBeep,CP_BOSS,cpBossPhase,cpSlamDamage,CP_BOSS2,cpBossKind,cpBarrageDamage,cpBarrageHit,cpVentDamage,CP_DRONE,cpDroneCount,cpDroneDamage,cpDroneInterval,CP_ELITE,cpEliteAffix,cpEliteHp,cpEliteSpeed,cpEliteReward,cpVampHeal,cpExplosiveDamage,CP_CHEST,cpChestReward,CP_STAGES,cpStageForRound,CP_HOSTAGE,cpHostageRound,cpHostageState,CP_PERF,cpPerfScale,cpPerfNextTier,cpParticleCount,cpPerfStartTier,CP_MOVE,cpSlideCanStart,cpSlideSpeedAt,cpLeanTarget,CP_PACT,CP_PACTS,cpPactRound,cpPactOffer,cpPactTotals,CP_SYNERGIES,cpSynergyLevel,cpSynergyTotals,cpSynergyGain,CP_RECOIL,CP_PEN,CP_SURFACE,cpRecoilAt,cpBurstSpread,cpSurfaceOf,cpWallbangFactor,cpWallbangDamage,CP_TACTICS,cpEnemyMag,cpEnemyReload,cpRollCan,cpCrouchWant,CP_FX,cpFxForTier,CP_IMPACT,cpImpactKind,cpImpactFx,CP_WEATHER,cpWeatherForStage,cpWeatherRate,cpLightningDelay,cpStepVolume,CP_ENADE,cpEnemyNadeCan,cpEnemyNadeType,cpEnemyNadeCount,cpEnemyNadeDamage,cpEnemyNadeFlight,cpFlashStrength,CP_MEDIC,cpMedicHealRate,cpMedicPick,cpMedicCanHeal,CP_CONTRACTS,cpContractDef,cpContractPool,cpContractNeed,cpContractReward,cpContractPick,cpContractNew,cpContractApply,cpContractStreakBonus,cpContractText,CP_ROCKET,cpRocketDamage,cpRocketSelfDamage,cpWeaponOrder,cpNextWeapon,CP_FLAME,cpFlameDamage,cpFlameInCone,cpBurnDamage,CP_FALCO,cpFalcoCount,cpFalcoRadial,cpFalcoCrashDamage,cpFalcoCrashEnemyDamage,cpEnemyCenterY,CP_HOOK,cpHookCanFire,cpHookTargetOk,cpHookVelocity,cpHookArrived,cpHookRelease,CP_MUTATORS,CP_MUT_NEUTRAL,cpMutatorFull,cpMutatorForRound,cpMutatorText,cpMutatorHp,cpMutatorSpeed,cpMutatorReward,cpMutatorJump,CP_BOLT,cpBoltDamage,cpBoltBleed,cpBoltZone,cpBoltDrop,CP_SETTINGS,cpClampSetting,cpSettingsClean,cpLookDelta,cpBaseFov,cpCanPause,CP_JET,cpJetCanUse,cpJetFuel,cpJetVy,cpJetHud,CP_CRYO,cpCryoFreeze,cpCryoDamage,cpCryoSlowMul,CP_GHOST,cpGhostCount,cpGhostAlpha,cpGhostSpeedMul,cpGhostRadar,CP_ZIP,cpZipLen,cpZipPoint,cpZipSpeed,cpZipCanGrab,cpZipCanLift,cpZipDrop,cpZipEase};}
+if(typeof module!=="undefined"&&module.exports){module.exports={CP_WEAPONS,CP_UPGRADES,cpKillReward,cpRoundBonus,cpDamage,cpEnemyCount,cpEnemyHp,cpCoins,cpDraftPick,cpEnemyHitScale,cpDamageAngle,CP_ENEMY_TYPES,cpEnemyType,cpShieldDamage,CP_KNIFE,cpPellets,cpFalloff,cpKnifeDamage,CP_BOMB,CP_SITES,cpInSite,cpBombBeep,CP_BOSS,cpBossPhase,cpSlamDamage,CP_BOSS2,cpBossKind,cpBarrageDamage,cpBarrageHit,cpVentDamage,CP_DRONE,cpDroneCount,cpDroneDamage,cpDroneInterval,CP_ELITE,cpEliteAffix,cpEliteHp,cpEliteSpeed,cpEliteReward,cpVampHeal,cpExplosiveDamage,CP_CHEST,cpChestReward,CP_STAGES,cpStageForRound,CP_HOSTAGE,cpHostageRound,cpHostageState,CP_PERF,cpPerfScale,cpPerfNextTier,cpParticleCount,cpPerfStartTier,CP_MOVE,cpSlideCanStart,cpSlideSpeedAt,cpLeanTarget,CP_PACT,CP_PACTS,cpPactRound,cpPactOffer,cpPactTotals,CP_SYNERGIES,cpSynergyLevel,cpSynergyTotals,cpSynergyGain,CP_RECOIL,CP_PEN,CP_SURFACE,cpRecoilAt,cpBurstSpread,cpSurfaceOf,cpWallbangFactor,cpWallbangDamage,CP_TACTICS,cpEnemyMag,cpEnemyReload,cpRollCan,cpCrouchWant,CP_FX,cpFxForTier,CP_IMPACT,cpImpactKind,cpImpactFx,CP_WEATHER,cpWeatherForStage,cpWeatherRate,cpLightningDelay,cpStepVolume,CP_ENADE,cpEnemyNadeCan,cpEnemyNadeType,cpEnemyNadeCount,cpEnemyNadeDamage,cpEnemyNadeFlight,cpFlashStrength,CP_MEDIC,cpMedicHealRate,cpMedicPick,cpMedicCanHeal,CP_CONTRACTS,cpContractDef,cpContractPool,cpContractNeed,cpContractReward,cpContractPick,cpContractNew,cpContractApply,cpContractStreakBonus,cpContractText,CP_ROCKET,cpRocketDamage,cpRocketSelfDamage,cpWeaponOrder,cpNextWeapon,CP_FLAME,cpFlameDamage,cpFlameInCone,cpBurnDamage,CP_FALCO,cpFalcoCount,cpFalcoRadial,cpFalcoCrashDamage,cpFalcoCrashEnemyDamage,cpEnemyCenterY,CP_HOOK,cpHookCanFire,cpHookTargetOk,cpHookVelocity,cpHookArrived,cpHookRelease,CP_MUTATORS,CP_MUT_NEUTRAL,cpMutatorFull,cpMutatorForRound,cpMutatorText,cpMutatorHp,cpMutatorSpeed,cpMutatorReward,cpMutatorJump,CP_BOLT,cpBoltDamage,cpBoltBleed,cpBoltZone,cpBoltDrop,CP_SETTINGS,cpClampSetting,cpSettingsClean,cpLookDelta,cpBaseFov,cpCanPause,CP_JET,cpJetCanUse,cpJetFuel,cpJetVy,cpJetHud,CP_CRYO,cpCryoFreeze,cpCryoDamage,cpCryoSlowMul,CP_GHOST,cpGhostCount,cpGhostAlpha,cpGhostSpeedMul,cpGhostRadar,CP_ZIP,cpZipLen,cpZipPoint,cpZipSpeed,cpZipCanGrab,cpZipCanLift,cpZipDrop,cpZipEase,CP_MUSIC,cpMusicStepDur,cpMidiFreq,cpMusicIntensity,cpMusicNote};}
 </script>
 <script>
 "use strict";
@@ -1575,6 +1597,41 @@ const SFX={shoot(w,sil){if(w==="tesla"){noiseBurst(.12,.22,3400);beep(1500,.16,"
   slide(){noiseBurst(.45,.22,900);},buy(){beep(880,.08,"sine",.12);setTimeout(()=>beep(1320,.1,"sine",.12),80);},
   win(){[523,659,784].forEach((f,i)=>setTimeout(()=>beep(f,.16,"triangle",.15),i*110));}};
 
+
+
+// ---------- musica v55: sequencer con lookahead, intensità da stato di gioco ----------
+const MUS={step:0,next:0,gain:null,inten:0};
+function musGain(){if(!MUS.gain){MUS.gain=AC.createGain();MUS.gain.gain.value=CP_MUSIC.gain;
+  MUS.gain.connect(MG||AC.destination);}return MUS.gain;}
+function musTone(freq,t,dur,type,vol,slideTo,lpFreq){const o=AC.createOscillator(),g=AC.createGain();
+  o.type=type;o.frequency.setValueAtTime(freq,t);
+  if(slideTo)o.frequency.exponentialRampToValueAtTime(slideTo,t+dur);
+  g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);
+  let node=o;
+  if(lpFreq){const f=AC.createBiquadFilter();f.type="lowpass";f.frequency.value=lpFreq;o.connect(f);node=f;}
+  node.connect(g).connect(musGain());o.start(t);o.stop(t+dur+.02);}
+function musNoise(t,dur,vol,fType,fFreq){const n=Math.max(1,AC.sampleRate*dur|0);
+  const buf=AC.createBuffer(1,n,AC.sampleRate),d=buf.getChannelData(0);
+  for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n);
+  const src=AC.createBufferSource();src.buffer=buf;
+  const f=AC.createBiquadFilter();f.type=fType;f.frequency.value=fFreq;
+  const g=AC.createGain();g.gain.value=vol;
+  src.connect(f).connect(g).connect(musGain());src.start(t);}
+function musStep(step,t,inten){const n=cpMusicNote(step,inten),sd=cpMusicStepDur();
+  if(n.pad)n.pad.forEach(m=>musTone(cpMidiFreq(m),t,sd*8,"triangle",.045,null,1400));
+  if(n.bass!=null)musTone(cpMidiFreq(n.bass),t,sd*.92,"sawtooth",.16,null,520);
+  if(n.arp!=null)musTone(cpMidiFreq(n.arp),t,sd*.8,"square",.05,null,2600);
+  if(n.kick)musTone(130,t,.16,"sine",.5,42);
+  if(n.snare)musNoise(t,.13,.20,"bandpass",1900);
+  if(n.hat)musNoise(t,.045,.07,"highpass",7500);}
+function updateMusic(){if(!AC||PAUSED){MUS.next=0;return;}
+  const alive=G.enemies?G.enemies.filter(e=>e.hp>0):[];
+  const inten=cpMusicIntensity(G.state,alive.length,alive.some(e=>e.boss),G.maxhp?G.hp/G.maxhp:1);
+  MUS.inten=inten;
+  if(inten<=0){MUS.next=0;return;}
+  const now=AC.currentTime;
+  if(!MUS.next||MUS.next<now-.05){MUS.next=now+.06;MUS.step=Math.ceil(MUS.step/8)*8;}
+  while(MUS.next<now+.18){musStep(MUS.step,MUS.next,inten);MUS.step++;MUS.next+=cpMusicStepDur();}}
 
 // ---------- meteo v21: particelle per stage, fulmini, passi, ambiente ----------
 const weatherPS=new BABYLON.ParticleSystem("weather",900,scene);
@@ -4316,7 +4373,7 @@ engine.runRenderLoop(()=>{const now=performance.now();const rawDt=(now-last)/100
     if(p.m.position.y<.12){p.m.position.y=.12;p.vel.y*=-.42;p.vel.x*=.7;p.vel.z*=.7;}
     if(p.t<=0||(p.type==="molotov"&&p.m.position.y<=.16&&p.vel.y<0)){detonate(p);projectiles.splice(i,1);}}
   updateBurning(dt);updateBleeding(dt);
-  lerpStage(dt);updateWeather(dt);updateZones(dt);updateBomb(dt);updateDrones(dt);updateChest(dt);updateHostage(dt);updatePact(dt);updateShrine(dt);updateAirdrop(dt);updatePortals(dt);updateAlly(dt);updateTurret(dt);updateClaymores(dt);updateStreak(dt);updateDestruct(dt);updateCars(dt);
+  lerpStage(dt);updateWeather(dt);updateMusic();updateZones(dt);updateBomb(dt);updateDrones(dt);updateChest(dt);updateHostage(dt);updatePact(dt);updateShrine(dt);updateAirdrop(dt);updatePortals(dt);updateAlly(dt);updateTurret(dt);updateClaymores(dt);updateStreak(dt);updateDestruct(dt);updateCars(dt);
   updateFx(dt);updateLaser();updateHook(dt);updateDrops(dt);updateZip(dt);
   for(let i=tracers.length-1;i>=0;i--){tracers[i].t-=dt;
     if(tracers[i].t<=0){tracers[i].m.dispose();tracers.splice(i,1);}}
