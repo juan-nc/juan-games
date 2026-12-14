@@ -240,8 +240,9 @@ summary{cursor:pointer;font-weight:700;color:#fff}
     <p><b>Musica 🎵:</b> colonna sonora <b>synthwave procedurale</b> generata dal browser (niente file): nel buy è un tappeto calmo (pad + basso + arpeggio), in combattimento entrano <b>cassa, rullante e hi-hat</b>, e con tanti nemici, il boss o poca vita sale al massimo con basso a ottave e cassa extra. In pausa e nel menu tace; il volume segue le impostazioni ⚙️.</p>
     <p><b>Zipline 🛝:</b> due <b>cavi diagonali</b> attraversano l'arena sopra le coperture, tra <b>4 torri</b> agli angoli (punti gialli sul radar). Alla base di ogni torre c'è un <b>pad luminoso</b>: <b>stacci sopra</b> e l'ascensore ti porta in cima; lì premi <b>E</b> (o 🧨) per agganciarti e <b>sfrecciare dall'altra parte</b> — in volo puoi <b>sparare</b>, e con <b>Spazio</b> ti sganci a metà strada e piombi dove vuoi. Veloce per ruotare da A a B o scappare, ma sul cavo sei scoperto: cecchini e Falco ti vedono benissimo.</p>
     <p><b>Difficoltà ⚔️:</b> nel menu iniziale scegli <b>🌱 Facile</b> (nemici fragili e deboli, reward e Coins ridotte), <b>🪖 Normale</b>, <b>🔥 Difficile</b> (nemici più duri, veloci e letali, ma kill pagate +40% e Coins +50%) o <b>💀 Progresso</b> (tutto al massimo: reward quasi doppie e Coins più che doppie, se sopravvivi). La scelta resta salvata sul dispositivo e vale dalla prossima run; sul boss l'aumento di vita è dimezzato. In multiplayer il PvP non cambia: la difficoltà riguarda solo i bot.</p>
+    <p><b>Granata EMP 📡:</b> nel buy $300 (G lancia, X cambia). L'impulso <b>stordisce</b> i nemici nel raggio (boss poco), <b>frigge il Falco</b> 🦅 fermandolo in aria con danni veri, <b>rivela il Fantasma</b> 👻 per 4 secondi e <b>resetta la miccia</b> del kamikaze 💣 se sta per esplodere. Attenzione: se esplode vicino a te, <b>radar e laser</b> vanno in tilt per un paio di secondi — lanciala e allontanati.</p>
     <p><b>Artiglieria 🎯:</b> dal round 4 i nemici chiamano salve di artiglieria sulla tua posizione: cerchi rossi a terra, fischio in arrivo, poi BOOM. Esci dal cerchio prima che cada il colpo — ma se attiri i nemici dentro, il fuoco amico li fa a pezzi gratis.</p>
-    <p><b>Motore:</b> Babylon.js, modelli e animazioni procedurali, ombre dinamiche. Versione 58 del remake.</p>
+    <p><b>Motore:</b> Babylon.js, modelli e animazioni procedurali, ombre dinamiche. Versione 59 del remake.</p>
   </details>
 </div>
 
@@ -328,7 +329,8 @@ const CP_GRENADES={he:{name:"HE",ico:"💣",price:300},flash:{name:"Flash",ico:"
   smoke:{name:"Smoke",ico:"🌫️",price:300,radius:5.5,duration:12},
   molotov:{name:"Molotov",ico:"🔥",price:400,radius:4.2,duration:7,dps:30},
   decoy:{name:"Decoy",ico:"📻",price:200,radius:26,duration:11,hp:70},
-  cryo:{name:"Crio",ico:"❄️",price:350,radius:6.5,duration:5}};
+  cryo:{name:"Crio",ico:"❄️",price:350,radius:6.5,duration:5},
+  emp:{name:"EMP",ico:"📡",price:300,radius:8.5}};
 function cpDecoyFools(kind,distDecoy,distPlayer,seesPlayer){
   if(kind==="boss")return false;
   if(distDecoy>CP_GRENADES.decoy.radius)return false;
@@ -349,6 +351,13 @@ function cpCryoFreeze(dist,boss){if(dist>=CP_CRYO.radius)return 0;
 function cpCryoDamage(dist){if(dist>=CP_CRYO.radius)return 0;
   return Math.max(1,Math.round(CP_CRYO.dmg*(1-dist/CP_CRYO.radius)));}
 function cpCryoSlowMul(freezeT,slowT){if((freezeT||0)>0)return 0;return (slowT||0)>0?CP_CRYO.slowMul:1;}
+const CP_EMP={radius:8.5,stun:1.7,falcoStun:3.6,bossStun:.8,ghostReveal:4,falcoDmg:50,ghostDmg:25,playerGlitch:2.2};
+function cpEmpStun(dist,kind,boss){if(dist>=CP_EMP.radius)return 0;const f=1-.45*dist/CP_EMP.radius;
+  if(boss)return CP_EMP.bossStun*f;if(kind==="falco")return CP_EMP.falcoStun*f;return CP_EMP.stun*f;}
+function cpEmpDamage(dist,kind){if(dist>=CP_EMP.radius)return 0;
+  const base=kind==="falco"?CP_EMP.falcoDmg:kind==="ghost"?CP_EMP.ghostDmg:0;
+  return Math.round(base*(1-.5*dist/CP_EMP.radius));}
+function cpEmpPlayerGlitch(dist){return dist<CP_EMP.radius?CP_EMP.playerGlitch*(1-.4*dist/CP_EMP.radius):0;}
 function cpKillReward(headshot){return headshot?450:300;}
 function cpRoundBonus(won,lossStreak){return won?1400:Math.min(2100,900+lossStreak*400);}
 function cpDamage(base,zone,crit,mult){let d=base*(mult||1);if(zone==="head")d*=2.2;if(zone==="leg")d*=.7;if(crit)d*=2;return Math.round(d);}
@@ -487,7 +496,7 @@ function cpShrineRoll(rng,uses){
   if(r<.34)return {win:true,type:"money",amount:650+(uses||0)*300};
   if(r<.52)return {win:true,type:"heal"};
   if(r<.68)return {win:true,type:"armor",amount:50};
-  if(r<.86){const g=["he","flash","smoke","molotov","decoy","cryo"];
+  if(r<.86){const g=["he","flash","smoke","molotov","decoy","cryo","emp"];
     return {win:true,type:"grenade",grenade:g[Math.floor(rng()*g.length)%g.length]};}
   return {win:true,type:"upgrade"};}
 
@@ -500,7 +509,7 @@ function cpAirdropLoot(rng,owned){
     if(missing.length)return {type:"weapon",weapon:missing[Math.floor(rng()*missing.length)%missing.length]};
     return {type:"money",amount:1000};}
   if(r<.62)return {type:"kit",armor:100,heal:40};
-  if(r<.82){const g=["he","flash","smoke","molotov","decoy","cryo"];
+  if(r<.82){const g=["he","flash","smoke","molotov","decoy","cryo","emp"];
     return {type:"grenades",grenades:[g[Math.floor(rng()*g.length)%g.length],g[Math.floor(rng()*g.length)%g.length]]};}
   return {type:"money",amount:700+Math.floor(rng()*501)};}
 function cpAirdropCanLoot(landed,looted,dist){return !!landed&&!looted&&dist<=CP_AIRDROP.interactRange;}
@@ -1716,7 +1725,7 @@ function updateWeather(dt){const idx=Math.max(0,CP_STAGES.indexOf(curStage));
 
 // ---------- game state ----------
 const G={state:"menu",round:0,money:800,hp:100,maxhp:100,armor:0,kills:0,lossStreak:0,coins:0,
-  weapons:{usp:true},weapon:"usp",ammo:{},grenades:{he:0,flash:0,smoke:0,molotov:0,decoy:0,cryo:0},grenadeSel:"he",
+  weapons:{usp:true},weapon:"usp",ammo:{},grenades:{he:0,flash:0,smoke:0,molotov:0,decoy:0,cryo:0,emp:0},grenadeSel:"he",
   upgrades:{},pacts:{},attach:{},phaseT:0,enemies:[],time:0,shake:0};
 let meta={coins:0,best:0,levels:{}};try{meta=JSON.parse(localStorage.getItem("cp-meta")||"{}");meta.coins=meta.coins||0;meta.best=meta.best||0;meta.levels=meta.levels||{};}catch(e){}
 meta.ach=cpAchClean(meta.ach);meta.skinState=cpSkinClean(meta.skinState);
@@ -1790,7 +1799,7 @@ function renderSkins(){const grid=$("skingrid");if(!grid)return;grid.innerHTML="
     grid.appendChild(b);});}
 renderSkins();
 const player={pos:new BABYLON.Vector3(0,0,26),vel:new BABYLON.Vector3(),yaw:0,pitch:0,
-  grounded:true,crouch:false,eye:1.62,bob:0,lastShot:0,burst:0,lastBurstT:0,bloom:0,reloading:0,ads:false,switchT:0,slideT:0,slideCd:0,slideDir:new BABYLON.Vector3(0,0,-1),lean:0,dustT:0,adrenT:0,cryoSlowT:0};
+  grounded:true,crouch:false,eye:1.62,bob:0,lastShot:0,burst:0,lastBurstT:0,bloom:0,reloading:0,ads:false,switchT:0,slideT:0,slideCd:0,slideDir:new BABYLON.Vector3(0,0,-1),lean:0,dustT:0,adrenT:0,cryoSlowT:0,empT:0};
 const JET={owned:false,fuel:CP_JET.fuelMax,delay:0,thrusting:false,fxT:0,sndT:0,hudT:0};
 const ZIP={ride:null,lift:null,built:false,pulley:null,wheel:null,pads:[],beacons:[],flags:[],t:0,uses:0,keyLatch:false,prompt:false,hudT:0,fxT:0};
 function up(id){return G.upgrades[id]||0;}
@@ -2056,7 +2065,7 @@ buildViewmodel("usp");
 const laserBeam=BABYLON.MeshBuilder.CreateCylinder("laserBeam",{height:1,diameter:.013,tessellation:5},scene);
 laserBeam.material=mat("laserBeamMat",1,.1,.1,{emissive:[1,.06,.06],alpha:.75});
 laserBeam.isPickable=false;laserBeam.setEnabled(false);
-function updateLaser(){const on=!!(G.attach&&G.attach.laser&&(G.state==="fight"||G.state==="buy"));
+function updateLaser(){const on=!!(G.attach&&G.attach.laser&&!(player.empT>0)&&(G.state==="fight"||G.state==="buy"));
   laserBeam.setEnabled(on);if(!on)return;
   const dir=camera.getForwardRay(1).direction.clone(),from=camera.position.clone();
   const hit=scene.pickWithRay(new BABYLON.Ray(from,dir,70),
@@ -2265,7 +2274,7 @@ function applyDrop(d){const amt=cpDropAmount(d.type,G.round);let txt="";
   feed(txt);beep(760,.1,"sine",.16,380);setTimeout(()=>beep(1140,.12,"sine",.14,300),80);
   burst(d.root.position.add(new BABYLON.Vector3(0,.6,0)),CP_DROPS.defs[d.type].rgb,18,2.4,.55,.2,.6);
   updateHUD();}
-function updateDrops(dt){comboTick(dt);if(player.cryoSlowT>0)player.cryoSlowT=Math.max(0,player.cryoSlowT-dt);
+function updateDrops(dt){comboTick(dt);if(player.cryoSlowT>0)player.cryoSlowT=Math.max(0,player.cryoSlowT-dt);if(player.empT>0)player.empT=Math.max(0,player.empT-dt);
   if(player.adrenT>0){player.adrenT-=dt;
     if(player.adrenT<=0){player.adrenT=0;feed("💉 Adrenalina finita");updateHUD();}}
   for(let i=DROPS.length-1;i>=0;i--){const d=DROPS[i];d.age+=dt;
@@ -2887,7 +2896,7 @@ function reload(){if(PAUSED)return;const w=G.weapon;if(player.reloading>0||(G.am
 function switchWeapon(w){if(!G.weapons[w]||G.weapon===w)return;G.weapon=w;player.switchT=.35;player.reloading=0;
   buildViewmodel(w);beep(620,.05,"square",.06);updateHUD();}
 const projectiles=[],zones=[];
-const GRENADE_ORDER=["he","flash","smoke","molotov","decoy","cryo"];
+const GRENADE_ORDER=["he","flash","smoke","molotov","decoy","cryo","emp"];
 function cycleGrenade(){const i=GRENADE_ORDER.indexOf(G.grenadeSel);
   for(let k=1;k<=GRENADE_ORDER.length;k++){const t=GRENADE_ORDER[(i+k)%GRENADE_ORDER.length];
     if(G.grenades[t]>0){G.grenadeSel=t;feed(CP_GRENADES[t].ico+" "+CP_GRENADES[t].name+" ×"+G.grenades[t]);break;}}
@@ -2957,6 +2966,33 @@ function spawnCryo(pos){pos.y=0;const meshes=[],crystals=[];
     feed("❄️ Sei nella zona crio: rallentato!");}
   feed(frozen>0?"❄️ CRIO! "+frozen+" nemic"+(frozen===1?"o congelato":"i congelati")+": sparagli addosso ora!"
     :"❄️ Crio: zona ghiacciata, chi ci entra rallenta");}
+function spawnEmp(pos){pos.y=0;const meshes=[];
+  const ring=BABYLON.MeshBuilder.CreateTorus("empring",{diameter:2,thickness:.16,tessellation:40},scene);
+  ring.material=mat("empRing",.25,.95,.9,{emissive:[.1,.8,.75],alpha:.9});
+  ring.position.set(pos.x,.5,pos.z);ring.rotation.x=Math.PI/2;ring.isPickable=false;meshes.push(ring);
+  const core=BABYLON.MeshBuilder.CreateSphere("empcore",{diameter:.7,segments:12},scene);
+  core.material=mat("empCore",.8,1,1,{emissive:[.4,.95,.9],alpha:.95});
+  core.position.set(pos.x,.6,pos.z);core.isPickable=false;meshes.push(core);
+  const light=new BABYLON.PointLight("empLight",new BABYLON.Vector3(pos.x,1.8,pos.z),scene);
+  light.diffuse=new BABYLON.Color3(.3,.95,.9);light.intensity=2.4;light.range=20;
+  zones.push({type:"emp",pos:pos.clone(),t:.55,meshes,ring,light});
+  burst(pos.add(new BABYLON.Vector3(0,.9,0)),[.4,.95,.9],70,11,.5,.4,0);
+  beep(150,.5,"sawtooth",.2,2600);noiseBurst(.3,.14,4200);G.shake=Math.min(.5,G.shake+.12);
+  let hit=0,falcoHit=false,ghostHit=false,kamiSaved=false;
+  G.enemies.forEach(e=>{if(e.hp<=0)return;
+    const d=BABYLON.Vector3.Distance(e.sol.root.position,pos);
+    const st=cpEmpStun(d,e.kind,e.boss);if(st<=0)return;hit++;
+    e.freezeT=Math.max(e.freezeT||0,st);e.shockT=Math.max(e.shockT||0,.7);e.burst=0;
+    if(e.kind==="ghost"){e.ghostReveal=Math.max(e.ghostReveal||0,CP_EMP.ghostReveal);ghostHit=true;}
+    if(e.kind==="falco")falcoHit=true;
+    if(e.kind==="kamikaze"&&e.kamiFuse>0){e.kamiFuse=0;kamiSaved=true;}
+    burst(e.sol.root.position.add(new BABYLON.Vector3(0,1.2,0)),[.45,.95,.9],18,3,.45,.4,0);
+    const dmg=cpEmpDamage(d,e.kind);
+    if(dmg>0)damageEnemy(e,dmg,"body",e.sol.root.position.add(new BABYLON.Vector3(0,1,0)),false,"boom");});
+  const pd=BABYLON.Vector3.Distance(player.pos,pos),gl=cpEmpPlayerGlitch(pd);
+  if(gl>0){player.empT=Math.max(player.empT||0,gl);feed("📡 Sei nel raggio EMP: radar e laser fuori uso per un paio di secondi!");}
+  feed(hit>0?"📡 EMP! "+hit+" nemic"+(hit===1?"o stordito":"i storditi")+(falcoHit?" — Falco fritto e fermo in aria!":"")+(ghostHit?" — Fantasma RIVELATO!":"")+(kamiSaved?" — miccia kamikaze resettata!":"")
+    :"📡 EMP a vuoto: nessuno nel raggio");}
 function updateZones(dt){for(let i=zones.length-1;i>=0;i--){const z=zones[i];z.t-=dt;
     if(z.type==="smoke"){const grow=Math.min(1,(CP_GRENADES.smoke.duration-z.t)/1.2);
       const fade=z.t<2?Math.max(.05,z.t/2):1;
@@ -2980,6 +3016,8 @@ function updateZones(dt){for(let i=zones.length-1;i>=0;i--){const z=zones[i];z.t
         e.slowT=Math.max(e.slowT||0,.6);});
       if(BABYLON.Vector3.Distance(player.pos,z.pos)<CP_CRYO.radius)
         player.cryoSlowT=Math.max(player.cryoSlowT||0,.6);}
+    if(z.type==="emp"){const k=1-Math.max(0,z.t)/.55,sc=1+k*CP_EMP.radius;
+      z.ring.scaling.set(sc,sc,1);z.ring.position.y=.5+k*1.6;z.light.intensity=2.4*(1-k);}
     if(z.type==="decoy"){if(z.hp<=0&&!z.deadFeed){z.deadFeed=true;z.t=0;
         burst(z.pos.add(new BABYLON.Vector3(0,.4,0)),[1,.6,.15],26,4,.6,.4,-2);
         feed("📻 Decoy distrutto dai nemici!");}
@@ -2999,7 +3037,7 @@ function throwGrenade(){if(PAUSED)return;let type=G.grenades[G.grenadeSel]>0?G.g
     GRENADE_ORDER.find(t=>G.grenades[t]>0);
   if(!type||G.state!=="fight")return;G.grenadeSel=type;G.grenades[type]--;
   const m=BABYLON.MeshBuilder.CreateSphere("nade",{diameter:.22,segments:10},scene);
-  const cols={he:[.25,.4,.2],flash:[.7,.7,.75],smoke:[.45,.5,.55],molotov:[.75,.35,.1],decoy:[.15,.75,.8],cryo:[.55,.85,1]};
+  const cols={he:[.25,.4,.2],flash:[.7,.7,.75],smoke:[.45,.5,.55],molotov:[.75,.35,.1],decoy:[.15,.75,.8],cryo:[.55,.85,1],emp:[.2,.95,.9]};
   m.material=mat("nade_"+type,cols[type][0],cols[type][1],cols[type][2]);
   m.position=camera.position.clone();
   const dir=camera.getForwardRay(1).direction;
@@ -3087,6 +3125,7 @@ function detonate(p){const pos=p.m.position.clone();p.m.dispose();
   }else if(p.type==="molotov"){spawnMolotov(pos);
   }else if(p.type==="decoy"){spawnDecoy(pos);
   }else if(p.type==="cryo"){spawnCryo(pos);
+  }else if(p.type==="emp"){spawnEmp(pos);
   }else{burst(pos,[1,1,1],40,5,.5,.6,0);beep(2400,.4,"sine",.15,-1600);
     G.enemies.forEach(e=>{if(e.hp>0&&BABYLON.Vector3.Distance(e.sol.root.position,pos)<16)e.blindT=p.enemy?.8:3.2;});
     const pd=BABYLON.Vector3.Distance(player.pos,pos);
@@ -3695,7 +3734,7 @@ function updateZip(dt){if(!ZIP.built)return;ZIP.t+=dt;
 
 // ---------- flow ----------
 function startRun(){achEvent({type:"run"});mpConnect();clearEnemies();const mt=metaTot();Object.assign(G,{state:"buy",round:0,money:mt.money,hp:mt.maxhp,maxhp:mt.maxhp,armor:mt.armor,
-    kills:0,lossStreak:0,weapons:{usp:true},weapon:"usp",ammo:{},grenades:{he:0,flash:0,smoke:0,molotov:0,decoy:0,cryo:0},grenadeSel:"he",upgrades:{},pacts:{},attach:{}});
+    kills:0,lossStreak:0,weapons:{usp:true},weapon:"usp",ammo:{},grenades:{he:0,flash:0,smoke:0,molotov:0,decoy:0,cryo:0,emp:0},grenadeSel:"he",upgrades:{},pacts:{},attach:{}});
   player.pos.set(0,0,26);player.yaw=0;player.slideT=0;player.slideCd=0;player.lean=0;player.pitch=0;buildViewmodel("usp");syncDrones();clearAlly();ALLY.everBought=false;clearTurret();TURRET.carry=0;clearClaymores();CLAY.carry=0;JET.owned=false;JET.fuel=CP_JET.fuelMax;JET.thrusting=false;
   MUT.cur=null;MUT.lastId=null;mutatorRender();CONTRACT.cur=null;CONTRACT.streak=0;CONTRACT.done=0;CONTRACT.lastId=null;contractRender();streakResetAll();COMBO.n=0;COMBO.left=0;COMBO.best=0;comboRender();
   $("start").style.display="none";$("gameover").style.display="none";$("hud").style.display="block";
@@ -3776,7 +3815,8 @@ const SHOP=[{id:"deagle",label:"🦅 Desert Eagle",desc:"Pistola pesante: 53 dan
   {id:"smoke",label:"🌫️ Smoke",desc:"Muro di fumo: i nemici non vedono, G lancia, X cambia",price:300},
   {id:"molotov",label:"🔥 Molotov",desc:"Zona di fuoco che brucia e allontana, G lancia, X cambia",price:400},
   {id:"decoy",label:"📻 Decoy",desc:"Spara a vuoto per 11s: i nemici attaccano lui (boss immune), G lancia, X cambia",price:200},
-  {id:"cryo",label:"❄️ Granata Crio",desc:"Congela i nemici sul posto ~2,6s (boss meno) e lascia una zona di ghiaccio che rallenta, G lancia, X cambia",price:350}];
+  {id:"cryo",label:"❄️ Granata Crio",desc:"Congela i nemici sul posto ~2,6s (boss meno) e lascia una zona di ghiaccio che rallenta, G lancia, X cambia",price:350},
+  {id:"emp",label:"📡 Granata EMP",desc:"Impulso elettromagnetico: stordisce i nemici, frigge il Falco, rivela il Fantasma, resetta la miccia del kamikaze — ma acceca anche il tuo radar/laser se sei vicino. G lancia, X cambia",price:300}];
 function openBuy(){renderShop();$("buypanel").style.display="block";
   if(document.pointerLockElement)document.exitPointerLock();}
 function closeBuy(){$("buypanel").style.display="none";}
@@ -4301,6 +4341,7 @@ function toggleScoreboard(){MP.scoreOpen=!MP.scoreOpen;$("scoreboard").style.dis
 
 // ---------- radar ----------
 function drawRadar(){const c=$("radar").getContext("2d");c.clearRect(0,0,104,104);
+  if(player.empT>0){c.fillStyle="rgba(60,240,220,.85)";for(let i=0;i<70;i++)c.fillRect(Math.random()*104,Math.random()*104,3,2);c.fillStyle="#dff";c.font="bold 11px system-ui";c.textAlign="center";c.fillText("📡 EMP!",52,56);return;}
   c.strokeStyle="rgba(126,231,135,.35)";c.beginPath();c.arc(52,52,50,0,7);c.stroke();
   c.beginPath();c.arc(52,52,26,0,7);c.stroke();
   const rot=player.yaw;
