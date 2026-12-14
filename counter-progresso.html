@@ -62,6 +62,16 @@ summary{cursor:pointer;font-weight:700;color:#fff}
 .metabtn .mc{color:#ffd23f;font-weight:900}
 .metabtn:disabled{opacity:.45;cursor:default}
 .metabtn.maxed{border-color:#2ee66b}
+#achtoast{position:absolute;top:16%;left:50%;transform:translateX(-50%) scale(.9);z-index:55;background:linear-gradient(180deg,rgba(58,42,6,.95),rgba(30,22,4,.95));border:2px solid #ffd23f;border-radius:16px;padding:12px 22px;text-align:center;color:#fff;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;box-shadow:0 10px 34px rgba(0,0,0,.65);max-width:92vw}
+#achtoast.show{opacity:1;transform:translateX(-50%) scale(1)}
+#achtoast .at1{font-size:12px;font-weight:900;letter-spacing:2px;color:#ffd23f}
+#achtoast .at2{font-size:22px;font-weight:900}
+#achtoast .at3{font-size:13px;color:#ffe9a8}
+.achgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;max-width:760px;width:100%;margin:8px 0 2px}
+.achcard{background:rgba(26,39,66,.85);border:1px solid #456;border-radius:12px;color:#cfe3ff;padding:8px 10px;font-size:13px;font-weight:700;text-align:left;line-height:1.35;opacity:.55}
+.achcard small{display:block;font-weight:400}
+.achcard.unlocked{border-color:#ffd23f;color:#fff;opacity:1;background:rgba(58,42,6,.85)}
+.achcard .ap{color:#ffd23f;font-weight:900}
 .mpbox{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;align-items:center;margin:2px 0 4px}
 .mpbox input{background:rgba(8,12,22,.85);border:1px solid #456;border-radius:10px;color:#fff;padding:10px 12px;font-size:15px;width:150px;text-align:center}
 .mpbox button{background:#1a2742;color:#cfe3ff;border:1px solid #456;border-radius:10px;padding:10px 14px;font-size:14px;font-weight:700;cursor:pointer}
@@ -95,6 +105,7 @@ summary{cursor:pointer;font-weight:700;color:#fff}
   <canvas id="radar" width="104" height="104"></canvas>
   <div id="perf">⚡ qualità auto</div>
   <div id="feed"></div>
+  <div id="achtoast"><div class="at1">🏅 ACHIEVEMENT SBLOCCATO</div><div class="at2"></div><div class="at3"></div></div>
   <div id="interact"></div>
   <div id="cross">+</div><div id="hitmarker">+</div>
   <div id="stats"><span class="hp" id="hp">❤️ 100</span> <span class="armor" id="armor"></span><br><span class="money" id="money">$800</span> <span id="roundinfo"></span></div>
@@ -171,6 +182,8 @@ summary{cursor:pointer;font-weight:700;color:#fff}
   <div id="meta" style="color:#ffd23f;font-weight:700"></div>
   <div style="font-weight:800;margin-top:6px">🏪 Negozio permanente — spendi le Coins, resta per sempre</div>
   <div class="metagrid" id="metashop"></div>
+  <div style="font-weight:800;margin-top:10px" id="achtitle">🏅 Achievement</div>
+  <div class="achgrid" id="achgrid"></div>
   <details>
     <summary>📖 Come si gioca / enciclopedia</summary>
     <p><b>Round:</b> ogni round inizia con una fase buy (12 secondi, o premi B). Poi arrivano i soldati nemici: eliminali tutti per vincere il round, <b>oppure pianta la bomba</b> in un sito A/B (tieni premuto E, o 🧨 su touch, 3 secondi, +$300) e difendila 35 secondi: se esplode vinci (+$600), ma un nemico correrà a disinnescarla — uccidilo prima che finisca (6 secondi). Ogni 5 round c'è un <b>boss</b> gigante con barra vita: da vicino carica uno <b>SLAM</b> (cerchio rosso a terra: salta o allontanati!) e sotto il 35% di vita va in <b>enrage</b> — più veloce, raffiche più fitte e chiama 2 rusher. Nei round <b>10, 20, 30…</b> arriva invece <b>⚙️ IL MIETITORE</b>: niente slam, ma una <b>minigun</b> che carica per ~1s (senti il fischio salire: <b>copriti</b>) e poi spara una raffica lunghissima — le coperture lo fermano, muoverti e accovacciarti aiuta. Finita la raffica la minigun si <b>surriscalda</b> per ~2s: vapore e <b>+35% danni subiti</b>, è il momento di punirlo. È più lento e più corazzato del boss classico. Ogni 5 round cambia lo <b>stage</b>: giorno, tramonto, notte neon, tempesta.</p>
@@ -214,7 +227,8 @@ summary{cursor:pointer;font-weight:700;color:#fff}
     <p><b>Jetpack 🚀:</b> nel buy costa <b>$2000</b> e resta tuo per tutta la run. Salta e <b>tieni premuto Spazio</b> (sul telefono tieni premuto ⬆) per volare: le fiamme ti spingono in alto e in aria ti muovi meglio, perfetto per salire sui tetti, scavalcare le coperture e piombare sui nemici. Il <b>carburante</b> (🚀 in HUD) dura ~3 secondi di spinta piena e si ricarica da solo a terra (piano anche in aria, dopo una breve pausa); a una certa altezza il motore taglia, e se finisce il carburante in alto… cadi. Atterraggi duri = nuvola di polvere, niente danni, ma sei scoperto: occhio ai cecchini, in volo sei un bersaglio facile.</p>
     <p><b>Granata Crio ❄️:</b> nel buy costa <b>$350</b> (G per lanciarla, X per cambiarla). Esplode in una nuvola gelata: i nemici nel raggio restano <b>congelati sul posto</b> fino a ~2,6 secondi (il boss molto meno, è grosso) — non si muovono e non sparano, è il momento per le headshot. Poi restano <b>rallentati</b> per qualche secondo, e a terra rimane una <b>zona di ghiaccio con cristalli</b> per 5 secondi: chi ci sta dentro (nemici o tu!) si muove a meno di metà velocità. Occhio a non congelarti da solo, e al kamikaze: congelato non esplode finché non si scongela.</p>
     <p><b>Fucile Tesla ⚡:</b> nel buy costa <b>$2600</b> (si seleziona ciclando le armi con <b>🔀</b> sul telefono, i tasti numerici sono finiti): spara un <b>fulmine vero</b> che colpisce il nemico mirato entro 26 metri e poi <b>salta da solo</b> al nemico più vicino, fino a <b>5 nemici</b> in catena — ogni salto fa un po' meno danno, ma tutti restano <b>storditi</b> quasi mezzo secondo (il boss molto meno) con scintille azzurre addosso. Le coperture bloccano il primo fulmine e anche i salti: se i nemici sono sparpagliati o dietro i muri, la catena si spezza. Perfetto contro rusher in gruppo, kamikaze (stordito = miccia ferma) e Fantasma (lo stordimento lo rivela). 8 cariche, poi ricarica.</p>
-    <p><b>Motore:</b> Babylon.js, modelli e animazioni procedurali, ombre dinamiche. Versione 51 del remake.</p>
+    <p><b>Achievement 🏅:</b> 18 traguardi permanenti salvati sul dispositivo (kill, headshot, boss, contratti, salvataggi, PvP…): quando ne sblocchi uno compare un <b>banner dorato</b> in partita e guadagni <b>Progresso Coins</b> da spendere nel negozio permanente. Nel menu iniziale vedi la griglia completa con i progressi (es. 37/50): quelli dorati sono fatti, gli altri dicono quanto manca. Restano per sempre, anche se la run finisce male.</p>
+    <p><b>Motore:</b> Babylon.js, modelli e animazioni procedurali, ombre dinamiche. Versione 52 del remake.</p>
   </details>
 </div>
 
@@ -872,6 +886,61 @@ function cpScoreboardRows(self,remotes){const rows=[{name:self.name,k:cpPvpClean
   (remotes||[]).forEach(r=>rows.push({name:r.name,k:cpPvpClean(r.k),d:cpPvpClean(r.d),hp:r.hp,round:r.round||0,weapon:r.weapon||"",me:false}));
   return rows.sort((a,b)=>b.k-a.k||a.d-b.d||String(a.name).localeCompare(String(b.name)));}
 function cpScoreboardText(row,rank){return (rank===0&&row.k>0?"👑 ":"")+(rank+1)+". "+row.name+" — ⚔️ "+row.k+" · 💀 "+row.d+" · K/D "+cpPvpKd(row.k,row.d);}
+
+// ---------- achievement permanenti v52 ----------
+const CP_ACH=[
+ {id:"first",ico:"🩸",name:"Primo sangue",desc:"Prima kill",stat:"kills",goal:1,coins:10},
+ {id:"kills50",ico:"🔫",name:"Soldato vero",desc:"50 kill totali",stat:"kills",goal:50,coins:30},
+ {id:"kills250",ico:"☠️",name:"Macchina da guerra",desc:"250 kill totali",stat:"kills",goal:250,coins:100},
+ {id:"hs25",ico:"🎯",name:"Mirino freddo",desc:"25 headshot",stat:"headshots",goal:25,coins:40},
+ {id:"knife5",ico:"🔪",name:"Silenzioso",desc:"5 kill di coltello",stat:"knife",goal:5,coins:40},
+ {id:"boss1",ico:"👹",name:"Ammazzaboss",desc:"Uccidi un boss",stat:"boss",goal:1,coins:50},
+ {id:"boss5",ico:"⚙️",name:"Leggenda di Bologna",desc:"Uccidi 5 boss",stat:"boss",goal:5,coins:120},
+ {id:"elite10",ico:"✨",name:"Cacciatore di elite",desc:"10 elite eliminati",stat:"elite",goal:10,coins:50},
+ {id:"contracts10",ico:"📜",name:"Professionista",desc:"10 contratti completati",stat:"contracts",goal:10,coins:60},
+ {id:"plant3",ico:"🧨",name:"Dinamitardo",desc:"Pianta la bomba 3 volte",stat:"plants",goal:3,coins:40},
+ {id:"rescue3",ico:"🙋",name:"Eroe",desc:"Salva l'ostaggio 3 volte",stat:"rescues",goal:3,coins:60},
+ {id:"round10",ico:"🏁",name:"Maratoneta",desc:"Arriva al round 10",stat:"bestRound",goal:10,coins:60},
+ {id:"rounds20",ico:"🏆",name:"Veterano",desc:"Vinci 20 round",stat:"roundsWon",goal:20,coins:60},
+ {id:"runs10",ico:"🔁",name:"Non molla mai",desc:"Inizia 10 run",stat:"runs",goal:10,coins:30},
+ {id:"pvp5",ico:"⚔️",name:"Duellante",desc:"5 kill PvP",stat:"pvp",goal:5,coins:60},
+ {id:"long10",ico:"🔭",name:"Cecchino nato",desc:"10 kill da 28m+",stat:"longshot",goal:10,coins:50},
+ {id:"boom25",ico:"💥",name:"Pirotecnico",desc:"25 kill con esplosioni",stat:"boom",goal:25,coins:50},
+ {id:"special5",ico:"🦅",name:"Caccia speciale",desc:"5 tra Falco, Fantasma e kamikaze disinnescati",stat:"special",goal:5,coins:60}];
+function cpAchClean(raw){const st={stats:{},unlocked:{}};
+  if(raw&&typeof raw==="object"){
+    if(raw.stats&&typeof raw.stats==="object")for(const k in raw.stats){
+      const v=Math.floor(Number(raw.stats[k]));if(isFinite(v)&&v>0)st.stats[k]=Math.min(v,999999);}
+    if(raw.unlocked&&typeof raw.unlocked==="object")
+      CP_ACH.forEach(a=>{if(raw.unlocked[a.id])st.unlocked[a.id]=true;});}
+  return st;}
+function cpAchKeys(ev){if(!ev)return[];
+  if(ev.type==="kill"){const mine=!ev.source||ev.source==="player"||ev.source==="boom";
+    if(!mine)return[];const k=["kills"];
+    if(ev.zone==="head")k.push("headshots");
+    if(ev.zone==="knife")k.push("knife");
+    if(ev.boss)k.push("boss");
+    if(ev.affix)k.push("elite");
+    if((ev.dist||0)>=28&&ev.source!=="boom")k.push("longshot");
+    if(ev.source==="boom")k.push("boom");
+    if(ev.kind==="falco"||ev.kind==="ghost"||(ev.kind==="kamikaze"&&ev.zone==="head"))k.push("special");
+    return k;}
+  if(ev.type==="plant")return["plants"];
+  if(ev.type==="rescue")return["rescues"];
+  if(ev.type==="roundwin")return["roundsWon"];
+  if(ev.type==="contract")return["contracts"];
+  if(ev.type==="run")return["runs"];
+  if(ev.type==="pvp")return["pvp"];
+  return[];}
+function cpAchApply(state,ev){const st=state||cpAchClean(null);
+  if(ev&&ev.type==="round")st.stats.bestRound=Math.max(st.stats.bestRound||0,Math.floor(ev.round)||0);
+  else cpAchKeys(ev).forEach(k=>{st.stats[k]=(st.stats[k]||0)+1;});
+  const fresh=[];
+  CP_ACH.forEach(a=>{if(!st.unlocked[a.id]&&(st.stats[a.stat]||0)>=a.goal){
+    st.unlocked[a.id]=true;fresh.push(a);}});
+  return fresh;}
+function cpAchCount(state){return CP_ACH.filter(a=>state&&state.unlocked&&state.unlocked[a.id]).length;}
+function cpAchProgress(state,a){return Math.min(a.goal,(state&&state.stats&&state.stats[a.stat])||0);}
 /*ENDPURE*/
 if(typeof module!=="undefined"&&module.exports){module.exports={CP_WEAPONS,CP_UPGRADES,cpKillReward,cpRoundBonus,cpDamage,cpEnemyCount,cpEnemyHp,cpCoins,cpDraftPick,cpEnemyHitScale,cpDamageAngle,CP_ENEMY_TYPES,cpEnemyType,cpShieldDamage,CP_KNIFE,cpPellets,cpFalloff,cpKnifeDamage,CP_BOMB,CP_SITES,cpInSite,cpBombBeep,CP_BOSS,cpBossPhase,cpSlamDamage,CP_BOSS2,cpBossKind,cpBarrageDamage,cpBarrageHit,cpVentDamage,CP_DRONE,cpDroneCount,cpDroneDamage,cpDroneInterval,CP_ELITE,cpEliteAffix,cpEliteHp,cpEliteSpeed,cpEliteReward,cpVampHeal,cpExplosiveDamage,CP_CHEST,cpChestReward,CP_STAGES,cpStageForRound,CP_HOSTAGE,cpHostageRound,cpHostageState,CP_PERF,cpPerfScale,cpPerfNextTier,cpParticleCount,cpPerfStartTier,CP_MOVE,cpSlideCanStart,cpSlideSpeedAt,cpLeanTarget,CP_PACT,CP_PACTS,cpPactRound,cpPactOffer,cpPactTotals,CP_SYNERGIES,cpSynergyLevel,cpSynergyTotals,cpSynergyGain,CP_RECOIL,CP_PEN,CP_SURFACE,cpRecoilAt,cpBurstSpread,cpSurfaceOf,cpWallbangFactor,cpWallbangDamage,CP_TACTICS,cpEnemyMag,cpEnemyReload,cpRollCan,cpCrouchWant,CP_FX,cpFxForTier,CP_IMPACT,cpImpactKind,cpImpactFx,CP_WEATHER,cpWeatherForStage,cpWeatherRate,cpLightningDelay,cpStepVolume,CP_ENADE,cpEnemyNadeCan,cpEnemyNadeType,cpEnemyNadeCount,cpEnemyNadeDamage,cpEnemyNadeFlight,cpFlashStrength,CP_MEDIC,cpMedicHealRate,cpMedicPick,cpMedicCanHeal,CP_CONTRACTS,cpContractDef,cpContractPool,cpContractNeed,cpContractReward,cpContractPick,cpContractNew,cpContractApply,cpContractStreakBonus,cpContractText,CP_ROCKET,cpRocketDamage,cpRocketSelfDamage,cpWeaponOrder,cpNextWeapon,CP_FLAME,cpFlameDamage,cpFlameInCone,cpBurnDamage,CP_FALCO,cpFalcoCount,cpFalcoRadial,cpFalcoCrashDamage,cpFalcoCrashEnemyDamage,cpEnemyCenterY,CP_HOOK,cpHookCanFire,cpHookTargetOk,cpHookVelocity,cpHookArrived,cpHookRelease,CP_MUTATORS,CP_MUT_NEUTRAL,cpMutatorFull,cpMutatorForRound,cpMutatorText,cpMutatorHp,cpMutatorSpeed,cpMutatorReward,cpMutatorJump,CP_BOLT,cpBoltDamage,cpBoltBleed,cpBoltZone,cpBoltDrop,CP_SETTINGS,cpClampSetting,cpSettingsClean,cpLookDelta,cpBaseFov,cpCanPause,CP_JET,cpJetCanUse,cpJetFuel,cpJetVy,cpJetHud,CP_CRYO,cpCryoFreeze,cpCryoDamage,cpCryoSlowMul,CP_GHOST,cpGhostCount,cpGhostAlpha,cpGhostSpeedMul,cpGhostRadar};}
 </script>
@@ -1516,6 +1585,7 @@ const G={state:"menu",round:0,money:800,hp:100,maxhp:100,armor:0,kills:0,lossStr
   weapons:{usp:true},weapon:"usp",ammo:{},grenades:{he:0,flash:0,smoke:0,molotov:0,decoy:0,cryo:0},grenadeSel:"he",
   upgrades:{},pacts:{},attach:{},phaseT:0,enemies:[],time:0,shake:0};
 let meta={coins:0,best:0,levels:{}};try{meta=JSON.parse(localStorage.getItem("cp-meta")||"{}");meta.coins=meta.coins||0;meta.best=meta.best||0;meta.levels=meta.levels||{};}catch(e){}
+meta.ach=cpAchClean(meta.ach);
 function saveMeta(){try{localStorage.setItem("cp-meta",JSON.stringify(meta));}catch(e){}}
 let SET=cpSettingsClean(null);try{SET=cpSettingsClean(JSON.parse(localStorage.getItem("cp-settings")||"null"));}catch(e){}
 let PAUSED=false;
@@ -1536,6 +1606,30 @@ function renderMetaShop(){
         renderMetaShop();};
       grid.appendChild(b);});});}
 renderMetaShop();
+let achToastT=null;const achQueue=[];
+function achToastNext(){const el=$("achtoast");if(!el)return;
+  const a=achQueue.shift();if(!a){el.classList.remove("show");achToastT=null;return;}
+  el.querySelector(".at2").textContent=a.ico+" "+a.name;
+  el.querySelector(".at3").textContent=a.desc+" · +"+a.coins+" 🪙 Coins";
+  el.classList.add("show");
+  beep(784,.16,"sine",.16);setTimeout(()=>beep(988,.16,"sine",.16),130);
+  setTimeout(()=>beep(1319,.24,"sine",.16),260);
+  achToastT=setTimeout(achToastNext,3400);}
+function renderAch(){const grid=$("achgrid");if(!grid)return;grid.innerHTML="";
+  $("achtitle").textContent="🏅 Achievement — "+cpAchCount(meta.ach)+"/"+CP_ACH.length+" sbloccati";
+  CP_ACH.forEach(a=>{const un=!!meta.ach.unlocked[a.id];
+    const d=document.createElement("div");d.className="achcard"+(un?" unlocked":"");
+    d.innerHTML=(un?a.ico:"🔒")+" <b>"+a.name+"</b><small>"+a.desc+"</small>"+
+      '<span class="ap">'+(un?"✅ fatto · +"+a.coins+" 🪙":cpAchProgress(meta.ach,a)+"/"+a.goal+" · premio "+a.coins+" 🪙")+"</span>";
+    grid.appendChild(d);});}
+function achEvent(ev){if(!ev||(ev.type!=="round"&&!cpAchKeys(ev).length))return;
+  const fresh=cpAchApply(meta.ach,ev);
+  if(fresh.length){fresh.forEach(a=>{meta.coins+=a.coins;achQueue.push(a);
+      feed("🏅 Achievement: "+a.ico+" "+a.name+" (+"+a.coins+" 🪙)");});
+    renderMetaShop();}
+  saveMeta();if(fresh.length)renderAch();
+  if(fresh.length&&!achToastT)achToastNext();}
+renderAch();
 const player={pos:new BABYLON.Vector3(0,0,26),vel:new BABYLON.Vector3(),yaw:0,pitch:0,
   grounded:true,crouch:false,eye:1.62,bob:0,lastShot:0,burst:0,lastBurstT:0,bloom:0,reloading:0,ads:false,switchT:0,slideT:0,slideCd:0,slideDir:new BABYLON.Vector3(0,0,-1),lean:0,dustT:0,adrenT:0,cryoSlowT:0};
 const JET={owned:false,fuel:CP_JET.fuelMax,delay:0,thrusting:false,fxT:0,sndT:0,hudT:0};
@@ -1570,14 +1664,14 @@ function contractStart(){if(CONTRACT.cur&&!CONTRACT.cur.done)CONTRACT.streak=0;
   CONTRACT.cur=cpContractNew(G.round,Math.random,CONTRACT.lastId);
   CONTRACT.lastId=CONTRACT.cur.id;contractRender();
   feed(cpContractText(CONTRACT.cur)+(CONTRACT.streak?" · 🔥 streak ×"+CONTRACT.streak:""));}
-function contractEvent(ev){const st=CONTRACT.cur;if(!st||st.done||st.failed)return;
+function contractEvent(ev){achEvent(ev);const st=CONTRACT.cur;if(!st||st.done||st.failed)return;
   if(ev.type==="hurt"&&G.state!=="fight")return;
   cpContractApply(st,ev);
   if(st.done){CONTRACT.streak++;CONTRACT.done++;
     const bonus=cpContractStreakBonus(CONTRACT.streak);
     G.money+=st.reward+bonus;
     feed("📜✅ CONTRATTO COMPLETATO +$"+st.reward+(bonus?" + bonus streak $"+bonus+" (🔥×"+CONTRACT.streak+")":""));
-    beep(880,.14,"sine",.16,440);setTimeout(()=>beep(1320,.18,"sine",.14,220),110);
+    beep(880,.14,"sine",.16,440);setTimeout(()=>beep(1320,.18,"sine",.14,220),110);achEvent({type:"contract"});
     burst(player.pos.add(new BABYLON.Vector3(0,1.7,0)),[1,.85,.3],36,3.6,.8,.24,1);
     updateHUD();}
   else if(st.failed){CONTRACT.streak=0;feed("📜❌ Contratto fallito: "+cpContractDef(st.id).name);}
@@ -3255,14 +3349,14 @@ function updatePortals(dt){if(!PORTALS.roots.length)return;PORTALS.t+=dt;
     if(cpPortalCanUse(G.state,PORTALS.cd,dist)&&player.pos.y<2.6){usePortal(i);break;}}}
 
 // ---------- flow ----------
-function startRun(){mpConnect();clearEnemies();const mt=metaTot();Object.assign(G,{state:"buy",round:0,money:mt.money,hp:mt.maxhp,maxhp:mt.maxhp,armor:mt.armor,
+function startRun(){achEvent({type:"run"});mpConnect();clearEnemies();const mt=metaTot();Object.assign(G,{state:"buy",round:0,money:mt.money,hp:mt.maxhp,maxhp:mt.maxhp,armor:mt.armor,
     kills:0,lossStreak:0,weapons:{usp:true},weapon:"usp",ammo:{},grenades:{he:0,flash:0,smoke:0,molotov:0,decoy:0,cryo:0},grenadeSel:"he",upgrades:{},pacts:{},attach:{}});
   player.pos.set(0,0,26);player.yaw=0;player.slideT=0;player.slideCd=0;player.lean=0;player.pitch=0;buildViewmodel("usp");syncDrones();clearAlly();ALLY.everBought=false;clearTurret();TURRET.carry=0;clearClaymores();CLAY.carry=0;JET.owned=false;JET.fuel=CP_JET.fuelMax;JET.thrusting=false;
   MUT.cur=null;MUT.lastId=null;mutatorRender();CONTRACT.cur=null;CONTRACT.streak=0;CONTRACT.done=0;CONTRACT.lastId=null;contractRender();streakResetAll();
   $("start").style.display="none";$("gameover").style.display="none";$("hud").style.display="block";
   if(isTouch)$("touch").style.display="block";
   nextRound();}
-function nextRound(){G.round++;const stg=applyStage(G.round,true);resetDestructibles();resetCars();clearEnemies();clearZones();resetBomb();clearChest(true);clearHostage();clearPact();clearShrine();clearAirdrop();clearDrops();player.adrenT=0;player.cryoSlowT=0;JET.fuel=CP_JET.fuelMax;JET.thrusting=false;syncDrones();G.state="buy";G.phaseT=12;
+function nextRound(){G.round++;achEvent({type:"round",round:G.round});const stg=applyStage(G.round,true);resetDestructibles();resetCars();clearEnemies();clearZones();resetBomb();clearChest(true);clearHostage();clearPact();clearShrine();clearAirdrop();clearDrops();player.adrenT=0;player.cryoSlowT=0;JET.fuel=CP_JET.fuelMax;JET.thrusting=false;syncDrones();G.state="buy";G.phaseT=12;
   spawnChest();spawnPact();spawnShrine();spawnPortals();
   player.pos.set(0,0,26);player.yaw=0;player.slideT=0;player.slideCd=0;player.lean=0;player.pitch=0;
   if(ALLY.sol&&ALLY.hp>0){ALLY.maxhp=Math.max(ALLY.maxhp,cpAllyHp(G.round));
@@ -3311,8 +3405,8 @@ function gameOver(){G.state="over";SFX.boom();
   if(document.pointerLockElement)document.exitPointerLock();
   clearChest(true);clearHostage();clearPact();clearTurret();clearClaymores();
   $("buypanel").style.display="none";$("draftpanel").style.display="none";$("touch").style.display="none";$("hud").style.display="none";$("bossbar").style.display="none";
-  $("gosummary").innerHTML="Sei caduto al round <b>"+G.round+"</b> con <b>"+G.kills+"</b> kill"+(CONTRACT.done?" · 📜 "+CONTRACT.done+" contratti completati":"")+".<br>🪙 +"+coins+" Progresso Coins (totale "+meta.coins+") · 🏆 Record: round "+meta.best;
-  renderMetaShop();$("gameover").style.display="flex";}
+  $("gosummary").innerHTML="Sei caduto al round <b>"+G.round+"</b> con <b>"+G.kills+"</b> kill"+(CONTRACT.done?" · 📜 "+CONTRACT.done+" contratti completati":"")+".<br>🪙 +"+coins+" Progresso Coins (totale "+meta.coins+") · 🏆 Record: round "+meta.best+" · 🏅 Achievement "+cpAchCount(meta.ach)+"/"+CP_ACH.length;
+  renderMetaShop();renderAch();$("gameover").style.display="flex";}
 // buy menu
 const SHOP=[{id:"deagle",label:"🦅 Desert Eagle",desc:"Pistola pesante: 53 danni, 7 colpi",price:700},
   {id:"nova",label:"💥 Nova",desc:"Pompa: 8 pallini, devastante da vicino",price:1050},
@@ -3389,7 +3483,7 @@ $("btnSettings").onclick=()=>{audio();openPause(true);};
 $("btnRestart").onclick=()=>{$("pausepanel").style.display="none";PAUSED=false;pauseFromMenu=false;audio();startRun();};
 $("btnQuitMenu").onclick=()=>{$("pausepanel").style.display="none";PAUSED=false;pauseFromMenu=false;G.state="menu";
   clearEnemies();$("hud").style.display="none";$("touch").style.display="none";$("buypanel").style.display="none";
-  $("draftpanel").style.display="none";$("bossbar").style.display="none";renderMetaShop();$("start").style.display="flex";};
+  $("draftpanel").style.display="none";$("bossbar").style.display="none";renderMetaShop();renderAch();$("start").style.display="flex";};
 [["setSens","sens"],["setVol","vol"],["setFov","fov"],["setShake","shake"]].forEach(([id,k])=>{
   $(id).addEventListener("input",e=>{SET[k]=cpClampSetting(k,parseFloat(e.target.value));saveSettings();syncSettingsUI();});});
 $("setVol").addEventListener("change",()=>{audio();beep(880,.09,"sine",.15);});
@@ -3799,7 +3893,7 @@ function mpHit(r,dmg,zone,point){if(r.hp<=0)return;
     JSON.stringify({from:MP.id,fromName:MP.name,dmg:dmg,zone:zone,weapon:G.weapon,x:player.pos.x,z:player.pos.z}));
   feed((zone==="knife"?"🔪 Hai colpito ":zone==="head"?"🎯 Headshot su ":"💥 Hai colpito ")+r.name+" (-"+dmg+")");}
 function mpOnHit(o){if(!o||o.from===MP.id)return;
-  if(o.credit){MP.pvpKills++;feed("⚔️ Kill PvP su "+cpNameClean(o.fromName)+" ("+MP.pvpKills+" totali)");if(MP.scoreOpen)renderScoreboard();return;}
+  if(o.credit){MP.pvpKills++;achEvent({type:"pvp"});feed("⚔️ Kill PvP su "+cpNameClean(o.fromName)+" ("+MP.pvpKills+" totali)");if(MP.scoreOpen)renderScoreboard();return;}
   if(typeof o.dmg!=="number")return;
   if(PAUSED||(G.state!=="fight"&&G.state!=="buy"))return;
   feed("🩸 "+cpNameClean(o.fromName)+" ti ha colpito (-"+o.dmg+")");
