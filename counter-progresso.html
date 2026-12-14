@@ -102,6 +102,13 @@ summary{cursor:pointer;font-weight:700;color:#fff}
   <div class="draftgrid" id="draftgrid"></div>
 </div>
 
+<div class="panel" id="pactpanel">
+  <h2>⚖️ Altare del Patto</h2>
+  <p>Diavolo o angelo: un dono vero, un prezzo vero. Resta per tutta la run e si impila coi prossimi patti.</p>
+  <div class="draftgrid" id="pactgrid"></div>
+  <button class="bigbtn" id="pactskip" style="width:100%;margin:14px 0 0">🚶 Lascia stare</button>
+</div>
+
 <div class="overlay" id="start">
   <h1>🎯 Counter <span class="b">Progresso</span></h1>
   <div class="goal">🎯 Obiettivo: sopravvivi ai round — elimina i soldati nemici, compra armi tra un round e l'altro e scegli 1 upgrade su 3. Se cadi, la run finisce.</div>
@@ -122,7 +129,8 @@ summary{cursor:pointer;font-weight:700;color:#fff}
     <p><b>Scrigno 🎁:</b> ogni round c'è 1 scrigno luminoso (punto oro sul radar): avvicinati e premi <b>E</b> (o 🧨) per aprirlo — soldi, vita piena, granata gratis o un upgrade extra. Vale 1 volta per round, anche durante la buy.</p>
     <p><b>Ostaggio 🙋:</b> ogni 3 round (dal 3) un civile in arancione aspetta a mani in alto vicino ad A o B (punto bianco sul radar): avvicinati e premi <b>E</b> (o 🧨) per liberarlo, poi scortalo fino all'anello verde a sud (punto verde sul radar): <b>+$800</b> e +30 vita. Se finisci il round prima, niente ricompensa ma nessuna penalità.</p>
     <p><b>Movimento 🛝:</b> mentre corri (Shift) premi <b>C</b> per la <b>scivolata</b>: sfrecci in avanti basso, con polvere e camera inclinata — puoi sparare mentre scivoli e saltare per uscirne con slancio. Con <b>Q/F</b> ti <b>sporgi</b> da dietro le coperture (lean): la camera si sposta di lato, utile per sbirciare senza esporti tutto. Su touch: pulsante 🛝 per scivolare, ◀ ▶ per sporgerti. In multiplayer gli altri vedono scivolata e lean sul tuo soldato.</p>
-    <p><b>Motore:</b> Babylon.js, modelli e animazioni procedurali, ombre dinamiche. Versione 14 del remake.</p>
+    <p><b>Altare del Patto ⚖️:</b> ai round 2, 6, 10… durante la buy appare un altare (punto viola-bianco sul radar, a sud-est dello spawn): chiudi il buy (B), avvicinati e premi <b>E</b> (o 🧨) per scegliere tra un <b>patto del diavolo</b> 😈 e uno <b>dell'angelo</b> 👼 — entrambi danno un bonus forte ma con un prezzo permanente (vita, velocità, danni o soldi). Puoi anche lasciar stare. Il timer buy si ferma mentre scegli.</p>
+    <p><b>Motore:</b> Babylon.js, modelli e animazioni procedurali, ombre dinamiche. Versione 15 del remake.</p>
   </details>
 </div>
 
@@ -257,8 +265,23 @@ function cpSlideCanStart(speed,grounded,cooldown,sliding){return !!grounded&&!sl
 function cpSlideSpeedAt(tLeft){const p=Math.max(0,Math.min(1,1-(tLeft||0)/CP_MOVE.slideTime));
   return CP_MOVE.slideSpeed+(CP_MOVE.slideEndSpeed-CP_MOVE.slideSpeed)*p*p;}
 function cpLeanTarget(left,right){return ((right?1:0)-(left?1:0))*CP_MOVE.leanMax;}
+const CP_PACT={fromRound:2,every:4,interactRange:3.6,pos:{x:6,z:15}};
+const CP_PACTS=[
+ {id:"sangue",side:"diavolo",ico:"😈",name:"Patto di sangue",desc:"+30% danni per sempre, ma -20 vita max",dmg:1.3,speed:1,taken:1,crit:0,hp:-20,armor:0,money:0,heal:0},
+ {id:"avidita",side:"diavolo",ico:"🤑",name:"Patto di avidità",desc:"+$1200 subito, ma -12% velocità per sempre",dmg:1,speed:.88,taken:1,crit:0,hp:0,armor:0,money:1200,heal:0},
+ {id:"furia",side:"diavolo",ico:"🔥",name:"Patto di furia",desc:"+18% velocità e +10% critico, ma perdi 30 armatura subito",dmg:1,speed:1.18,taken:1,crit:.10,hp:0,armor:-30,money:0,heal:0},
+ {id:"grazia",side:"angelo",ico:"👼",name:"Patto di grazia",desc:"+40 vita max e cura piena, ma -10% danni per sempre",dmg:.9,speed:1,taken:1,crit:0,hp:40,armor:0,money:0,heal:999},
+ {id:"scudo",side:"angelo",ico:"🕊️",name:"Patto dello scudo",desc:"+100 armatura e -15% danni subiti, ma -8% velocità",dmg:1,speed:.92,taken:.85,crit:0,hp:0,armor:100,money:0,heal:0},
+ {id:"luce",side:"angelo",ico:"✨",name:"Patto di luce",desc:"+15% critico e cura 60, ma -$600 (minimo $0)",dmg:1,speed:1,taken:1,crit:.15,hp:0,armor:0,money:-600,heal:60}];
+function cpPactRound(round){return round>=CP_PACT.fromRound&&(round-CP_PACT.fromRound)%CP_PACT.every===0;}
+function cpPactOffer(rng){const d=CP_PACTS.filter(x=>x.side==="diavolo"),a=CP_PACTS.filter(x=>x.side==="angelo");
+  return [d[Math.floor(rng()*d.length)%d.length],a[Math.floor(rng()*a.length)%a.length]];}
+function cpPactTotals(counts){const t={dmg:1,speed:1,taken:1,crit:0};
+  CP_PACTS.forEach(x=>{const n=(counts&&counts[x.id])||0;
+    t.dmg*=Math.pow(x.dmg,n);t.speed*=Math.pow(x.speed,n);t.taken*=Math.pow(x.taken,n);t.crit+=x.crit*n;});
+  return t;}
 /*ENDPURE*/
-if(typeof module!=="undefined"&&module.exports){module.exports={CP_WEAPONS,CP_UPGRADES,cpKillReward,cpRoundBonus,cpDamage,cpEnemyCount,cpEnemyHp,cpCoins,cpDraftPick,cpEnemyHitScale,cpDamageAngle,CP_ENEMY_TYPES,cpEnemyType,cpShieldDamage,CP_KNIFE,cpPellets,cpFalloff,cpKnifeDamage,CP_BOMB,CP_SITES,cpInSite,cpBombBeep,CP_BOSS,cpBossPhase,cpSlamDamage,CP_DRONE,cpDroneCount,cpDroneDamage,cpDroneInterval,CP_ELITE,cpEliteAffix,cpEliteHp,cpEliteSpeed,cpEliteReward,cpVampHeal,cpExplosiveDamage,CP_CHEST,cpChestReward,CP_STAGES,cpStageForRound,CP_HOSTAGE,cpHostageRound,cpHostageState,CP_PERF,cpPerfScale,cpPerfNextTier,cpParticleCount,cpPerfStartTier,CP_MOVE,cpSlideCanStart,cpSlideSpeedAt,cpLeanTarget};}
+if(typeof module!=="undefined"&&module.exports){module.exports={CP_WEAPONS,CP_UPGRADES,cpKillReward,cpRoundBonus,cpDamage,cpEnemyCount,cpEnemyHp,cpCoins,cpDraftPick,cpEnemyHitScale,cpDamageAngle,CP_ENEMY_TYPES,cpEnemyType,cpShieldDamage,CP_KNIFE,cpPellets,cpFalloff,cpKnifeDamage,CP_BOMB,CP_SITES,cpInSite,cpBombBeep,CP_BOSS,cpBossPhase,cpSlamDamage,CP_DRONE,cpDroneCount,cpDroneDamage,cpDroneInterval,CP_ELITE,cpEliteAffix,cpEliteHp,cpEliteSpeed,cpEliteReward,cpVampHeal,cpExplosiveDamage,CP_CHEST,cpChestReward,CP_STAGES,cpStageForRound,CP_HOSTAGE,cpHostageRound,cpHostageState,CP_PERF,cpPerfScale,cpPerfNextTier,cpParticleCount,cpPerfStartTier,CP_MOVE,cpSlideCanStart,cpSlideSpeedAt,cpLeanTarget,CP_PACT,CP_PACTS,cpPactRound,cpPactOffer,cpPactTotals};}
 </script>
 <script>
 "use strict";
@@ -570,7 +593,7 @@ const SFX={shoot(w){const big=w==="awp"||w==="nova"||w==="deagle";noiseBurst(big
 // ---------- game state ----------
 const G={state:"menu",round:0,money:800,hp:100,maxhp:100,armor:0,kills:0,lossStreak:0,coins:0,
   weapons:{usp:true},weapon:"usp",ammo:{},grenades:{he:0,flash:0,smoke:0,molotov:0},grenadeSel:"he",
-  upgrades:{},phaseT:0,enemies:[],time:0,shake:0};
+  upgrades:{},pacts:{},phaseT:0,enemies:[],time:0,shake:0};
 let meta={coins:0,best:0};try{meta=JSON.parse(localStorage.getItem("cp-meta")||"{}");meta.coins=meta.coins||0;meta.best=meta.best||0;}catch(e){}
 $("meta").textContent="🪙 Progresso Coins: "+meta.coins+(meta.best?" · 🏆 Round record: "+meta.best:"");
 const player={pos:new BABYLON.Vector3(0,0,26),vel:new BABYLON.Vector3(),yaw:0,pitch:0,
@@ -737,7 +760,7 @@ function explodeBarrel(b){if(b.metadata.dead)return;b.metadata.dead=true;
 function hurtPlayer(dmg,from,affix){if((G.state!=="fight"&&G.state!=="buy")||G.hp<=0)return;
   if(from){const dd=$("dmgdir");dd.style.transform="rotate("+cpDamageAngle(player.yaw,from.x-player.pos.x,from.z-player.pos.z)+"deg)";
     dd.style.opacity=1;clearTimeout(dd._t);dd._t=setTimeout(()=>dd.style.opacity=0,700);}
-  dmg*=Math.pow(.9,up("armor"));
+  dmg*=Math.pow(.9,up("armor"))*cpPactTotals(G.pacts).taken;
   if(G.armor>0){const absorbed=Math.min(G.armor,dmg*.55);G.armor-=absorbed;dmg-=absorbed;}
   G.hp-=dmg;G.shake=Math.min(.5,G.shake+.18);SFX.hurt();
   const heal=cpVampHeal(dmg,affix);
@@ -767,10 +790,10 @@ function shoot(){if(G.state!=="fight"&&G.state!=="buy")return;
     const end=hit&&hit.hit?hit.pickedPoint:from.add(dir.scale(w.range));
     tracer(muzzleWorld,end,[1,.85,.4]);
     if(hit&&hit.hit){const md=hit.pickedMesh.metadata;
-      if(md&&md.enemy){const crit=Math.random()<.1*up("crit");
-        damageEnemy(md.enemy,cpDamage(w.dmg,md.zone,crit,Math.pow(1.15,up("dmg"))*cpFalloff(G.weapon,hit.distance)),md.zone,hit.pickedPoint);}
-      else if(md&&md.remote){const crit=Math.random()<.1*up("crit");
-        mpHit(md.remote,cpDamage(w.dmg,md.zone,crit,Math.pow(1.15,up("dmg"))*cpFalloff(G.weapon,hit.distance)),md.zone,hit.pickedPoint);}
+      if(md&&md.enemy){const crit=Math.random()<(.1*up("crit")+cpPactTotals(G.pacts).crit);
+        damageEnemy(md.enemy,cpDamage(w.dmg,md.zone,crit,Math.pow(1.15,up("dmg"))*cpPactTotals(G.pacts).dmg*cpFalloff(G.weapon,hit.distance)),md.zone,hit.pickedPoint);}
+      else if(md&&md.remote){const crit=Math.random()<(.1*up("crit")+cpPactTotals(G.pacts).crit);
+        mpHit(md.remote,cpDamage(w.dmg,md.zone,crit,Math.pow(1.15,up("dmg"))*cpPactTotals(G.pacts).dmg*cpFalloff(G.weapon,hit.distance)),md.zone,hit.pickedPoint);}
       else if(md&&md.barrel){hit.pickedMesh.metadata.hp-=w.dmg;
         burst(hit.pickedPoint,[1,.6,.2],8,2,.4,.18);
         if(hit.pickedMesh.metadata.hp<=0)explodeBarrel(hit.pickedMesh);}
@@ -791,10 +814,10 @@ function knifeAttack(){if(G.state!=="fight"&&G.state!=="buy")return;
     const d=Math.hypot(dx,dz);
     if(d<bestD&&(dx*fx+dz*fz)/(d||1)>.45){best={remote:r};bestD=d;}});
   if(best&&best.remote){SFX.knifeHit();
-    mpHit(best.remote,cpKnifeDamage(Math.pow(1.15,up("dmg"))),"knife",
+    mpHit(best.remote,cpKnifeDamage(Math.pow(1.15,up("dmg"))*cpPactTotals(G.pacts).dmg),"knife",
       best.remote.sol.root.position.add(new BABYLON.Vector3(0,1.25,0)));}
   else if(best){SFX.knifeHit();
-    damageEnemy(best,cpKnifeDamage(Math.pow(1.15,up("dmg"))),"knife",
+    damageEnemy(best,cpKnifeDamage(Math.pow(1.15,up("dmg"))*cpPactTotals(G.pacts).dmg),"knife",
       best.sol.root.position.add(new BABYLON.Vector3(0,1.25,0)));}}
 function reload(){const w=G.weapon;if(player.reloading>0||(G.ammo[w]??magSize(w))>=magSize(w))return;
   player.reloading=CP_WEAPONS[w].reload*Math.pow(.82,up("reload"));vmReload=1;SFX.reload();}
@@ -1039,20 +1062,85 @@ function updateBomb(dt){if(G.state!=="fight"||BOMB.done)return;
     objective("Bomba disinnescata — elimina i nemici rimasti ("+G.enemies.filter(e=>e.hp>0).length+")");}
   else if(BOMB.t<=0)explodeBomb();}
 
+// ---------- altare del patto (diavolo vs angelo) ----------
+const PACT={root:null,flameL:null,flameR:null,orb:null,halo:null,lightL:null,lightR:null,t:0,active:false,offer:null};
+function clearPact(){if(PACT.root)PACT.root.dispose();
+  if(PACT.lightL)PACT.lightL.dispose();if(PACT.lightR)PACT.lightR.dispose();
+  Object.assign(PACT,{root:null,flameL:null,flameR:null,orb:null,halo:null,lightL:null,lightR:null,t:0,active:false,offer:null});
+  $("pactpanel").style.display="none";}
+function spawnPact(){clearPact();if(!cpPactRound(G.round))return;
+  const px=CP_PACT.pos.x,pz=CP_PACT.pos.z,root=new BABYLON.TransformNode("pactaltar",scene);
+  root.position.set(px,0,pz);
+  const stone=mat("pactStone",.24,.22,.3),red=mat("pactRed",.55,.08,.06,{emissive:[.5,.05,.03]}),
+    gold=mat("pactGold",.95,.78,.3,{emissive:[.55,.42,.1]}),white=mat("pactWhite",.92,.9,.85,{emissive:[.35,.33,.28]});
+  function pb(w,h,d,x,y,z,m){const q=BABYLON.MeshBuilder.CreateBox("pactpart",{width:w,height:h,depth:d},scene);
+    q.parent=root;q.position.set(x,y,z);q.material=m;q.isPickable=false;shadows.addShadowCaster(q);return q;}
+  pb(3.4,.35,2.2,0,.18,0,stone);pb(2.6,.8,1.6,0,.75,0,stone);pb(3,.22,1.9,0,1.26,0,stone);
+  pb(.42,2.5,.42,-1.55,1.25,0,red);pb(.42,2.5,.42,1.55,1.25,0,white);
+  pb(.7,.25,.7,-1.55,2.62,0,red);pb(.7,.25,.7,1.55,2.62,0,gold);
+  const flameL=BABYLON.MeshBuilder.CreateSphere("pactflameL",{diameter:.55,segments:10},scene);
+  flameL.parent=root;flameL.position.set(-1.55,3.05,0);flameL.scaling.y=1.7;flameL.material=red;flameL.isPickable=false;
+  const flameR=BABYLON.MeshBuilder.CreateSphere("pactflameR",{diameter:.55,segments:10},scene);
+  flameR.parent=root;flameR.position.set(1.55,3.05,0);flameR.scaling.y=1.7;flameR.material=gold;flameR.isPickable=false;
+  const orb=BABYLON.MeshBuilder.CreateSphere("pactorb",{diameter:.85,segments:14},scene);
+  orb.parent=root;orb.position.set(0,2.25,0);orb.material=mat("pactOrb",.55,.3,.85,{emissive:[.4,.18,.7]});orb.isPickable=false;
+  const halo=BABYLON.MeshBuilder.CreateTorus("pacthalo",{diameter:1.5,thickness:.09,tessellation:32},scene);
+  halo.parent=root;halo.position.set(0,2.25,0);halo.rotation.x=Math.PI/2.4;halo.material=gold;halo.isPickable=false;
+  [-.32,.32].forEach(x=>{const horn=BABYLON.MeshBuilder.CreateCylinder("pacthorn",{height:.55,diameterTop:0,diameterBottom:.18},scene);
+    horn.parent=root;horn.position.set(x,2.85,0);horn.rotation.z=x<0?.45:-.45;horn.material=red;horn.isPickable=false;});
+  const lightL=new BABYLON.PointLight("pactLightL",new BABYLON.Vector3(px-1.55,3.1,pz),scene);
+  lightL.diffuse=new BABYLON.Color3(1,.22,.12);lightL.intensity=1.5;lightL.range=11;
+  const lightR=new BABYLON.PointLight("pactLightR",new BABYLON.Vector3(px+1.55,3.1,pz),scene);
+  lightR.diffuse=new BABYLON.Color3(1,.85,.45);lightR.intensity=1.5;lightR.range=11;
+  Object.assign(PACT,{root,flameL,flameR,orb,halo,lightL,lightR,t:0,active:true,offer:cpPactOffer(Math.random)});
+  feed("⚖️ L'ALTARE DEL PATTO è apparso (punto viola-bianco sul radar): chiudi il buy (B), vai lì e premi E — diavolo o angelo?");
+  beep(392,.3,"triangle",.14,-80);setTimeout(()=>beep(587,.35,"triangle",.12,60),160);}
+function applyPact(x){G.pacts[x.id]=(G.pacts[x.id]||0)+1;
+  if(x.hp)G.maxhp=Math.max(40,G.maxhp+x.hp);
+  G.hp=Math.min(G.maxhp,G.hp+(x.heal||0));if(x.heal>=999)G.hp=G.maxhp;
+  G.armor=Math.max(0,G.armor+(x.armor||0));
+  G.money=Math.max(0,G.money+(x.money||0));
+  const pos=new BABYLON.Vector3(CP_PACT.pos.x,2,CP_PACT.pos.z);
+  burst(pos,x.side==="diavolo"?[1,.2,.12]:[1,.88,.5],52,5,1,.3,1);
+  if(x.side==="diavolo"){beep(196,.5,"sawtooth",.16,-90);}else SFX.win();
+  feed(x.ico+" "+x.name+" siglato! "+x.desc);
+  clearPact();$("interact").style.display="none";updateHUD();}
+function openPact(){if(!PACT.active||G.state!=="buy")return;
+  if(document.pointerLockElement)document.exitPointerLock();
+  const grid=$("pactgrid");grid.innerHTML="";
+  PACT.offer.forEach(x=>{const b=document.createElement("button");b.className="card";
+    b.innerHTML="<div class='ico'>"+x.ico+"</div><b>"+x.name+"</b><small>"+(x.side==="diavolo"?"😈 Diavolo":"👼 Angelo")+"<br>"+x.desc+"</small>";
+    b.onclick=()=>applyPact(x);grid.appendChild(b);});
+  $("pactpanel").style.display="block";}
+$("pactskip").onclick=()=>{feed("🚶 Hai lasciato stare l'altare — nessun patto questo round");clearPact();};
+function updatePact(dt){if(!PACT.root)return;PACT.t+=dt;
+  const f=1+Math.sin(PACT.t*7)*.16;
+  if(PACT.flameL)PACT.flameL.scaling.set(f,1.7+Math.sin(PACT.t*9)*.3,f);
+  if(PACT.flameR)PACT.flameR.scaling.set(2-f,1.7+Math.cos(PACT.t*8)*.3,2-f);
+  if(PACT.orb){PACT.orb.position.y=2.25+Math.sin(PACT.t*2.1)*.16;PACT.orb.rotation.y+=dt*1.6;}
+  if(PACT.halo){PACT.halo.rotation.z+=dt*.9;PACT.halo.position.y=2.25+Math.sin(PACT.t*2.1)*.16;}
+  if(PACT.lightL)PACT.lightL.intensity=1.4+Math.sin(PACT.t*8)*.4;
+  if(PACT.lightR)PACT.lightR.intensity=1.4+Math.cos(PACT.t*7)*.4;
+  if(!PACT.active||G.state!=="buy")return;
+  const near=Math.hypot(player.pos.x-CP_PACT.pos.x,player.pos.z-CP_PACT.pos.z)<=CP_PACT.interactRange;
+  if(near&&$("pactpanel").style.display!=="block"){const el=$("interact");
+    el.style.display="block";el.textContent=(isTouch?"🧨":"E")+" Altare del Patto ⚖️ diavolo o angelo?";
+    if(keys["KeyE"])openPact();}}
+
 // ---------- flow ----------
 function startRun(){mpConnect();clearEnemies();Object.assign(G,{state:"buy",round:0,money:800,hp:100,maxhp:100,armor:0,
-    kills:0,lossStreak:0,weapons:{usp:true},weapon:"usp",ammo:{},grenades:{he:0,flash:0,smoke:0,molotov:0},grenadeSel:"he",upgrades:{}});
+    kills:0,lossStreak:0,weapons:{usp:true},weapon:"usp",ammo:{},grenades:{he:0,flash:0,smoke:0,molotov:0},grenadeSel:"he",upgrades:{},pacts:{}});
   player.pos.set(0,0,26);player.yaw=0;player.slideT=0;player.slideCd=0;player.lean=0;player.pitch=0;buildViewmodel("usp");syncDrones();
   $("start").style.display="none";$("gameover").style.display="none";$("hud").style.display="block";
   if(isTouch)$("touch").style.display="block";
   nextRound();}
-function nextRound(){G.round++;const stg=applyStage(G.round,true);clearEnemies();clearZones();resetBomb();clearChest(true);clearHostage();syncDrones();G.state="buy";G.phaseT=12;
-  spawnChest();
+function nextRound(){G.round++;const stg=applyStage(G.round,true);clearEnemies();clearZones();resetBomb();clearChest(true);clearHostage();clearPact();syncDrones();G.state="buy";G.phaseT=12;
+  spawnChest();spawnPact();
   player.pos.set(0,0,26);player.yaw=0;player.slideT=0;player.slideCd=0;player.lean=0;player.pitch=0;
   G.hp=Math.min(G.maxhp,G.hp+20);
   objective("Round "+G.round+" · "+stg.ico+" "+stg.name+" — compra armi (B), poi elimina i nemici o pianta la bomba in A/B");
   openBuy();updateHUD();}
-function startFight(){closeBuy();G.state="fight";
+function startFight(){closeBuy();clearPact();G.state="fight";
   const bossRound=G.round%5===0;
   const n=cpEnemyCount(G.round);
   for(let i=0;i<n;i++)spawnEnemy(i,false);
@@ -1083,7 +1171,7 @@ function gameOver(){G.state="over";SFX.boom();
   const coins=cpCoins(G.round-1,G.kills);meta.coins+=coins;meta.best=Math.max(meta.best,G.round);
   try{localStorage.setItem("cp-meta",JSON.stringify(meta));}catch(e){}
   if(document.pointerLockElement)document.exitPointerLock();
-  clearChest(true);clearHostage();
+  clearChest(true);clearHostage();clearPact();
   $("buypanel").style.display="none";$("draftpanel").style.display="none";$("touch").style.display="none";$("hud").style.display="none";$("bossbar").style.display="none";
   $("gosummary").innerHTML="Sei caduto al round <b>"+G.round+"</b> con <b>"+G.kills+"</b> kill.<br>🪙 +"+coins+" Progresso Coins (totale "+meta.coins+") · 🏆 Record: round "+meta.best;
   $("gameover").style.display="flex";}
@@ -1361,6 +1449,7 @@ function drawRadar(){const c=$("radar").getContext("2d");c.clearRect(0,0,104,104
   plot(-22,-22,"#ffa028",4);plot(22,-22,"#4da3ff",4);
   if(BOMB.planted&&BOMB.mesh)plot(BOMB.mesh.position.x,BOMB.mesh.position.z,Math.sin(G.time*10)>0?"#ff2020":"#ffffff",4.6);
   G.enemies.forEach(e=>{if(e.hp>0)plot(e.sol.root.position.x,e.sol.root.position.z,CP_ENEMY_TYPES[e.kind||"grunt"].color,e.boss?5:e.kind==="shield"?4.4:3.4);});
+  if(PACT.active)plot(CP_PACT.pos.x,CP_PACT.pos.z,Math.sin(G.time*8)>0?"#c77dff":"#ffffff",5);
   if(CHEST.active&&CHEST.root)plot(CHEST.pos.x,CHEST.pos.z,Math.sin(G.time*8)>0?"#ffd23f":"#fff3b0",4.6);
   G.enemies.forEach(e=>{if(e.hp>0&&e.affix)plot(e.sol.root.position.x,e.sol.root.position.z,"#c77dff",e.boss?5.6:4.4);});
   Object.values(MP.remotes).forEach(r=>{if(r.hp>0)plot(r.sol.root.position.x,r.sol.root.position.z,"#4dd8ff",4);});
@@ -1373,7 +1462,7 @@ function drawRadar(){const c=$("radar").getContext("2d");c.clearRect(0,0,104,104
 let last=performance.now();
 engine.runRenderLoop(()=>{const now=performance.now();const rawDt=(now-last)/1000;let dt=Math.min(.05,rawDt);last=now;perfTick(rawDt);
   G.time+=dt;
-  if(G.state==="buy"){G.phaseT-=dt;$("buytimer").textContent="· "+Math.max(0,Math.ceil(G.phaseT))+"s";
+  if(G.state==="buy"&&$("pactpanel").style.display!=="block"){G.phaseT-=dt;$("buytimer").textContent="· "+Math.max(0,Math.ceil(G.phaseT))+"s";
     if(G.phaseT<=0)startFight();}
   // player movement
   const playing=G.state==="fight"||G.state==="buy";
@@ -1390,7 +1479,7 @@ engine.runRenderLoop(()=>{const now=performance.now();const rawDt=(now-last)/100
       burst(player.pos.add(new BABYLON.Vector3(0,.18,0)),[.78,.7,.56],5,1.4,.55,.34,1);}}
   player.crouch=(!!keys["KeyC"]||!!keys["ControlLeft"])&&!sliding;
   const sprint=(keys["ShiftLeft"]||keys["ShiftRight"])&&!sliding;
-  const baseSpeed=(player.crouch?2.6:sprint?8.2:5.6)*Math.pow(1.08,up("speed"));
+  const baseSpeed=(player.crouch?2.6:sprint?8.2:5.6)*Math.pow(1.08,up("speed"))*cpPactTotals(G.pacts).speed;
   let ix=0,iz=0;
   if(playing){if(keys["KeyW"])iz+=1;if(keys["KeyS"])iz-=1;if(keys["KeyA"])ix-=1;if(keys["KeyD"])ix+=1;
     ix+=joyVec.x;iz-=joyVec.y;}
@@ -1400,7 +1489,7 @@ engine.runRenderLoop(()=>{const now=performance.now();const rawDt=(now-last)/100
   const accel=player.grounded?14:3.5;
   player.vel.x+=(wish.x*baseSpeed-player.vel.x)*Math.min(1,dt*accel);
   player.vel.z+=(wish.z*baseSpeed-player.vel.z)*Math.min(1,dt*accel);
-  if(sliding&&player.grounded){const ss=cpSlideSpeedAt(player.slideT)*Math.pow(1.08,up("speed"));
+  if(sliding&&player.grounded){const ss=cpSlideSpeedAt(player.slideT)*Math.pow(1.08,up("speed"))*cpPactTotals(G.pacts).speed;
     player.vel.x=player.slideDir.x*ss;player.vel.z=player.slideDir.z*ss;}
   if(playing&&keys["Space"]&&player.grounded){player.vel.y=6.4;player.grounded=false;if(sliding){player.slideT=0;player.vel.x*=1.12;player.vel.z*=1.12;}}
   player.vel.y-=17*dt;
@@ -1447,7 +1536,7 @@ engine.runRenderLoop(()=>{const now=performance.now();const rawDt=(now-last)/100
     p.m.rotation.x+=dt*9;
     if(p.m.position.y<.12){p.m.position.y=.12;p.vel.y*=-.42;p.vel.x*=.7;p.vel.z*=.7;}
     if(p.t<=0||(p.type==="molotov"&&p.m.position.y<=.16&&p.vel.y<0)){detonate(p);projectiles.splice(i,1);}}
-  lerpStage(dt);updateZones(dt);updateBomb(dt);updateDrones(dt);updateChest(dt);updateHostage(dt);
+  lerpStage(dt);updateZones(dt);updateBomb(dt);updateDrones(dt);updateChest(dt);updateHostage(dt);updatePact(dt);
   for(let i=tracers.length-1;i>=0;i--){tracers[i].t-=dt;
     if(tracers[i].t<=0){tracers[i].m.dispose();tracers.splice(i,1);}}
   if(G.state==="fight"||G.state==="buy")drawRadar();
