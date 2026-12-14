@@ -70,7 +70,7 @@ summary{cursor:pointer;font-weight:700;color:#fff}
   <button class="tbtn" id="btnFire">FUOCO</button>
   <button class="tbtn" id="btnJump">⬆</button>
   <button class="tbtn" id="btnReload">R</button>
-  <button class="tbtn" id="btnUse">E</button>
+  <button class="tbtn" id="btnUse">💣</button>
   <button class="tbtn" id="btnBuy">BUY</button>
 </div>
 
@@ -90,17 +90,17 @@ summary{cursor:pointer;font-weight:700;color:#fff}
 <div class="overlay" id="start">
   <h1>🎯 Counter <span class="b">Progresso</span></h1>
   <div class="goal">🎯 Obiettivo: sopravvivi ai round — elimina i soldati nemici, compra armi tra un round e l'altro e scegli 1 upgrade su 3. Se cadi, la run finisce.</div>
-  <div class="controls">⌨️ WASD muoviti · mouse guarda · click spara · Shift corri · Spazio salta · C accovacciati · B compra · R ricarica · G granata<br>📱 Telefono in orizzontale: joystick, trascina per mirare, FUOCO per sparare.</div>
+  <div class="controls">⌨️ WASD muoviti · mouse guarda · click spara · Shift corri · Spazio salta · C accovacciati · B compra · R ricarica · G granata · X cambia granata<br>📱 Telefono in orizzontale: joystick, trascina per mirare, FUOCO per sparare.</div>
   <button class="bigbtn" id="newrun">▶ Nuova run</button>
   <div id="meta" style="color:#ffd23f;font-weight:700"></div>
   <details>
     <summary>📖 Come si gioca / enciclopedia</summary>
     <p><b>Round:</b> ogni round inizia con una fase buy (12 secondi, o premi B). Poi arrivano i soldati nemici: eliminali tutti per vincere il round. Ogni 5 round c'è un <b>boss</b> gigante con barra vita.</p>
     <p><b>Economia CS:</b> parti con $800. Kill +$300 (coltello non c'è ancora, ma headshot x2.2). Vittoria round +$1400, sconfitta (morte) fine run; se sopravvivi ma il tempo scade, bonus sconfitta crescente $900→$2100.</p>
-    <p><b>Armi:</b> USP gratis, MP5 $1200, AK-47 $2700, AWP $4750 (tasto destro / ADS per il mirino), Kevlar+elmo $1000, granata HE $300, flashbang $200. Tasti 1-4 per cambiare arma, G lancia la granata equipaggiata.</p>
+    <p><b>Armi:</b> USP gratis, MP5 $1200, AK-47 $2700, AWP $4750 (tasto destro / ADS per il mirino), Kevlar+elmo $1000, granata HE $300, flashbang $200, smoke $300 (blocca la vista dei nemici), molotov $400 (zona di fuoco). Tasti 1-4 per cambiare arma, G lancia la granata selezionata, X la cambia.</p>
     <p><b>Roguelike:</b> a fine round scegli 1 upgrade su 3 (danno, velocità, vita, ricarica, vampirismo...). Si impilano. Alla morte guadagni Progresso Coins in base ai round superati.</p>
     <p><b>Siti A/B:</b> le zone segnate in arena sono i punti caldi: i nemici avanzano da lì e cercano coperture. I barili rossi esplodono.</p>
-    <p><b>Motore:</b> Babylon.js, modelli e animazioni procedurali, ombre dinamiche. Versione 1 del remake: multiplayer e altro arrivano con gli aggiornamenti.</p>
+    <p><b>Motore:</b> Babylon.js, modelli e animazioni procedurali, ombre dinamiche. Versione 2 del remake: multiplayer e altro arrivano con gli aggiornamenti.</p>
   </details>
 </div>
 
@@ -130,6 +130,14 @@ const CP_UPGRADES=[
   {id:"crit",ico:"🎯",name:"Occhio clinico",desc:"+10% probabilità critico x2"},
   {id:"mag",ico:"🧰",name:"Caricatori lunghi",desc:"+40% colpi per caricatore"}
 ];
+const CP_GRENADES={he:{name:"HE",ico:"💣",price:300},flash:{name:"Flash",ico:"✨",price:200},
+  smoke:{name:"Smoke",ico:"🌫️",price:300,radius:5.5,duration:12},
+  molotov:{name:"Molotov",ico:"🔥",price:400,radius:4.2,duration:7,dps:30}};
+function cpSmokeBlocks(ax,az,bx,bz,sx,sz,r){const dx=bx-ax,dz=bz-az;const len2=dx*dx+dz*dz;
+  let t=len2?((sx-ax)*dx+(sz-az)*dz)/len2:0;t=Math.max(0,Math.min(1,t));
+  const px=ax+t*dx-sx,pz=az+t*dz-sz;return px*px+pz*pz<r*r;}
+function cpMolotovDamage(dist,radius,dps,dt){if(dist>=radius)return 0;
+  return Math.round(dps*dt*(1-.45*dist/radius));}
 function cpKillReward(headshot){return headshot?450:300;}
 function cpRoundBonus(won,lossStreak){return won?1400:Math.min(2100,900+lossStreak*400);}
 function cpDamage(base,zone,crit,mult){let d=base*(mult||1);if(zone==="head")d*=2.2;if(zone==="leg")d*=.7;if(crit)d*=2;return Math.round(d);}
@@ -368,7 +376,7 @@ const SFX={shoot(w){noiseBurst(w==="awp"?.35:.13,w==="awp"?.5:.3,w==="awp"?700:2
 
 // ---------- game state ----------
 const G={state:"menu",round:0,money:800,hp:100,maxhp:100,armor:0,kills:0,lossStreak:0,coins:0,
-  weapons:{usp:true},weapon:"usp",ammo:{},grenades:{he:0,flash:0},grenadeSel:"he",
+  weapons:{usp:true},weapon:"usp",ammo:{},grenades:{he:0,flash:0,smoke:0,molotov:0},grenadeSel:"he",
   upgrades:{},phaseT:0,enemies:[],time:0,shake:0};
 let meta={coins:0,best:0};try{meta=JSON.parse(localStorage.getItem("cp-meta")||"{}");meta.coins=meta.coins||0;meta.best=meta.best||0;}catch(e){}
 $("meta").textContent="🪙 Progresso Coins: "+meta.coins+(meta.best?" · 🏆 Round record: "+meta.best:"");
@@ -383,7 +391,9 @@ function updateHUD(){$("hp").textContent="❤️ "+Math.max(0,Math.ceil(G.hp));
   $("armor").textContent=G.armor>0?"🛡️ "+Math.ceil(G.armor):"";
   $("money").textContent="$"+G.money;
   $("roundinfo").textContent="· Round "+G.round+(G.state==="fight"?" · 👹 "+G.enemies.filter(e=>e.hp>0).length+" nemici":"");
-  $("weaponname").textContent=CP_WEAPONS[G.weapon].name+(G.grenades.he+G.grenades.flash>0?" · 💣"+(G.grenades.he+G.grenades.flash):"");
+  const gTot=Object.values(G.grenades).reduce((a,b)=>a+b,0);
+  $("weaponname").textContent=CP_WEAPONS[G.weapon].name+(gTot>0?" · "+CP_GRENADES[G.grenadeSel].ico+CP_GRENADES[G.grenadeSel].name+" ×"+G.grenades[G.grenadeSel]+" (G/X)":"");
+  $("btnUse").textContent=gTot>0?CP_GRENADES[G.grenadeSel].ico:"💣";
   $("ammocount").textContent=(G.ammo[G.weapon]??magSize(G.weapon))+" / ∞";}
 
 // ---------- viewmodel ----------
@@ -495,15 +505,60 @@ function reload(){const w=G.weapon;if(player.reloading>0||(G.ammo[w]??magSize(w)
   player.reloading=CP_WEAPONS[w].reload*Math.pow(.82,up("reload"));vmReload=1;SFX.reload();}
 function switchWeapon(w){if(!G.weapons[w]||G.weapon===w)return;G.weapon=w;player.switchT=.35;player.reloading=0;
   buildViewmodel(w);beep(620,.05,"square",.06);updateHUD();}
-const projectiles=[];
-function throwGrenade(){const type=G.grenades.he>0?"he":(G.grenades.flash>0?"flash":null);
-  if(!type||G.state!=="fight")return;G.grenades[type]--;
+const projectiles=[],zones=[];
+const GRENADE_ORDER=["he","flash","smoke","molotov"];
+function cycleGrenade(){const i=GRENADE_ORDER.indexOf(G.grenadeSel);
+  for(let k=1;k<=4;k++){const t=GRENADE_ORDER[(i+k)%4];
+    if(G.grenades[t]>0){G.grenadeSel=t;feed(CP_GRENADES[t].ico+" "+CP_GRENADES[t].name+" ×"+G.grenades[t]);break;}}
+  updateHUD();}
+function smokeBlocksVision(from,to){return zones.some(z=>z.type==="smoke"&&z.t>0&&
+  cpSmokeBlocks(from.x,from.z,to.x,to.z,z.pos.x,z.pos.z,CP_GRENADES.smoke.radius));}
+function clearZones(){zones.forEach(z=>{z.meshes.forEach(m=>m.dispose());if(z.light)z.light.dispose();});
+  zones.length=0;projectiles.forEach(p=>p.m.dispose());projectiles.length=0;}
+function spawnSmoke(pos){const meshes=[];const m=mat("smokeMat",.62,.65,.68,{alpha:.5});
+  for(let i=0;i<9;i++){const d=3.2+Math.random()*3.4;
+    const sp=BABYLON.MeshBuilder.CreateSphere("smoke",{diameter:d,segments:10},scene);
+    sp.material=m;sp.isPickable=false;
+    sp.position.set(pos.x+(Math.random()-.5)*5,1+Math.random()*1.8,pos.z+(Math.random()-.5)*5);
+    meshes.push(sp);}
+  zones.push({type:"smoke",pos:pos.clone(),t:CP_GRENADES.smoke.duration,meshes});
+  noiseBurst(.5,.14,900);feed("🌫️ Smoke! I nemici non vedono attraverso");}
+function spawnMolotov(pos){const meshes=[];
+  const disc=BABYLON.MeshBuilder.CreateCylinder("fire",{height:.14,diameter:CP_GRENADES.molotov.radius*2,tessellation:24},scene);
+  disc.material=mat("fireMat",.9,.35,.05,{emissive:[.85,.3,.04],alpha:.82});
+  disc.position.set(pos.x,.08,pos.z);disc.isPickable=false;meshes.push(disc);
+  const light=new BABYLON.PointLight("fireLight",new BABYLON.Vector3(pos.x,1.4,pos.z),scene);
+  light.diffuse=new BABYLON.Color3(1,.5,.15);light.intensity=1.6;light.range=13;
+  zones.push({type:"molotov",pos:pos.clone(),t:CP_GRENADES.molotov.duration,tick:0,meshes,light});
+  SFX.boom();feed("🔥 Molotov! Zona di fuoco");}
+function updateZones(dt){for(let i=zones.length-1;i>=0;i--){const z=zones[i];z.t-=dt;
+    if(z.type==="smoke"){const grow=Math.min(1,(CP_GRENADES.smoke.duration-z.t)/1.2);
+      const fade=z.t<2?Math.max(.05,z.t/2):1;
+      z.meshes.forEach((m,j)=>{const sc=(.35+.65*grow)*fade;m.scaling.set(sc,sc,sc);
+        m.position.y+=Math.sin(G.time*.7+j)*dt*.12;});}
+    if(z.type==="molotov"){z.tick-=dt;z.light.intensity=1.4+Math.sin(G.time*11)*.35;
+      if(Math.random()<dt*9)burst(z.pos.add(new BABYLON.Vector3((Math.random()-.5)*6,.3,(Math.random()-.5)*6)),
+        [1,.5,.12],7,1.6,.55,.5,2);
+      if(z.tick<=0){z.tick=.5;const R=CP_GRENADES.molotov.radius;
+        G.enemies.forEach(e=>{if(e.hp>0){const d=BABYLON.Vector3.Distance(e.sol.root.position,z.pos);
+          const dmg=cpMolotovDamage(d,R,CP_GRENADES.molotov.dps,.5);
+          if(dmg>0)damageEnemy(e,dmg,"body",e.sol.root.position.add(new BABYLON.Vector3(0,.8,0)));}});
+        const pd=BABYLON.Vector3.Distance(player.pos,z.pos);
+        const pdmg=cpMolotovDamage(pd,R,CP_GRENADES.molotov.dps,.5);
+        if(pdmg>0)hurtPlayer(pdmg);}}
+    if(z.t<=0){z.meshes.forEach(m=>m.dispose());if(z.light)z.light.dispose();zones.splice(i,1);}}}
+function throwGrenade(){let type=G.grenades[G.grenadeSel]>0?G.grenadeSel:
+    GRENADE_ORDER.find(t=>G.grenades[t]>0);
+  if(!type||G.state!=="fight")return;G.grenadeSel=type;G.grenades[type]--;
   const m=BABYLON.MeshBuilder.CreateSphere("nade",{diameter:.22,segments:10},scene);
-  m.material=mat(type==="he"?"nadeHe":"nadeFl",type==="he"?.25:.7,type==="he"?.4:.7,type==="he"?.2:.75);
+  const cols={he:[.25,.4,.2],flash:[.7,.7,.75],smoke:[.45,.5,.55],molotov:[.75,.35,.1]};
+  m.material=mat("nade_"+type,cols[type][0],cols[type][1],cols[type][2]);
   m.position=camera.position.clone();
   const dir=camera.getForwardRay(1).direction;
-  projectiles.push({m,type,vel:dir.scale(17).add(new BABYLON.Vector3(0,4.5,0)),t:1.6});
-  beep(500,.06,"square",.07);updateHUD();}
+  projectiles.push({m,type,vel:dir.scale(17).add(new BABYLON.Vector3(0,4.5,0)),t:type==="molotov"?3:1.6});
+  beep(500,.06,"square",.07);
+  if(G.grenades[type]===0){const nx=GRENADE_ORDER.find(t=>G.grenades[t]>0);if(nx)G.grenadeSel=nx;}
+  updateHUD();}
 function detonate(p){const pos=p.m.position.clone();p.m.dispose();
   if(p.type==="he"){SFX.boom();G.shake=Math.min(.6,G.shake+.3);
     burst(pos,[1,.55,.15],55,7,.8,.5,-2);
@@ -511,6 +566,8 @@ function detonate(p){const pos=p.m.position.clone();p.m.dispose();
       if(d<8)damageEnemy(e,Math.round(110*(1-d/8)),"body",e.sol.root.position.add(new BABYLON.Vector3(0,1,0)));}});
     const pd=BABYLON.Vector3.Distance(player.pos,pos);if(pd<6)hurtPlayer(Math.round(45*(1-pd/6)));
     barrels.forEach(b=>{if(!b.metadata.dead&&BABYLON.Vector3.Distance(b.position,pos)<7)setTimeout(()=>explodeBarrel(b),120);});
+  }else if(p.type==="smoke"){spawnSmoke(pos);
+  }else if(p.type==="molotov"){spawnMolotov(pos);
   }else{burst(pos,[1,1,1],40,5,.5,.6,0);beep(2400,.4,"sine",.15,-1600);
     G.enemies.forEach(e=>{if(e.hp>0&&BABYLON.Vector3.Distance(e.sol.root.position,pos)<16)e.blindT=3.2;});
     const pd=BABYLON.Vector3.Distance(player.pos,pos);
@@ -519,12 +576,12 @@ function detonate(p){const pos=p.m.position.clone();p.m.dispose();
 
 // ---------- flow ----------
 function startRun(){clearEnemies();Object.assign(G,{state:"buy",round:0,money:800,hp:100,maxhp:100,armor:0,
-    kills:0,lossStreak:0,weapons:{usp:true},weapon:"usp",ammo:{},grenades:{he:0,flash:0},upgrades:{}});
+    kills:0,lossStreak:0,weapons:{usp:true},weapon:"usp",ammo:{},grenades:{he:0,flash:0,smoke:0,molotov:0},grenadeSel:"he",upgrades:{}});
   player.pos.set(0,0,30);player.yaw=Math.PI;player.pitch=0;buildViewmodel("usp");
   $("start").style.display="none";$("gameover").style.display="none";$("hud").style.display="block";
   if(isTouch)$("touch").style.display="block";
   nextRound();}
-function nextRound(){G.round++;clearEnemies();G.state="buy";G.phaseT=12;
+function nextRound(){G.round++;clearEnemies();clearZones();G.state="buy";G.phaseT=12;
   player.pos.set(0,0,30);player.yaw=Math.PI;player.pitch=0;
   G.hp=Math.min(G.maxhp,G.hp+20);
   objective("Round "+G.round+" — compra armi (B), poi elimina i nemici");
@@ -566,7 +623,9 @@ const SHOP=[{id:"mp5",label:"🔫 MP5",desc:"SMG rapida, kill $300",price:1200},
   {id:"awp",label:"🎯 AWP",desc:"Cecchino: 1 colpo, 1 kill",price:4750},
   {id:"armor",label:"🛡️ Kevlar + elmo",desc:"+100 armatura",price:1000},
   {id:"he",label:"💣 Granata HE",desc:"Esplosiva, tasto G",price:300},
-  {id:"flash",label:"✨ Flashbang",desc:"Acceca i nemici, tasto G",price:200}];
+  {id:"flash",label:"✨ Flashbang",desc:"Acceca i nemici, tasto G",price:200},
+  {id:"smoke",label:"🌫️ Smoke",desc:"Muro di fumo: i nemici non vedono, G lancia, X cambia",price:300},
+  {id:"molotov",label:"🔥 Molotov",desc:"Zona di fuoco che brucia e allontana, G lancia, X cambia",price:400}];
 function openBuy(){renderShop();$("buypanel").style.display="block";
   if(document.pointerLockElement)document.exitPointerLock();}
 function closeBuy(){$("buypanel").style.display="none";}
@@ -579,7 +638,7 @@ function renderShop(){$("buymoney").textContent="Soldi: $"+G.money+" · Arma att
     b.onclick=()=>{if(G.money<it.price)return;G.money-=it.price;SFX.buy();
       if(it.id in CP_WEAPONS){G.weapons[it.id]=true;G.ammo[it.id]=magSize(it.id);switchWeapon(it.id);}
       else if(it.id==="armor")G.armor=100;
-      else G.grenades[it.id]++;
+      else{G.grenades[it.id]++;G.grenadeSel=it.id;}
       renderShop();updateHUD();};
     grid.appendChild(b);});}
 $("startfight").onclick=()=>{if(G.state==="buy")startFight();};
@@ -591,7 +650,7 @@ const keys={};let mouseDown=false,isTouch=false;
 addEventListener("keydown",e=>{keys[e.code]=true;
   if(e.code==="KeyB"&&G.state==="buy"){$("buypanel").style.display=$("buypanel").style.display==="block"?"none":"block";renderShop();}
   if(e.code==="Enter"&&G.state==="buy")startFight();
-  if(e.code==="KeyR")reload();if(e.code==="KeyG")throwGrenade();
+  if(e.code==="KeyR")reload();if(e.code==="KeyG")throwGrenade();if(e.code==="KeyX")cycleGrenade();
   if(e.code==="Digit1")switchWeapon("usp");if(e.code==="Digit2")switchWeapon("mp5");
   if(e.code==="Digit3")switchWeapon("ak");if(e.code==="Digit4")switchWeapon("awp");});
 addEventListener("keyup",e=>keys[e.code]=false);
@@ -642,12 +701,15 @@ function updateEnemy(e,dt){const sol=e.sol;
   const dist=toPlayer.length();const dir=toPlayer.normalize();
   const eye=sol.root.position.add(new BABYLON.Vector3(0,1.55*sol.scale,0));
   const pEye=player.pos.add(new BABYLON.Vector3(0,player.eye,0));
-  const sees=dist<55&&losClear(eye,pEye)&&!(e.blindT>0);
+  const sees=dist<55&&losClear(eye,pEye)&&!(e.blindT>0)&&!smokeBlocksVision(eye,pEye);
   if(e.blindT>0)e.blindT-=dt;
   let move=new BABYLON.Vector3(),speedNow=0;
   e.strafeT-=dt;if(e.strafeT<=0){e.strafeT=1.2+Math.random()*1.6;e.strafe*=-1;
     if(Math.random()<.35){const c=coverPts[Math.floor(Math.random()*coverPts.length)];e.cover=c;e.coverT=2.5;}}
-  if(e.coverT>0&&e.cover){e.coverT-=dt;
+  const fire=zones.find(z=>z.type==="molotov"&&BABYLON.Vector3.Distance(sol.root.position,z.pos)<CP_GRENADES.molotov.radius+1.2);
+  if(fire){const away=sol.root.position.subtract(fire.pos);away.y=0;
+    move=away.length()>.1?away.normalize():dir.scale(-1);}
+  else if(e.coverT>0&&e.cover){e.coverT-=dt;
     const cp=new BABYLON.Vector3(e.cover[0],0,e.cover[1]).subtract(sol.root.position);cp.y=0;
     if(cp.length()>1.6)move=cp.normalize();
   }else if(dist>(e.boss?9:13))move=dir.clone();
@@ -746,7 +808,8 @@ engine.runRenderLoop(()=>{const now=performance.now();let dt=Math.min(.05,(now-l
     p.vel.y-=13*dt;p.m.position.addInPlace(p.vel.scale(dt));
     p.m.rotation.x+=dt*9;
     if(p.m.position.y<.12){p.m.position.y=.12;p.vel.y*=-.42;p.vel.x*=.7;p.vel.z*=.7;}
-    if(p.t<=0){detonate(p);projectiles.splice(i,1);}}
+    if(p.t<=0||(p.type==="molotov"&&p.m.position.y<=.16&&p.vel.y<0)){detonate(p);projectiles.splice(i,1);}}
+  updateZones(dt);
   for(let i=tracers.length-1;i>=0;i--){tracers[i].t-=dt;
     if(tracers[i].t<=0){tracers[i].m.dispose();tracers.splice(i,1);}}
   if(G.state==="fight"||G.state==="buy")drawRadar();
