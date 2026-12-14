@@ -49,7 +49,7 @@ summary{cursor:pointer;font-weight:700;color:#fff}
 .tbtn{position:absolute;width:62px;height:62px;border-radius:50%;background:rgba(10,16,28,.55);border:1px solid rgba(255,255,255,.45);color:#fff;font-weight:900;font-size:13px;pointer-events:auto;touch-action:none}
 .tbtn:active{background:rgba(255,210,63,.55)}
 #btnFire{right:24px;bottom:88px;width:86px;height:86px;font-size:16px;background:rgba(180,40,30,.55)}
-#btnJump{right:124px;bottom:70px}#btnKnife{right:196px;bottom:128px}#btnReload{right:36px;bottom:190px}#btnUse{right:118px;bottom:150px}#btnBuy{right:16px;top:110px;width:54px;height:54px}
+#btnJump{right:124px;bottom:70px}#btnPlant{right:196px;bottom:64px;background:rgba(180,120,20,.55)}#btnKnife{right:196px;bottom:128px}#btnReload{right:36px;bottom:190px}#btnUse{right:118px;bottom:150px}#btnBuy{right:16px;top:110px;width:54px;height:54px}
 .mpbox{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;align-items:center;margin:2px 0 4px}
 .mpbox input{background:rgba(8,12,22,.85);border:1px solid #456;border-radius:10px;color:#fff;padding:10px 12px;font-size:15px;width:150px;text-align:center}
 .mpbox button{background:#1a2742;color:#cfe3ff;border:1px solid #456;border-radius:10px;padding:10px 14px;font-size:14px;font-weight:700;cursor:pointer}
@@ -78,6 +78,7 @@ summary{cursor:pointer;font-weight:700;color:#fff}
   <button class="tbtn" id="btnReload">R</button>
   <button class="tbtn" id="btnUse">💣</button>
   <button class="tbtn" id="btnKnife">🔪</button>
+  <button class="tbtn" id="btnPlant">🧨</button>
   <button class="tbtn" id="btnBuy">BUY</button>
 </div>
 
@@ -104,7 +105,7 @@ summary{cursor:pointer;font-weight:700;color:#fff}
   <div id="meta" style="color:#ffd23f;font-weight:700"></div>
   <details>
     <summary>📖 Come si gioca / enciclopedia</summary>
-    <p><b>Round:</b> ogni round inizia con una fase buy (12 secondi, o premi B). Poi arrivano i soldati nemici: eliminali tutti per vincere il round. Ogni 5 round c'è un <b>boss</b> gigante con barra vita.</p>
+    <p><b>Round:</b> ogni round inizia con una fase buy (12 secondi, o premi B). Poi arrivano i soldati nemici: eliminali tutti per vincere il round, <b>oppure pianta la bomba</b> in un sito A/B (tieni premuto E, o 🧨 su touch, 3 secondi, +$300) e difendila 35 secondi: se esplode vinci (+$600), ma un nemico correrà a disinnescarla — uccidilo prima che finisca (6 secondi). Ogni 5 round c'è un <b>boss</b> gigante con barra vita.</p>
     <p><b>Economia CS:</b> parti con $800. Kill +$300, headshot $450, coltello (V, da vicino) $1500. Vittoria round +$1400, sconfitta (morte) fine run; se sopravvivi ma il tempo scade, bonus sconfitta crescente $900→$2100.</p>
     <p><b>Armi:</b> USP gratis, Desert Eagle $700, Nova a pompa $1050 (8 pallini, forte da vicino), MP5 $1200, P90 $2350 (50 colpi), AK-47 $2700, AWP $4750 (tasto destro / ADS per il mirino), Kevlar+elmo $1000, granata HE $300, flashbang $200, smoke $300 (blocca la vista dei nemici), molotov $400 (zona di fuoco). Tasti 1-7 per cambiare arma, V coltello (kill $1500), G lancia la granata selezionata, X la cambia.</p>
     <p><b>Roguelike:</b> a fine round scegli 1 upgrade su 3 (danno, velocità, vita, ricarica, vampirismo...). Si impilano. Alla morte guadagni Progresso Coins in base ai round superati.</p>
@@ -183,8 +184,13 @@ function cpDraftPick(rng,n){const pool=CP_UPGRADES.slice();const out=[];while(ou
 function cpRoomSlug(s){return (s||"").toLowerCase().replace(/[^a-z0-9-]/g,"").slice(0,24)||"progresso";}
 function cpNameClean(s){return (s||"").replace(/[<>&"']/g,"").trim().slice(0,16)||"Soldato";}
 function cpMpTopic(room,kind,id){return "juan-games/cp/"+cpRoomSlug(room)+"/"+kind+(id?"/"+id:"");}
+const CP_BOMB={plantTime:3,defuseTime:6,fuse:35,siteRadius:4.5,plantReward:300,explodeBonus:600};
+const CP_SITES={A:{x:-22,z:-22},B:{x:22,z:-22}};
+function cpInSite(x,z){for(const k in CP_SITES){const dx=x-CP_SITES[k].x,dz=z-CP_SITES[k].z;
+  if(dx*dx+dz*dz<=CP_BOMB.siteRadius*CP_BOMB.siteRadius)return k;}return null;}
+function cpBombBeep(tLeft){return tLeft>20?1:tLeft>10?.5:tLeft>5?.25:.12;}
 /*ENDPURE*/
-if(typeof module!=="undefined"&&module.exports){module.exports={CP_WEAPONS,CP_UPGRADES,cpKillReward,cpRoundBonus,cpDamage,cpEnemyCount,cpEnemyHp,cpCoins,cpDraftPick,cpEnemyHitScale,cpDamageAngle,CP_ENEMY_TYPES,cpEnemyType,cpShieldDamage,CP_KNIFE,cpPellets,cpFalloff,cpKnifeDamage};}
+if(typeof module!=="undefined"&&module.exports){module.exports={CP_WEAPONS,CP_UPGRADES,cpKillReward,cpRoundBonus,cpDamage,cpEnemyCount,cpEnemyHp,cpCoins,cpDraftPick,cpEnemyHitScale,cpDamageAngle,CP_ENEMY_TYPES,cpEnemyType,cpShieldDamage,CP_KNIFE,cpPellets,cpFalloff,cpKnifeDamage,CP_BOMB,CP_SITES,cpInSite,cpBombBeep};}
 </script>
 <script>
 "use strict";
@@ -658,6 +664,62 @@ function detonate(p){const pos=p.m.position.clone();p.m.dispose();
     if(pd<14){$("flashvin").style.opacity=Math.max(0,1-pd/14);
       setTimeout(()=>$("flashvin").style.opacity=0,900);}}}
 
+// ---------- bomba A/B: pianta, difendi, disinnesco nemico ----------
+const BOMB={planted:false,done:false,site:null,t:0,plantP:0,defuseP:0,defuser:null,mesh:null,led:null,light:null,beepT:0};
+function resetBomb(){if(BOMB.mesh)BOMB.mesh.dispose();if(BOMB.light)BOMB.light.dispose();
+  Object.assign(BOMB,{planted:false,done:false,site:null,t:0,plantP:0,defuseP:0,defuser:null,mesh:null,led:null,light:null,beepT:0});}
+function plantBomb(site){BOMB.planted=true;BOMB.site=site;BOMB.t=CP_BOMB.fuse;BOMB.plantP=0;
+  const g=new BABYLON.TransformNode("bomb",scene);g.position.set(player.pos.x,0,player.pos.z);
+  const body=BABYLON.MeshBuilder.CreateBox("bombBody",{width:.55,height:.35,depth:.4},scene);
+  body.parent=g;body.position.y=.18;body.material=mat("bombMat",.16,.17,.2);shadows.addShadowCaster(body);
+  const led=BABYLON.MeshBuilder.CreateSphere("bombLed",{diameter:.13,segments:8},scene);
+  led.parent=g;led.position.set(0,.42,0);led.material=mat("bombLed",1,.1,.1,{emissive:[1,.05,.05]});
+  const li=new BABYLON.PointLight("bombLight",new BABYLON.Vector3(player.pos.x,1,player.pos.z),scene);
+  li.diffuse=new BABYLON.Color3(1,.25,.15);li.intensity=0;li.range=9;
+  BOMB.mesh=g;BOMB.led=led;BOMB.light=li;
+  G.money+=CP_BOMB.plantReward;SFX.buy();
+  feed("🧨 BOMBA PIANTATA in "+site+" +$"+CP_BOMB.plantReward+" — difendila "+CP_BOMB.fuse+"s!");
+  objective("Difendi la bomba in "+site+"! Esplode tra "+CP_BOMB.fuse+"s — non farla disinnescare");
+  updateHUD();}
+function explodeBomb(){BOMB.planted=false;BOMB.done=true;
+  const pos=BOMB.mesh?BOMB.mesh.position.clone():player.pos.clone();
+  burst(pos.add(new BABYLON.Vector3(0,1,0)),[1,.55,.15],90,16,1.1,.8,-4);
+  burst(pos.add(new BABYLON.Vector3(0,2,0)),[.35,.35,.38],50,7,1.8,1.4,1.5);
+  SFX.boom();G.shake=1.4;G.money+=CP_BOMB.explodeBonus;
+  feed("💥 LA BOMBA È ESPLOSA +$"+CP_BOMB.explodeBonus);
+  if(BOMB.mesh)BOMB.mesh.dispose();if(BOMB.light)BOMB.light.dispose();BOMB.mesh=null;BOMB.light=null;
+  G.enemies.slice().forEach(e=>{if(e.hp>0)damageEnemy(e,99999,"body",e.sol.root.position);});
+  checkRoundEnd();}
+function updateBomb(dt){if(G.state!=="fight"||BOMB.done)return;
+  if(!BOMB.planted){
+    const site=cpInSite(player.pos.x,player.pos.z);
+    if(site&&keys["KeyE"]){BOMB.plantP+=dt;
+      objective("🧨 Piantando in "+site+"… "+Math.min(100,Math.round(BOMB.plantP/CP_BOMB.plantTime*100))+"% (tieni premuto E)");
+      if(BOMB.plantP>=CP_BOMB.plantTime)plantBomb(site);}
+    else{BOMB.plantP=Math.max(0,BOMB.plantP-dt*2);
+      if(site){BOMB.hint=true;objective("Sei nel sito "+site+": tieni premuto E per piantare la bomba 🧨 (o elimina tutti i nemici)");}
+      else if(BOMB.hint){BOMB.hint=false;objective("Elimina i nemici ("+G.enemies.filter(e=>e.hp>0).length+") o pianta la bomba in A/B (tieni E nel sito)");}}
+    return;}
+  BOMB.t-=dt;BOMB.beepT-=dt;
+  if(BOMB.beepT<=0){BOMB.beepT=cpBombBeep(BOMB.t);beep(BOMB.t<6?1560:1040,.07,"square",.09);
+    if(BOMB.light)BOMB.light.intensity=2.2;}
+  if(BOMB.light)BOMB.light.intensity=Math.max(0,BOMB.light.intensity-dt*9);
+  if(BOMB.led){const k=1+.5*Math.sin(G.time*(BOMB.t<6?22:9));BOMB.led.scaling.setAll(k);}
+  if(!BOMB.defuser||BOMB.defuser.hp<=0){BOMB.defuseP=0;
+    const alive=G.enemies.filter(e=>e.hp>0&&!e.boss);
+    BOMB.defuser=alive.length?alive.reduce((a,b)=>
+      BABYLON.Vector3.Distance(a.sol.root.position,BOMB.mesh.position)<
+      BABYLON.Vector3.Distance(b.sol.root.position,BOMB.mesh.position)?a:b):null;
+    if(BOMB.defuser)feed("⚠️ Un nemico corre a disinnescare la bomba!");}
+  if(BOMB.defuseP>0)objective("⚠️ STANNO DISINNESCANDO! "+Math.round(BOMB.defuseP/CP_BOMB.defuseTime*100)+"% — uccidi il disinnescatore! (esplode tra "+Math.ceil(BOMB.t)+"s)");
+  else if(Math.ceil(BOMB.t)!==BOMB.lastSec){BOMB.lastSec=Math.ceil(BOMB.t);
+    objective("Difendi la bomba in "+BOMB.site+"! Esplode tra "+Math.ceil(BOMB.t)+"s");}
+  if(BOMB.defuseP>=CP_BOMB.defuseTime){BOMB.planted=false;BOMB.done=true;
+    if(BOMB.mesh)BOMB.mesh.dispose();if(BOMB.light)BOMB.light.dispose();BOMB.mesh=null;BOMB.light=null;
+    feed("✂️ Bomba disinnescata! Elimina i nemici rimasti per vincere");
+    objective("Bomba disinnescata — elimina i nemici rimasti ("+G.enemies.filter(e=>e.hp>0).length+")");}
+  else if(BOMB.t<=0)explodeBomb();}
+
 // ---------- flow ----------
 function startRun(){mpConnect();clearEnemies();Object.assign(G,{state:"buy",round:0,money:800,hp:100,maxhp:100,armor:0,
     kills:0,lossStreak:0,weapons:{usp:true},weapon:"usp",ammo:{},grenades:{he:0,flash:0,smoke:0,molotov:0},grenadeSel:"he",upgrades:{}});
@@ -665,10 +727,10 @@ function startRun(){mpConnect();clearEnemies();Object.assign(G,{state:"buy",roun
   $("start").style.display="none";$("gameover").style.display="none";$("hud").style.display="block";
   if(isTouch)$("touch").style.display="block";
   nextRound();}
-function nextRound(){G.round++;clearEnemies();clearZones();G.state="buy";G.phaseT=12;
+function nextRound(){G.round++;clearEnemies();clearZones();resetBomb();G.state="buy";G.phaseT=12;
   player.pos.set(0,0,26);player.yaw=0;player.pitch=0;
   G.hp=Math.min(G.maxhp,G.hp+20);
-  objective("Round "+G.round+" — compra armi (B), poi elimina i nemici");
+  objective("Round "+G.round+" — compra armi (B), poi elimina i nemici o pianta la bomba in A/B");
   openBuy();updateHUD();}
 function startFight(){closeBuy();G.state="fight";
   const bossRound=G.round%5===0;
@@ -676,7 +738,7 @@ function startFight(){closeBuy();G.state="fight";
   for(let i=0;i<n;i++)spawnEnemy(i,false);
   if(bossRound){const b=spawnEnemy(0,true);$("bossbar").style.display="block";
     $("bossname").textContent="👹 BOSS DEL ROUND "+G.round;$("bossfill").style.width="100%";}
-  objective(bossRound?"Elimina il BOSS e la sua scorta!":"Elimina tutti i nemici ("+G.enemies.length+")");
+  objective(bossRound?"Elimina il BOSS e la sua scorta!":"Elimina i nemici ("+G.enemies.length+") o pianta la bomba in A/B (tieni E nel sito)");
   feed("⚔️ Round "+G.round+" — "+G.enemies.length+" nemici");
   const mix={};G.enemies.forEach(e=>{if(e.kind!=="grunt"&&!e.boss)mix[e.kind]=(mix[e.kind]||0)+1;});
   const mixTxt=Object.keys(mix).map(k=>CP_ENEMY_TYPES[k].ico+" "+CP_ENEMY_TYPES[k].name+" ×"+mix[k]).join(" · ");
@@ -784,6 +846,8 @@ function bindTouch(){isTouch=true;
   $("btnReload").addEventListener("touchstart",e=>{e.preventDefault();reload();},{passive:false});
   $("btnUse").addEventListener("touchstart",e=>{e.preventDefault();throwGrenade();},{passive:false});
   $("btnKnife").addEventListener("touchstart",e=>{e.preventDefault();knifeAttack();},{passive:false});
+  $("btnPlant").addEventListener("touchstart",e=>{e.preventDefault();keys["KeyE"]=true;},{passive:false});
+  $("btnPlant").addEventListener("touchend",()=>keys["KeyE"]=false);
   $("btnBuy").addEventListener("touchstart",e=>{e.preventDefault();
     if(G.state==="buy"){$("buypanel").style.display=$("buypanel").style.display==="block"?"none":"block";renderShop();}},{passive:false});
 }
@@ -799,20 +863,26 @@ function updateEnemy(e,dt){const sol=e.sol;
   const sees=dist<55&&losClear(eye,pEye)&&!(e.blindT>0)&&!smokeBlocksVision(eye,pEye);
   if(e.blindT>0)e.blindT-=dt;
   let move=new BABYLON.Vector3(),speedNow=0;
+  const isDefuser=BOMB.planted&&BOMB.defuser===e&&BOMB.mesh;
+  if(isDefuser){const toBomb=BOMB.mesh.position.subtract(sol.root.position);toBomb.y=0;
+    if(toBomb.length()>1.7)move=toBomb.normalize();
+    else{BOMB.defuseP+=dt;animateSoldier(sol,dt,0,false);
+      sol.root.rotation.y=Math.atan2(toBomb.x,toBomb.z);return;}}
   e.strafeT-=dt;if(e.strafeT<=0){e.strafeT=1.2+Math.random()*1.6;e.strafe*=-1;
     if(Math.random()<.35){const c=coverPts[Math.floor(Math.random()*coverPts.length)];e.cover=c;e.coverT=2.5;}}
   const T=CP_ENEMY_TYPES[e.kind||"grunt"];
-  const fire=zones.find(z=>z.type==="molotov"&&BABYLON.Vector3.Distance(sol.root.position,z.pos)<CP_GRENADES.molotov.radius+1.2);
+  const fire=isDefuser?null:zones.find(z=>z.type==="molotov"&&BABYLON.Vector3.Distance(sol.root.position,z.pos)<CP_GRENADES.molotov.radius+1.2);
   if(fire){const away=sol.root.position.subtract(fire.pos);away.y=0;
     move=away.length()>.1?away.normalize():dir.scale(-1);}
+  else if(isDefuser){}
   else if(e.coverT>0&&e.cover&&e.kind!=="rusher"&&e.kind!=="shield"){e.coverT-=dt;
     const cp=new BABYLON.Vector3(e.cover[0],0,e.cover[1]).subtract(sol.root.position);cp.y=0;
     if(cp.length()>1.6)move=cp.normalize();
   }else if(dist>T.preferred+1.5)move=dir.clone();
   else if(dist<T.preferred-2.5)move=dir.scale(-.8);
-  if(sees&&dist<26&&e.kind!=="shield"){const side=new BABYLON.Vector3(-dir.z,0,dir.x).scale(e.strafe*(e.kind==="rusher"?.3:.55));
+  if(sees&&dist<26&&e.kind!=="shield"&&!isDefuser){const side=new BABYLON.Vector3(-dir.z,0,dir.x).scale(e.strafe*(e.kind==="rusher"?.3:.55));
     move=move.add(side);}
-  if(move.length()>.01){move.normalize();speedNow=e.speed*(e.blindT>0?.35:1);
+  if(move.length()>.01){move.normalize();speedNow=e.speed*(e.blindT>0?.35:1)*(isDefuser?1.25:1);
     sol.root.position.addInPlace(move.scale(speedNow*dt));
     collideXZ(sol.root.position,.5,0);}
   const targetYaw=Math.atan2(dir.x,dir.z);
@@ -940,6 +1010,7 @@ function drawRadar(){const c=$("radar").getContext("2d");c.clearRect(0,0,104,104
     if(Math.hypot(rx,rz)>49)return;
     c.fillStyle=color;c.beginPath();c.arc(52+rx,52+rz,r,0,7);c.fill();}
   plot(-22,-22,"#ffa028",4);plot(22,-22,"#4da3ff",4);
+  if(BOMB.planted&&BOMB.mesh)plot(BOMB.mesh.position.x,BOMB.mesh.position.z,Math.sin(G.time*10)>0?"#ff2020":"#ffffff",4.6);
   G.enemies.forEach(e=>{if(e.hp>0)plot(e.sol.root.position.x,e.sol.root.position.z,CP_ENEMY_TYPES[e.kind||"grunt"].color,e.boss?5:e.kind==="shield"?4.4:3.4);});
   Object.values(MP.remotes).forEach(r=>{if(r.hp>0)plot(r.sol.root.position.x,r.sol.root.position.z,"#4dd8ff",4);});
   c.fillStyle="#fff";c.beginPath();c.moveTo(52,44);c.lineTo(47,58);c.lineTo(57,58);c.closePath();c.fill();}
@@ -1004,7 +1075,7 @@ engine.runRenderLoop(()=>{const now=performance.now();let dt=Math.min(.05,(now-l
     p.m.rotation.x+=dt*9;
     if(p.m.position.y<.12){p.m.position.y=.12;p.vel.y*=-.42;p.vel.x*=.7;p.vel.z*=.7;}
     if(p.t<=0||(p.type==="molotov"&&p.m.position.y<=.16&&p.vel.y<0)){detonate(p);projectiles.splice(i,1);}}
-  updateZones(dt);
+  updateZones(dt);updateBomb(dt);
   for(let i=tracers.length-1;i>=0;i--){tracers[i].t-=dt;
     if(tracers[i].t<=0){tracers[i].m.dispose();tracers.splice(i,1);}}
   if(G.state==="fight"||G.state==="buy")drawRadar();
