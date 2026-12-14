@@ -122,7 +122,7 @@ summary{cursor:pointer;font-weight:700;color:#fff}
     <p><b>Round:</b> ogni round inizia con una fase buy (12 secondi, o premi B). Poi arrivano i soldati nemici: eliminali tutti per vincere il round, <b>oppure pianta la bomba</b> in un sito A/B (tieni premuto E, o 🧨 su touch, 3 secondi, +$300) e difendila 35 secondi: se esplode vinci (+$600), ma un nemico correrà a disinnescarla — uccidilo prima che finisca (6 secondi). Ogni 5 round c'è un <b>boss</b> gigante con barra vita: da vicino carica uno <b>SLAM</b> (cerchio rosso a terra: salta o allontanati!) e sotto il 35% di vita va in <b>enrage</b> — più veloce, raffiche più fitte e chiama 2 rusher. Ogni 5 round cambia lo <b>stage</b>: giorno, tramonto, notte neon, tempesta.</p>
     <p><b>Economia CS:</b> parti con $800. Kill +$300, headshot $450, coltello (V, da vicino) $1500. Vittoria round +$1400, sconfitta (morte) fine run; se sopravvivi ma il tempo scade, bonus sconfitta crescente $900→$2100.</p>
     <p><b>Armi:</b> USP gratis, Desert Eagle $700, Nova a pompa $1050 (8 pallini, forte da vicino), MP5 $1200, P90 $2350 (50 colpi), AK-47 $2700, AWP $4750 (tasto destro / ADS per il mirino), Kevlar+elmo $1000, granata HE $300, flashbang $200, smoke $300 (blocca la vista dei nemici), molotov $400 (zona di fuoco). Tasti 1-7 per cambiare arma, V coltello (kill $1500), G lancia la granata selezionata, X la cambia.</p>
-    <p><b>Roguelike:</b> a fine round scegli 1 upgrade su 3 (danno, velocità, vita, ricarica, vampirismo, <b>drone familiare</b> 🛸 che ti orbita sopra la testa e spara da solo ai nemici in vista, fino a 3). Si impilano. Alla morte guadagni Progresso Coins in base ai round superati.</p>
+    <p><b>Roguelike:</b> a fine round scegli 1 upgrade su 3 (danno, velocità, vita, ricarica, vampirismo, <b>drone familiare</b> 🛸 che ti orbita sopra la testa e spara da solo ai nemici in vista, fino a 3). Si impilano. <b>Sinergie 🔗:</b> coppie di upgrade sbloccano bonus extra (livello = il più basso dei due, max 3): 🌧️ Pioggia di piombo (danni+caricatori), 🔭 Cecchino nato (danni+critico), 🩸 Sanguisuga (vampirismo+vita), 🧱 Muro vivente (armatura+vita), 🌪️ Tempesta (velocità+ricarica), 🐝 Sciame (drone+caricatori). La carta del draft te le segnala in verde prima di scegliere. Alla morte guadagni Progresso Coins in base ai round superati.</p>
     <p><b>Siti A/B:</b> le zone segnate in arena sono i punti caldi: i nemici avanzano da lì e cercano coperture. I barili rossi esplodono.</p>
     <p><b>Multiplayer:</b> scrivi nome e stanza (o apri il link invito di un amico): vi vedete come soldati animati con nome sopra la testa, puntini azzurri sul radar, e potete spararvi (PvP). I bot e i round restano personali: ognuno combatte la sua run nella stessa arena.</p>
     <p><b>Elite ✨:</b> dal round 3, circa 1 nemico su 5 è un ELITE viola (punto viola sul radar) con un affisso: <b>corazzato</b> (+80% vita, grigio-blu), <b>veloce</b> (+45% velocità, strisce gialle), <b>vampirico</b> (si cura colpindoti, nucleo rosso) o <b>esplosivo</b> (barilotto rosso: uccidilo e allontanati, esplode dopo ~0,6s). Elite = reward doppia.</p>
@@ -130,7 +130,7 @@ summary{cursor:pointer;font-weight:700;color:#fff}
     <p><b>Ostaggio 🙋:</b> ogni 3 round (dal 3) un civile in arancione aspetta a mani in alto vicino ad A o B (punto bianco sul radar): avvicinati e premi <b>E</b> (o 🧨) per liberarlo, poi scortalo fino all'anello verde a sud (punto verde sul radar): <b>+$800</b> e +30 vita. Se finisci il round prima, niente ricompensa ma nessuna penalità.</p>
     <p><b>Movimento 🛝:</b> mentre corri (Shift) premi <b>C</b> per la <b>scivolata</b>: sfrecci in avanti basso, con polvere e camera inclinata — puoi sparare mentre scivoli e saltare per uscirne con slancio. Con <b>Q/F</b> ti <b>sporgi</b> da dietro le coperture (lean): la camera si sposta di lato, utile per sbirciare senza esporti tutto. Su touch: pulsante 🛝 per scivolare, ◀ ▶ per sporgerti. In multiplayer gli altri vedono scivolata e lean sul tuo soldato.</p>
     <p><b>Altare del Patto ⚖️:</b> ai round 2, 6, 10… durante la buy appare un altare (punto viola-bianco sul radar, a sud-est dello spawn): chiudi il buy (B), avvicinati e premi <b>E</b> (o 🧨) per scegliere tra un <b>patto del diavolo</b> 😈 e uno <b>dell'angelo</b> 👼 — entrambi danno un bonus forte ma con un prezzo permanente (vita, velocità, danni o soldi). Puoi anche lasciar stare. Il timer buy si ferma mentre scegli.</p>
-    <p><b>Motore:</b> Babylon.js, modelli e animazioni procedurali, ombre dinamiche. Versione 15 del remake.</p>
+    <p><b>Motore:</b> Babylon.js, modelli e animazioni procedurali, ombre dinamiche. Versione 16 del remake.</p>
   </details>
 </div>
 
@@ -280,8 +280,29 @@ function cpPactTotals(counts){const t={dmg:1,speed:1,taken:1,crit:0};
   CP_PACTS.forEach(x=>{const n=(counts&&counts[x.id])||0;
     t.dmg*=Math.pow(x.dmg,n);t.speed*=Math.pow(x.speed,n);t.taken*=Math.pow(x.taken,n);t.crit+=x.crit*n;});
   return t;}
+const CP_SYNERGIES=[
+ {id:"piombo",ico:"🌧️",name:"Pioggia di piombo",a:"dmg",b:"mag",desc:"+10% danni per livello"},
+ {id:"cecchino",ico:"🔭",name:"Cecchino nato",a:"dmg",b:"crit",desc:"+5% critico per livello"},
+ {id:"sanguisuga",ico:"🩸",name:"Sanguisuga",a:"vamp",b:"hp",desc:"+4 vita a kill per livello"},
+ {id:"muro",ico:"🧱",name:"Muro vivente",a:"armor",b:"hp",desc:"-10% danni subiti per livello"},
+ {id:"tempesta",ico:"🌪️",name:"Tempesta",a:"speed",b:"reload",desc:"+5% velocità e ricarica -10% per livello"},
+ {id:"sciame",ico:"🐝",name:"Sciame",a:"drone",b:"mag",desc:"droni +50% danni per livello"}];
+function cpSynergyLevel(counts,syn){return Math.max(0,Math.min(3,Math.min((counts&&counts[syn.a])||0,(counts&&counts[syn.b])||0)));}
+function cpSynergyTotals(counts){const t={dmg:1,speed:1,taken:1,crit:0,reload:1,vampHeal:0,droneDmg:1,active:[]};
+  CP_SYNERGIES.forEach(syn=>{const lvl=cpSynergyLevel(counts,syn);if(!lvl)return;
+    t.active.push({id:syn.id,ico:syn.ico,name:syn.name,level:lvl});
+    if(syn.id==="piombo")t.dmg*=Math.pow(1.10,lvl);
+    if(syn.id==="cecchino")t.crit+=.05*lvl;
+    if(syn.id==="sanguisuga")t.vampHeal+=4*lvl;
+    if(syn.id==="muro")t.taken*=Math.pow(.90,lvl);
+    if(syn.id==="tempesta"){t.speed*=Math.pow(1.05,lvl);t.reload*=Math.pow(.90,lvl);}
+    if(syn.id==="sciame")t.droneDmg*=Math.pow(1.5,lvl);});
+  return t;}
+function cpSynergyGain(counts,upgradeId){const before=cpSynergyTotals(counts).active;
+  const afterCounts=Object.assign({},counts);afterCounts[upgradeId]=(afterCounts[upgradeId]||0)+1;
+  return cpSynergyTotals(afterCounts).active.filter(x=>{const b=before.find(y=>y.id===x.id);return !b||x.level>b.level;});}
 /*ENDPURE*/
-if(typeof module!=="undefined"&&module.exports){module.exports={CP_WEAPONS,CP_UPGRADES,cpKillReward,cpRoundBonus,cpDamage,cpEnemyCount,cpEnemyHp,cpCoins,cpDraftPick,cpEnemyHitScale,cpDamageAngle,CP_ENEMY_TYPES,cpEnemyType,cpShieldDamage,CP_KNIFE,cpPellets,cpFalloff,cpKnifeDamage,CP_BOMB,CP_SITES,cpInSite,cpBombBeep,CP_BOSS,cpBossPhase,cpSlamDamage,CP_DRONE,cpDroneCount,cpDroneDamage,cpDroneInterval,CP_ELITE,cpEliteAffix,cpEliteHp,cpEliteSpeed,cpEliteReward,cpVampHeal,cpExplosiveDamage,CP_CHEST,cpChestReward,CP_STAGES,cpStageForRound,CP_HOSTAGE,cpHostageRound,cpHostageState,CP_PERF,cpPerfScale,cpPerfNextTier,cpParticleCount,cpPerfStartTier,CP_MOVE,cpSlideCanStart,cpSlideSpeedAt,cpLeanTarget,CP_PACT,CP_PACTS,cpPactRound,cpPactOffer,cpPactTotals};}
+if(typeof module!=="undefined"&&module.exports){module.exports={CP_WEAPONS,CP_UPGRADES,cpKillReward,cpRoundBonus,cpDamage,cpEnemyCount,cpEnemyHp,cpCoins,cpDraftPick,cpEnemyHitScale,cpDamageAngle,CP_ENEMY_TYPES,cpEnemyType,cpShieldDamage,CP_KNIFE,cpPellets,cpFalloff,cpKnifeDamage,CP_BOMB,CP_SITES,cpInSite,cpBombBeep,CP_BOSS,cpBossPhase,cpSlamDamage,CP_DRONE,cpDroneCount,cpDroneDamage,cpDroneInterval,CP_ELITE,cpEliteAffix,cpEliteHp,cpEliteSpeed,cpEliteReward,cpVampHeal,cpExplosiveDamage,CP_CHEST,cpChestReward,CP_STAGES,cpStageForRound,CP_HOSTAGE,cpHostageRound,cpHostageState,CP_PERF,cpPerfScale,cpPerfNextTier,cpParticleCount,cpPerfStartTier,CP_MOVE,cpSlideCanStart,cpSlideSpeedAt,cpLeanTarget,CP_PACT,CP_PACTS,cpPactRound,cpPactOffer,cpPactTotals,CP_SYNERGIES,cpSynergyLevel,cpSynergyTotals,cpSynergyGain};}
 </script>
 <script>
 "use strict";
@@ -599,6 +620,7 @@ $("meta").textContent="🪙 Progresso Coins: "+meta.coins+(meta.best?" · 🏆 R
 const player={pos:new BABYLON.Vector3(0,0,26),vel:new BABYLON.Vector3(),yaw:0,pitch:0,
   grounded:true,crouch:false,eye:1.62,bob:0,lastShot:0,reloading:0,ads:false,switchT:0,slideT:0,slideCd:0,slideDir:new BABYLON.Vector3(0,0,-1),lean:0,dustT:0};
 function up(id){return G.upgrades[id]||0;}
+function syn(){return cpSynergyTotals(G.upgrades);}
 function magSize(w){return Math.round(CP_WEAPONS[w].mag*(1+.4*up("mag")));}
 function feed(txt){const f=$("feed");const d=document.createElement("div");d.textContent=txt;f.prepend(d);
   while(f.children.length>5)f.lastChild.remove();setTimeout(()=>{if(d.parentNode)d.remove();},4200);}
@@ -608,7 +630,7 @@ function updateHUD(){$("hp").textContent="❤️ "+Math.max(0,Math.ceil(G.hp));
   $("money").textContent="$"+G.money;
   $("roundinfo").textContent="· Round "+G.round+(G.state==="fight"?" · 👹 "+G.enemies.filter(e=>e.hp>0).length+" nemici":"");
   const gTot=Object.values(G.grenades).reduce((a,b)=>a+b,0);
-  $("weaponname").textContent=CP_WEAPONS[G.weapon].name+(up("drone")?" · 🛸×"+cpDroneCount(up("drone")):"")+(gTot>0?" · "+CP_GRENADES[G.grenadeSel].ico+CP_GRENADES[G.grenadeSel].name+" ×"+G.grenades[G.grenadeSel]+" (G/X)":"");
+  $("weaponname").textContent=CP_WEAPONS[G.weapon].name+(up("drone")?" · 🛸×"+cpDroneCount(up("drone")):"")+(syn().active.length?" · 🔗"+syn().active.map(x=>x.ico+x.level).join(""):"")+(gTot>0?" · "+CP_GRENADES[G.grenadeSel].ico+CP_GRENADES[G.grenadeSel].name+" ×"+G.grenades[G.grenadeSel]+" (G/X)":"");
   $("btnUse").textContent=gTot>0?CP_GRENADES[G.grenadeSel].ico:"💣";
   $("ammocount").textContent=(G.ammo[G.weapon]??magSize(G.weapon))+" / ∞";}
 
@@ -689,7 +711,7 @@ function damageEnemy(e,dmg,zone,point){if(e.hp<=0)return;
     const reward=cpEliteReward(baseReward,zone,e.affix);G.money+=reward;
     const eliteTxt=e.affix?"ELITE "+e.affix+" eliminato ":"";
     feed((zone==="knife"?"🔪 COLTELLATA ":zone==="head"?"🎯 HEADSHOT ":T.ico+" "+T.name+" eliminato ")+eliteTxt+"+$"+reward);SFX.kill();
-    if(up("vamp"))G.hp=Math.min(G.maxhp,G.hp+3*up("vamp"));
+    if(up("vamp"))G.hp=Math.min(G.maxhp,G.hp+3*up("vamp")+syn().vampHeal);
     burst(e.sol.root.position.add(new BABYLON.Vector3(0,1.2,0)),[1,.6,.2],26,3.4,.7,.22);
     if(e.affix==="esplosivo"&&!e.burstPending){e.burstPending=true;
       feed("💣 ELITE esplosivo! Allontanati!");
@@ -746,7 +768,7 @@ function updateDrones(dt){if(!drones.length)return;const lvl=up("drone");
     d.root.rotation.y=Math.atan2(to.x-from.x,to.z-from.z);
     tracer(from,to,[.25,.9,1]);burst(from,[.3,.9,1],5,1.6,.25,.14,0);
     beep(1650,.05,"square",.035,-500);
-    damageEnemy(best,cpDroneDamage(lvl),"body",to);});}
+    damageEnemy(best,Math.round(cpDroneDamage(lvl)*syn().droneDmg),"body",to);});}
 function explodeBarrel(b){if(b.metadata.dead)return;b.metadata.dead=true;
   const p=b.position.clone();SFX.boom();G.shake=Math.min(.6,G.shake+.35);
   burst(p,[1,.55,.15],60,7,.8,.5,-2);burst(p,[.4,.4,.45],30,4,1.2,.6,1);
@@ -760,7 +782,7 @@ function explodeBarrel(b){if(b.metadata.dead)return;b.metadata.dead=true;
 function hurtPlayer(dmg,from,affix){if((G.state!=="fight"&&G.state!=="buy")||G.hp<=0)return;
   if(from){const dd=$("dmgdir");dd.style.transform="rotate("+cpDamageAngle(player.yaw,from.x-player.pos.x,from.z-player.pos.z)+"deg)";
     dd.style.opacity=1;clearTimeout(dd._t);dd._t=setTimeout(()=>dd.style.opacity=0,700);}
-  dmg*=Math.pow(.9,up("armor"))*cpPactTotals(G.pacts).taken;
+  dmg*=Math.pow(.9,up("armor"))*cpPactTotals(G.pacts).taken*syn().taken;
   if(G.armor>0){const absorbed=Math.min(G.armor,dmg*.55);G.armor-=absorbed;dmg-=absorbed;}
   G.hp-=dmg;G.shake=Math.min(.5,G.shake+.18);SFX.hurt();
   const heal=cpVampHeal(dmg,affix);
@@ -790,10 +812,10 @@ function shoot(){if(G.state!=="fight"&&G.state!=="buy")return;
     const end=hit&&hit.hit?hit.pickedPoint:from.add(dir.scale(w.range));
     tracer(muzzleWorld,end,[1,.85,.4]);
     if(hit&&hit.hit){const md=hit.pickedMesh.metadata;
-      if(md&&md.enemy){const crit=Math.random()<(.1*up("crit")+cpPactTotals(G.pacts).crit);
-        damageEnemy(md.enemy,cpDamage(w.dmg,md.zone,crit,Math.pow(1.15,up("dmg"))*cpPactTotals(G.pacts).dmg*cpFalloff(G.weapon,hit.distance)),md.zone,hit.pickedPoint);}
-      else if(md&&md.remote){const crit=Math.random()<(.1*up("crit")+cpPactTotals(G.pacts).crit);
-        mpHit(md.remote,cpDamage(w.dmg,md.zone,crit,Math.pow(1.15,up("dmg"))*cpPactTotals(G.pacts).dmg*cpFalloff(G.weapon,hit.distance)),md.zone,hit.pickedPoint);}
+      if(md&&md.enemy){const crit=Math.random()<(.1*up("crit")+cpPactTotals(G.pacts).crit+syn().crit);
+        damageEnemy(md.enemy,cpDamage(w.dmg,md.zone,crit,Math.pow(1.15,up("dmg"))*cpPactTotals(G.pacts).dmg*syn().dmg*cpFalloff(G.weapon,hit.distance)),md.zone,hit.pickedPoint);}
+      else if(md&&md.remote){const crit=Math.random()<(.1*up("crit")+cpPactTotals(G.pacts).crit+syn().crit);
+        mpHit(md.remote,cpDamage(w.dmg,md.zone,crit,Math.pow(1.15,up("dmg"))*cpPactTotals(G.pacts).dmg*syn().dmg*cpFalloff(G.weapon,hit.distance)),md.zone,hit.pickedPoint);}
       else if(md&&md.barrel){hit.pickedMesh.metadata.hp-=w.dmg;
         burst(hit.pickedPoint,[1,.6,.2],8,2,.4,.18);
         if(hit.pickedMesh.metadata.hp<=0)explodeBarrel(hit.pickedMesh);}
@@ -814,13 +836,13 @@ function knifeAttack(){if(G.state!=="fight"&&G.state!=="buy")return;
     const d=Math.hypot(dx,dz);
     if(d<bestD&&(dx*fx+dz*fz)/(d||1)>.45){best={remote:r};bestD=d;}});
   if(best&&best.remote){SFX.knifeHit();
-    mpHit(best.remote,cpKnifeDamage(Math.pow(1.15,up("dmg"))*cpPactTotals(G.pacts).dmg),"knife",
+    mpHit(best.remote,cpKnifeDamage(Math.pow(1.15,up("dmg"))*cpPactTotals(G.pacts).dmg*syn().dmg),"knife",
       best.remote.sol.root.position.add(new BABYLON.Vector3(0,1.25,0)));}
   else if(best){SFX.knifeHit();
-    damageEnemy(best,cpKnifeDamage(Math.pow(1.15,up("dmg"))*cpPactTotals(G.pacts).dmg),"knife",
+    damageEnemy(best,cpKnifeDamage(Math.pow(1.15,up("dmg"))*cpPactTotals(G.pacts).dmg*syn().dmg),"knife",
       best.sol.root.position.add(new BABYLON.Vector3(0,1.25,0)));}}
 function reload(){const w=G.weapon;if(player.reloading>0||(G.ammo[w]??magSize(w))>=magSize(w))return;
-  player.reloading=CP_WEAPONS[w].reload*Math.pow(.82,up("reload"));vmReload=1;SFX.reload();}
+  player.reloading=CP_WEAPONS[w].reload*Math.pow(.82,up("reload"))*syn().reload;vmReload=1;SFX.reload();}
 function switchWeapon(w){if(!G.weapons[w]||G.weapon===w)return;G.weapon=w;player.switchT=.35;player.reloading=0;
   buildViewmodel(w);beep(620,.05,"square",.06);updateHUD();}
 const projectiles=[],zones=[];
@@ -922,7 +944,8 @@ function spawnChest(){clearChest(false);
 function clearChest(hideHint){if(CHEST.root)CHEST.root.dispose();if(CHEST.light)CHEST.light.dispose();
   Object.assign(CHEST,{root:null,lidPivot:null,light:null,active:false,opening:false,t:0,fxT:0});
   if(hideHint!==false)$("interact").style.display="none";}
-function applyUpgrade(u){G.upgrades[u.id]=up(u.id)+1;
+function applyUpgrade(u){const gain=cpSynergyGain(G.upgrades,u.id);G.upgrades[u.id]=up(u.id)+1;
+  gain.forEach(x=>{feed("🔗 SINERGIA "+x.ico+" "+x.name+" lv."+x.level+"!");beep(1180,.16,"sine",.12,320);});
   if(u.id==="hp"){G.maxhp+=25;G.hp=Math.min(G.maxhp,G.hp+25);}
   if(u.id==="armor")G.armor+=40;
   if(u.id==="drone"){syncDrones();feed("🛸 Drone familiare attivo ×"+cpDroneCount(up("drone"))+" — spara da solo ai nemici in vista");}
@@ -1161,7 +1184,8 @@ function checkRoundEnd(){if(G.state!=="fight")return;
     const picks=cpDraftPick(Math.random,3);
     $("draftgrid").innerHTML="";
     picks.forEach(u=>{const b=document.createElement("button");b.className="card";
-      b.innerHTML="<div class='ico'>"+u.ico+"</div><b>"+u.name+"</b><small>"+u.desc+(up(u.id)?"<br>Livello attuale: "+up(u.id):"")+"</small>";
+      const gain=cpSynergyGain(G.upgrades,u.id);
+      b.innerHTML="<div class='ico'>"+u.ico+"</div><b>"+u.name+"</b><small>"+u.desc+(up(u.id)?"<br>Livello attuale: "+up(u.id):"")+(gain.length?"<br><b style='color:#7CFC9A'>🔗 "+gain.map(x=>x.ico+" "+x.name+" lv."+x.level).join(" · ")+"</b>":"")+"</small>";
       b.onclick=()=>{applyUpgrade(u);
         $("draftpanel").style.display="none";
         nextRound();};
@@ -1479,7 +1503,7 @@ engine.runRenderLoop(()=>{const now=performance.now();const rawDt=(now-last)/100
       burst(player.pos.add(new BABYLON.Vector3(0,.18,0)),[.78,.7,.56],5,1.4,.55,.34,1);}}
   player.crouch=(!!keys["KeyC"]||!!keys["ControlLeft"])&&!sliding;
   const sprint=(keys["ShiftLeft"]||keys["ShiftRight"])&&!sliding;
-  const baseSpeed=(player.crouch?2.6:sprint?8.2:5.6)*Math.pow(1.08,up("speed"))*cpPactTotals(G.pacts).speed;
+  const baseSpeed=(player.crouch?2.6:sprint?8.2:5.6)*Math.pow(1.08,up("speed"))*cpPactTotals(G.pacts).speed*syn().speed;
   let ix=0,iz=0;
   if(playing){if(keys["KeyW"])iz+=1;if(keys["KeyS"])iz-=1;if(keys["KeyA"])ix-=1;if(keys["KeyD"])ix+=1;
     ix+=joyVec.x;iz-=joyVec.y;}
@@ -1489,7 +1513,7 @@ engine.runRenderLoop(()=>{const now=performance.now();const rawDt=(now-last)/100
   const accel=player.grounded?14:3.5;
   player.vel.x+=(wish.x*baseSpeed-player.vel.x)*Math.min(1,dt*accel);
   player.vel.z+=(wish.z*baseSpeed-player.vel.z)*Math.min(1,dt*accel);
-  if(sliding&&player.grounded){const ss=cpSlideSpeedAt(player.slideT)*Math.pow(1.08,up("speed"))*cpPactTotals(G.pacts).speed;
+  if(sliding&&player.grounded){const ss=cpSlideSpeedAt(player.slideT)*Math.pow(1.08,up("speed"))*cpPactTotals(G.pacts).speed*syn().speed;
     player.vel.x=player.slideDir.x*ss;player.vel.z=player.slideDir.z*ss;}
   if(playing&&keys["Space"]&&player.grounded){player.vel.y=6.4;player.grounded=false;if(sliding){player.slideT=0;player.vel.x*=1.12;player.vel.z*=1.12;}}
   player.vel.y-=17*dt;
