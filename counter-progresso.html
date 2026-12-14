@@ -202,7 +202,8 @@ summary{cursor:pointer;font-weight:700;color:#fff}
     <p><b>Pausa e impostazioni ⏸⚙️:</b> premi <b>P</b> o <b>Esc</b> (sul telefono il pulsante ⏸) per mettere in <b>pausa vera</b>: nemici, timer e bomba si fermano e nessuno può farti danno. Dal pannello regoli <b>sensibilità della mira</b>, <b>volume</b>, <b>campo visivo (FOV)</b>, <b>tremore dello schermo</b> e <b>mira invertita</b> — tutto salvato sul dispositivo, vale subito e resta per le prossime run. Da lì puoi anche <b>ricominciare la run</b> o tornare al <b>menu</b>. Le stesse impostazioni sono nel menu iniziale (⚙️). Se perdi il blocco del mouse in combattimento, il gioco va in pausa da solo.</p>
     <p><b>Jetpack 🚀:</b> nel buy costa <b>$2000</b> e resta tuo per tutta la run. Salta e <b>tieni premuto Spazio</b> (sul telefono tieni premuto ⬆) per volare: le fiamme ti spingono in alto e in aria ti muovi meglio, perfetto per salire sui tetti, scavalcare le coperture e piombare sui nemici. Il <b>carburante</b> (🚀 in HUD) dura ~3 secondi di spinta piena e si ricarica da solo a terra (piano anche in aria, dopo una breve pausa); a una certa altezza il motore taglia, e se finisce il carburante in alto… cadi. Atterraggi duri = nuvola di polvere, niente danni, ma sei scoperto: occhio ai cecchini, in volo sei un bersaglio facile.</p>
     <p><b>Granata Crio ❄️:</b> nel buy costa <b>$350</b> (G per lanciarla, X per cambiarla). Esplode in una nuvola gelata: i nemici nel raggio restano <b>congelati sul posto</b> fino a ~2,6 secondi (il boss molto meno, è grosso) — non si muovono e non sparano, è il momento per le headshot. Poi restano <b>rallentati</b> per qualche secondo, e a terra rimane una <b>zona di ghiaccio con cristalli</b> per 5 secondi: chi ci sta dentro (nemici o tu!) si muove a meno di metà velocità. Occhio a non congelarti da solo, e al kamikaze: congelato non esplode finché non si scongela.</p>
-    <p><b>Motore:</b> Babylon.js, modelli e animazioni procedurali, ombre dinamiche. Versione 49 del remake.</p>
+    <p><b>Fucile Tesla ⚡:</b> nel buy costa <b>$2600</b> (si seleziona ciclando le armi con <b>🔀</b> sul telefono, i tasti numerici sono finiti): spara un <b>fulmine vero</b> che colpisce il nemico mirato entro 26 metri e poi <b>salta da solo</b> al nemico più vicino, fino a <b>5 nemici</b> in catena — ogni salto fa un po' meno danno, ma tutti restano <b>storditi</b> quasi mezzo secondo (il boss molto meno) con scintille azzurre addosso. Le coperture bloccano il primo fulmine e anche i salti: se i nemici sono sparpagliati o dietro i muri, la catena si spezza. Perfetto contro rusher in gruppo, kamikaze (stordito = miccia ferma) e Fantasma (lo stordimento lo rivela). 8 cariche, poi ricarica.</p>
+    <p><b>Motore:</b> Babylon.js, modelli e animazioni procedurali, ombre dinamiche. Versione 50 del remake.</p>
   </details>
 </div>
 
@@ -229,7 +230,8 @@ const CP_WEAPONS={
   p90:{name:"P90",price:2350,dmg:19,rpm:857,mag:50,reload:2.6,auto:true,spread:.032,kick:.006,range:65,zoom:1.15},
   rpg:{name:"RPG-7",price:3200,dmg:165,rpm:30,mag:1,reload:2.8,auto:false,spread:.004,kick:.06,range:170,zoom:1.2,rocket:true},
   flame:{name:"Lanciafiamme",price:2400,dmg:7,rpm:600,mag:120,reload:2.6,auto:true,spread:.05,kick:.002,range:13,zoom:1.05,flame:true},
-  balestra:{name:"Balestra",price:1800,dmg:95,rpm:40,mag:1,reload:1.9,auto:false,spread:.002,kick:.02,range:160,zoom:2.0,bolt:true}
+  balestra:{name:"Balestra",price:1800,dmg:95,rpm:40,mag:1,reload:1.9,auto:false,spread:.002,kick:.02,range:160,zoom:2.0,bolt:true},
+  tesla:{name:"Fucile Tesla",price:2600,dmg:34,rpm:150,mag:8,reload:2.2,auto:false,spread:.004,kick:.018,range:26,zoom:1.2,tesla:true}
 };
 // ---------- RPG-7 v33: razzo vero, esplosione ad area ----------
 const CP_ROCKET={speed:34,radius:7.5,dmg:165,selfDmg:70,life:5,hitDist:1.15};
@@ -252,6 +254,12 @@ function cpBoltDamage(dist,mult){const d=Math.max(0,dist||0);
 function cpBoltBleed(dt,boss){return CP_BOLT.bleedDps*Math.max(0,dt||0)*(boss?CP_BOLT.bossBleedMul:1);}
 function cpBoltZone(zone){return zone==="shield"?"body":(zone||"body");} // il dardo perfora lo scudo
 function cpBoltDrop(dist){const t=Math.max(0,dist||0)/CP_BOLT.speed;return .5*CP_BOLT.gravity*t*t;}
+// ---------- Fucile Tesla v50: fulmine a catena, stordisce ----------
+const CP_TESLA={range:26,chainRange:9,maxChain:4,falloff:.72,stun:.45,bossStunMul:.35,barrelDmg:45};
+function cpTeslaDamage(jump,mult){const j=Math.max(0,Math.min(CP_TESLA.maxChain,jump|0));
+  return Math.max(1,Math.round(CP_WEAPONS.tesla.dmg*Math.pow(CP_TESLA.falloff,j)*(mult||1)));}
+function cpTeslaStun(boss){return CP_TESLA.stun*(boss?CP_TESLA.bossStunMul:1);}
+function cpTeslaCanChain(dist,jump){return dist<=CP_TESLA.chainRange&&(jump|0)<CP_TESLA.maxChain;}
 // ---------- pausa + impostazioni v45 ----------
 const CP_SETTINGS={sens:{min:.3,max:2.5,def:1},vol:{min:0,max:1,def:.8},fov:{min:1,max:1.45,def:1.25},shake:{min:0,max:1.5,def:1}};
 function cpClampSetting(k,v){const s=CP_SETTINGS[k];if(!s)return v;const n=Number(v);if(!isFinite(n))return s.def;return Math.max(s.min,Math.min(s.max,n));}
@@ -259,7 +267,7 @@ function cpSettingsClean(o){o=o&&typeof o==="object"?o:{};return{sens:cpClampSet
 function cpLookDelta(px,base,sens,invert){return px*base*cpClampSetting("sens",sens)*(invert?-1:1);}
 function cpBaseFov(asp,fov){const f=cpClampSetting("fov",fov);return asp<1?Math.max(1.42,f):f;}
 function cpCanPause(state){return state==="fight"||state==="buy";}
-function cpWeaponOrder(){return ["usp","deagle","mp5","nova","p90","ak","awp","rpg","flame","balestra"];}
+function cpWeaponOrder(){return ["usp","deagle","mp5","nova","p90","ak","awp","rpg","flame","balestra","tesla"];}
 function cpNextWeapon(owned,cur){const o=cpWeaponOrder().filter(w=>owned&&owned[w]);
   if(!o.length)return cur;const i=o.indexOf(cur);return o[(i+1)%o.length];}
 const CP_KNIFE={dmg:55,range:2.4,cooldown:.55,reward:1500};
@@ -545,8 +553,9 @@ const CP_RECOIL={
   rpg:[[0,1.8]],
   flame:[[0,.12],[.1,.1],[-.1,.1]],
   balestra:[[0,.9]],
+  tesla:[[0,.7]],
   p90:[[0,.3],[.15,.4],[-.2,.45],[.3,.45],[-.35,.5],[.4,.5],[-.45,.45],[.45,.45],[-.4,.4],[.35,.4],[-.3,.35],[.25,.35]]};
-const CP_PEN={usp:.25,mp5:.35,p90:.35,nova:.4,deagle:.65,ak:.75,awp:1,rpg:0,flame:0,balestra:0};
+const CP_PEN={usp:.25,mp5:.35,p90:.35,nova:.4,deagle:.65,ak:.75,awp:1,rpg:0,flame:0,balestra:0,tesla:0};
 const CP_SURFACE={legno:{factor:.75,depth:3.4},muro:{factor:.5,depth:2.1},edificio:{factor:.16,depth:1.2}};
 function cpRecoilAt(w,shot){const pat=CP_RECOIL[w]||CP_RECOIL.usp;const k=(CP_WEAPONS[w]||CP_WEAPONS.usp).kick;
   const v=pat[Math.max(0,Math.min(pat.length-1,shot|0))];return{x:v[0]*k,y:v[1]*k};}
@@ -1425,7 +1434,7 @@ function noiseBurst(dur,vol,low){const ac=audio();if(!ac)return;const n=ac.sampl
   const src=ac.createBufferSource();src.buffer=buf;
   const f=ac.createBiquadFilter();f.type="lowpass";f.frequency.value=low||1800;
   const g=ac.createGain();g.gain.value=vol;src.connect(f).connect(g).connect(MG||ac.destination);src.start();}
-const SFX={shoot(w,sil){if(w==="balestra"){noiseBurst(.08,.12,1800);beep(720,.1,"sine",.07,-420);return;}if(w==="flame"){noiseBurst(.16,.2,620);return;}const big=w==="awp"||w==="nova"||w==="deagle"||w==="rpg";if(w==="rpg"&&!sil){noiseBurst(.5,.45,500);beep(140,.45,"sawtooth",.14,260);return;}if(sil){noiseBurst(.07,.10,900);beep(320,.05,"sine",.05,-140);return;}noiseBurst(big?.35:.13,big?.5:.3,big?700:2400);beep(big?90:160,.09,"triangle",.18,-80);},
+const SFX={shoot(w,sil){if(w==="tesla"){noiseBurst(.12,.22,3400);beep(1500,.16,"sawtooth",.1,-1150);beep(240,.1,"square",.06,300);return;}if(w==="balestra"){noiseBurst(.08,.12,1800);beep(720,.1,"sine",.07,-420);return;}if(w==="flame"){noiseBurst(.16,.2,620);return;}const big=w==="awp"||w==="nova"||w==="deagle"||w==="rpg";if(w==="rpg"&&!sil){noiseBurst(.5,.45,500);beep(140,.45,"sawtooth",.14,260);return;}if(sil){noiseBurst(.07,.10,900);beep(320,.05,"sine",.05,-140);return;}noiseBurst(big?.35:.13,big?.5:.3,big?700:2400);beep(big?90:160,.09,"triangle",.18,-80);},
   knife(){noiseBurst(.16,.16,4200);beep(900,.12,"sine",.05,-650);},
   knifeHit(){noiseBurst(.1,.25,900);beep(220,.12,"triangle",.2,-120);},
   eshoot(){noiseBurst(.1,.12,1500);},reload(){beep(500,.06,"square",.07);setTimeout(()=>beep(750,.06,"square",.07),180);},
@@ -1664,13 +1673,13 @@ const vm=new BABYLON.TransformNode("vm",scene);vm.parent=camera;vm.position.set(
 let vmParts=[],vmRecoil=0,vmReload=0;
 function buildViewmodel(w){vmParts.forEach(m=>m.dispose());vmParts=[];
   const dark=mat("vmDark",.1,.1,.12),wood=mat("vmWood",.45,.28,.15),tan=mat("vmTan",.55,.48,.34);
-  const bodyMat=(w==="ak"||w==="balestra")?wood:(w==="awp"||w==="nova"?tan:(w==="deagle"?mat("vmChrome",.75,.78,.82):(w==="rpg"?mat("vmOlive",.32,.38,.2):(w==="flame"?mat("vmFlameRed",.62,.14,.08):dark))));
-  const L=w==="rpg"?1.05:(w==="awp"?.95:((w==="ak"||w==="balestra")?.78:(w==="nova"||w==="flame"?.72:(w==="mp5"||w==="p90"?.6:.42))));
+  const bodyMat=(w==="ak"||w==="balestra")?wood:(w==="awp"||w==="nova"?tan:(w==="deagle"?mat("vmChrome",.75,.78,.82):(w==="rpg"?mat("vmOlive",.32,.38,.2):(w==="flame"?mat("vmFlameRed",.62,.14,.08):(w==="tesla"?mat("vmTesla",.16,.3,.55):dark)))));
+  const L=w==="rpg"?1.05:(w==="awp"?.95:((w==="ak"||w==="balestra")?.78:(w==="nova"||w==="flame"||w==="tesla"?.72:(w==="mp5"||w==="p90"?.6:.42))));
   function vp(ww,hh,dd,x,y,z,m){const p=BABYLON.MeshBuilder.CreateBox("vm",{width:ww,height:hh,depth:dd},scene);
     p.parent=vm;p.position.set(x,y,z);p.material=m;p.isPickable=false;p.renderingGroupId=2;vmParts.push(p);return p;}
   vp(.055,.11,L,0,0,L/2-.1,bodyMat);
   vp(.04,.04,.34,0,.025,L+.02,dark);
-  if(w!=="usp"&&w!=="deagle"&&w!=="rpg"&&w!=="flame"&&w!=="balestra")vp(.05,.17,.08,0,-.13,.12,dark);
+  if(w!=="usp"&&w!=="deagle"&&w!=="rpg"&&w!=="flame"&&w!=="balestra"&&w!=="tesla")vp(.05,.17,.08,0,-.13,.12,dark);
   if(w==="rpg"){const tube=BABYLON.MeshBuilder.CreateCylinder("rpgTube",{height:1.15,diameter:.13,tessellation:12},scene);
     tube.parent=vm;tube.rotation.x=Math.PI/2;tube.position.set(0,.02,.42);tube.material=bodyMat;tube.isPickable=false;tube.renderingGroupId=2;vmParts.push(tube);
     const war=BABYLON.MeshBuilder.CreateCylinder("rpgWarhead",{height:.34,diameterTop:0,diameterBottom:.17,tessellation:12},scene);
@@ -1702,6 +1711,15 @@ function buildViewmodel(w){vmParts.forEach(m=>m.dispose());vmParts=[];
     const fl1=vp(.012,.09,.12,0,.075,.28,mat("vmFletch",.85,.15,.15));fl1.rotation.x=.2;
     vp(.09,.012,.12,0,.075,.28,mat("vmFletch",.85,.15,.15));
     vp(.04,.12,.06,0,-.12,.3,dark);} // impugnatura
+  if(w==="tesla"){ // bobine, nucleo carico, rebbi
+    [.28,.44,.6].forEach((z,i)=>{const coil=BABYLON.MeshBuilder.CreateTorus("teslaCoil",{diameter:.17-i*.02,thickness:.028,tessellation:14},scene);
+      coil.parent=vm;coil.position.set(0,.03,z);coil.material=mat("teslaCoilMat",.35,.75,1,{emissive:[.15,.55,1]});
+      coil.isPickable=false;coil.renderingGroupId=2;vmParts.push(coil);});
+    const core=BABYLON.MeshBuilder.CreateSphere("teslaCore",{diameter:.11,segments:10},scene);
+    core.parent=vm;core.position.set(0,.03,.76);core.material=mat("teslaCoreMat",.6,.95,1,{emissive:[.3,.8,1]});
+    core.isPickable=false;core.renderingGroupId=2;vmParts.push(core);
+    [-.05,.05].forEach(x=>vp(.018,.018,.2,x,.03,.86,mat("teslaProng",.75,.82,.9)));
+    vp(.07,.15,.1,0,-.14,.1,mat("teslaBattery",.2,.25,.6));} // batteria
   if(w==="nova")vp(.06,.07,.3,0,-.07,L*.62,wood); // pompa scorrevole
   if(w==="p90")vp(.045,.06,.42,0,.1,.3,mat("vmMag",.35,.4,.3)); // caricatore superiore
   if(w==="deagle")vp(.06,.05,.2,0,.07,.18,mat("vmChrome",.75,.78,.82)); // slitta cromata
@@ -1710,7 +1728,7 @@ function buildViewmodel(w){vmParts.forEach(m=>m.dispose());vmParts=[];
   if(w==="awp"||w==="balestra"){const sc=BABYLON.MeshBuilder.CreateCylinder("scope",{height:.24,diameter:.07},scene);
     sc.parent=vm;sc.rotation.x=Math.PI/2;sc.position.set(0,.11,.12);sc.material=dark;sc.isPickable=false;vmParts.push(sc);}
   // accessori montati (v27): si vedono sul modello
-  if(G.attach&&G.attach.silencer&&w!=="rpg"&&w!=="flame"&&w!=="balestra"){const sil=BABYLON.MeshBuilder.CreateCylinder("silencer",{height:.27,diameter:.078,tessellation:10},scene);
+  if(G.attach&&G.attach.silencer&&w!=="rpg"&&w!=="flame"&&w!=="balestra"&&w!=="tesla"){const sil=BABYLON.MeshBuilder.CreateCylinder("silencer",{height:.27,diameter:.078,tessellation:10},scene);
     sil.parent=vm;sil.rotation.x=Math.PI/2;sil.position.set(0,.025,L+.24);sil.material=dark;sil.isPickable=false;sil.renderingGroupId=2;vmParts.push(sil);}
   if(G.attach&&G.attach.laser){vp(.036,.036,.13,0,-.078,L*.76,dark);
     vp(.02,.02,.015,0,-.078,L*.76+.07,mat("laserLens",1,.08,.08,{emissive:[1,.05,.05]}));}
@@ -2415,6 +2433,40 @@ function shoot(){if(PAUSED||(G.state!=="fight"&&G.state!=="buy"))return;
     dir.x+=(Math.random()-.5)*2*spread;dir.y+=(Math.random()-.5)*2*spread;dir.z+=(Math.random()-.5)*2*spread;dir.normalize();
     spawnRocket(muzzleWorld,dir,Math.pow(1.15,up("dmg"))*cpPactTotals(G.pacts).dmg*syn().dmg*metaTot().dmg);
     burst(muzzleWorld,[.75,.75,.78],16,2.2,.7,.34,1.2);updateHUD();return;}
+  if(w.tesla){const dir=camera.getForwardRay(1).direction.clone();
+    dir.x+=(Math.random()-.5)*2*spread;dir.y+=(Math.random()-.5)*2*spread;dir.z+=(Math.random()-.5)*2*spread;dir.normalize();
+    const mult=Math.pow(1.15,up("dmg"))*cpPactTotals(G.pacts).dmg*syn().dmg*metaTot().dmg*att.dmg;
+    muzzleLight.intensity=3.6;
+    const arc=(a,b)=>{let prev=a;for(let i=1;i<=5;i++){const pt=a.add(b.subtract(a).scale(i/5));
+      if(i<5){pt.x+=(Math.random()-.5)*.55;pt.y+=(Math.random()-.5)*.55;pt.z+=(Math.random()-.5)*.55;}
+      tracer(prev,pt,[.45,.85,1]);prev=pt;}
+      burst(b,[.5,.88,1],8,2,.3,.2,1);};
+    const hit=scene.pickWithRay(new BABYLON.Ray(from,dir,CP_TESLA.range),
+      m=>!!(m.metadata&&(m.metadata.enemy||m.metadata.barrel||m.metadata.remote))||obstacleMeshes.includes(m));
+    const end=hit&&hit.hit?hit.pickedPoint:from.add(dir.scale(CP_TESLA.range));
+    arc(muzzleWorld,end);
+    const md=hit&&hit.hit?hit.pickedMesh.metadata:null;
+    let chainFrom=null;const visited=new Set();
+    if(md&&md.enemy){chainFrom=md.enemy.sol.root.position.add(new BABYLON.Vector3(0,cpEnemyCenterY(md.enemy.kind,md.enemy.sol.scale),0));
+      visited.add(md.enemy);md.enemy.freezeT=Math.max(md.enemy.freezeT||0,cpTeslaStun(md.enemy.boss));md.enemy.shockT=.5;
+      damageEnemy(md.enemy,cpTeslaDamage(0,mult),"body",end);}
+    else if(md&&md.remote){chainFrom=md.remote.sol.root.position.add(new BABYLON.Vector3(0,1.2,0));
+      mpHit(md.remote,cpTeslaDamage(0,mult),"body",end);}
+    else if(md&&md.barrel){hit.pickedMesh.metadata.hp-=CP_TESLA.barrelDmg;
+      if(hit.pickedMesh.metadata.hp<=0)explodeBarrel(hit.pickedMesh);}
+    if(chainFrom){let jump=0,cur=chainFrom;
+      while(cpTeslaCanChain(0,jump)){let best=null,bd=1e9,bp=null;
+        G.enemies.forEach(e=>{if(e.hp<=0||visited.has(e))return;
+          const cp2=e.sol.root.position.add(new BABYLON.Vector3(0,cpEnemyCenterY(e.kind,e.sol.scale),0));
+          const d=BABYLON.Vector3.Distance(cur,cp2);
+          if(d<bd&&cpTeslaCanChain(d,jump)&&losClear(cur,cp2)){bd=d;best=e;bp=cp2;}});
+        if(!best)break;jump++;visited.add(best);arc(cur,bp);
+        best.freezeT=Math.max(best.freezeT||0,cpTeslaStun(best.boss));best.shockT=.5;
+        damageEnemy(best,cpTeslaDamage(jump,mult),"body",bp,true);cur=bp;}
+      if(jump>=2)feed("⚡ Catena Tesla: "+(jump+1)+" nemici fulminati!");}
+    if(md&&(md.enemy||md.remote)){$("hitmarker").style.opacity=1;$("hitmarker").style.color="#6fd8ff";
+      setTimeout(()=>$("hitmarker").style.opacity=0,90);}
+    updateHUD();return;}
   if(w.flame){const dir=camera.getForwardRay(1).direction.clone();dir.normalize();
     const mult=Math.pow(1.15,up("dmg"))*cpPactTotals(G.pacts).dmg*syn().dmg*metaTot().dmg*att.dmg;
     muzzleLight.intensity=4.4;
@@ -3252,6 +3304,7 @@ const SHOP=[{id:"deagle",label:"🦅 Desert Eagle",desc:"Pistola pesante: 53 dan
   {id:"rpg",label:"🚀 RPG-7",desc:"Razzo vero: esplosione ad area, 1 colpo poi ricarica (tasto 8)",price:3200},
   {id:"flame",label:"🔥 Lanciafiamme",desc:"Cono di fuoco 13m: i nemici bruciano 3s e sparano più piano (tasto 9)",price:2400},
   {id:"balestra",label:"🏹 Balestra",desc:"Dardo silenzioso da 95: perfora lo scudo, fa sanguinare, cade con la gravità (tasto 0)",price:1800},
+  {id:"tesla",label:"⚡ Fucile Tesla",desc:"Fulmine a catena: salta fino a 5 nemici vicini e li stordisce (ciclala con 🔀)",price:2600},
   {id:"awp",label:"🎯 AWP",desc:"Cecchino: 1 colpo, 1 kill",price:4750},
   {id:"att_silencer",att:"silencer",label:"🤫 Silenziatore",desc:"Tutte le armi: -32% rinculo, sparo ovattato, -8% danni",price:600},
   {id:"att_laser",att:"laser",label:"🔴 Laser",desc:"Fascio rosso: -45% dispersione da anca",price:500},
@@ -3483,7 +3536,8 @@ function updateEnemy(e,dt){const sol=e.sol;
         feed("👻 Senti un sussurro: un FANTASMA mimetizzato è vicino!");}}}
   if(e.slowT>0)e.slowT-=dt;
   if(e.freezeT>0){e.freezeT-=dt;
-    if(Math.random()<dt*6)burst(sol.root.position.add(new BABYLON.Vector3(0,1.1*e.sol.scale,0)),[.75,.93,1],4,1,.6,.35,1);
+    if(Math.random()<dt*6)burst(sol.root.position.add(new BABYLON.Vector3(0,1.1*e.sol.scale,0)),e.shockT>0?[.45,.85,1]:[.75,.93,1],4,1,.6,.35,1);
+    if(e.shockT>0)e.shockT-=dt;
     if(e.kind==="falco")animateFalco(e,dt);else animateSoldier(sol,dt,0,false);
     return;}
   if(e.kind==="falco"){updateFalco(e,dt,dist,dir,pEye,sees,decoyZone);return;}
