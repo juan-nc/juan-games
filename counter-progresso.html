@@ -6148,8 +6148,9 @@ document.addEventListener("pointerlockchange",()=>{if(!document.pointerLockEleme
 addEventListener("mousemove",e=>{if(document.pointerLockElement===canvas){
   player.yaw+=cpLookDelta(e.movementX,.0022,SET.sens,false);player.pitch+=cpLookDelta(e.movementY,.0022,SET.sens,SET.invert);
   player.pitch=Math.max(-1.45,Math.min(1.45,player.pitch));}});
-addEventListener("mousedown",e=>{window.__cpErr("click state="+G.state+" paused="+PAUSED+" rel="+player.reloading.toFixed(2)+" sw="+player.switchT.toFixed(2)+" ammo="+(G.ammo[G.weapon]??"-"));if(e.target.closest&&e.target.closest("button,input,details,.panel,.overlay"))return;if(e.button===0){mouseDown=true;if(G.state==="fight"){shoot();if(!isTouch&&document.pointerLockElement!==canvas)try{const r=canvas.requestPointerLock();if(r&&r.catch)r.catch(()=>{});}catch(err){}}}
+addEventListener("mousedown",e=>{if(e.target.closest&&e.target.closest("button,input,details,.panel,.overlay"))return;if(e.button===0){mouseDown=true;if(G.state==="fight"){shoot();if(!isTouch&&document.pointerLockElement!==canvas)try{const r=canvas.requestPointerLock();if(r&&r.catch)r.catch(()=>{});}catch(err){}}}
   if(e.button===2)player.ads=true;if(e.button===1){e.preventDefault();tryPing();}});
+addEventListener("click",e=>{if(G.state==="fight"&&!(e.target.closest&&e.target.closest("button,input,details,.panel,.overlay")))shoot();});
 addEventListener("mouseup",e=>{if(e.button===0)mouseDown=false;if(e.button===2)player.ads=false;});
 canvas.addEventListener("contextmenu",e=>e.preventDefault());
 // touch
