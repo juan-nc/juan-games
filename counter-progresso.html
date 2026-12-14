@@ -184,6 +184,8 @@ summary{cursor:pointer;font-weight:700;color:#fff}
   <div class="metagrid" id="metashop"></div>
   <div style="font-weight:800;margin-top:10px" id="achtitle">🏅 Achievement</div>
   <div class="achgrid" id="achgrid"></div>
+  <div style="font-weight:800;margin-top:10px">🎨 Skin — armi e soldato (si vedono anche in multiplayer)</div>
+  <div class="metagrid" id="skingrid"></div>
   <details>
     <summary>📖 Come si gioca / enciclopedia</summary>
     <p><b>Round:</b> ogni round inizia con una fase buy (12 secondi, o premi B). Poi arrivano i soldati nemici: eliminali tutti per vincere il round, <b>oppure pianta la bomba</b> in un sito A/B (tieni premuto E, o 🧨 su touch, 3 secondi, +$300) e difendila 35 secondi: se esplode vinci (+$600), ma un nemico correrà a disinnescarla — uccidilo prima che finisca (6 secondi). Ogni 5 round c'è un <b>boss</b> gigante con barra vita: da vicino carica uno <b>SLAM</b> (cerchio rosso a terra: salta o allontanati!) e sotto il 35% di vita va in <b>enrage</b> — più veloce, raffiche più fitte e chiama 2 rusher. Nei round <b>10, 20, 30…</b> arriva invece <b>⚙️ IL MIETITORE</b>: niente slam, ma una <b>minigun</b> che carica per ~1s (senti il fischio salire: <b>copriti</b>) e poi spara una raffica lunghissima — le coperture lo fermano, muoverti e accovacciarti aiuta. Finita la raffica la minigun si <b>surriscalda</b> per ~2s: vapore e <b>+35% danni subiti</b>, è il momento di punirlo. È più lento e più corazzato del boss classico. Ogni 5 round cambia lo <b>stage</b>: giorno, tramonto, notte neon, tempesta.</p>
@@ -228,7 +230,8 @@ summary{cursor:pointer;font-weight:700;color:#fff}
     <p><b>Granata Crio ❄️:</b> nel buy costa <b>$350</b> (G per lanciarla, X per cambiarla). Esplode in una nuvola gelata: i nemici nel raggio restano <b>congelati sul posto</b> fino a ~2,6 secondi (il boss molto meno, è grosso) — non si muovono e non sparano, è il momento per le headshot. Poi restano <b>rallentati</b> per qualche secondo, e a terra rimane una <b>zona di ghiaccio con cristalli</b> per 5 secondi: chi ci sta dentro (nemici o tu!) si muove a meno di metà velocità. Occhio a non congelarti da solo, e al kamikaze: congelato non esplode finché non si scongela.</p>
     <p><b>Fucile Tesla ⚡:</b> nel buy costa <b>$2600</b> (si seleziona ciclando le armi con <b>🔀</b> sul telefono, i tasti numerici sono finiti): spara un <b>fulmine vero</b> che colpisce il nemico mirato entro 26 metri e poi <b>salta da solo</b> al nemico più vicino, fino a <b>5 nemici</b> in catena — ogni salto fa un po' meno danno, ma tutti restano <b>storditi</b> quasi mezzo secondo (il boss molto meno) con scintille azzurre addosso. Le coperture bloccano il primo fulmine e anche i salti: se i nemici sono sparpagliati o dietro i muri, la catena si spezza. Perfetto contro rusher in gruppo, kamikaze (stordito = miccia ferma) e Fantasma (lo stordimento lo rivela). 8 cariche, poi ricarica.</p>
     <p><b>Achievement 🏅:</b> 18 traguardi permanenti salvati sul dispositivo (kill, headshot, boss, contratti, salvataggi, PvP…): quando ne sblocchi uno compare un <b>banner dorato</b> in partita e guadagni <b>Progresso Coins</b> da spendere nel negozio permanente. Nel menu iniziale vedi la griglia completa con i progressi (es. 37/50): quelli dorati sono fatti, gli altri dicono quanto manca. Restano per sempre, anche se la run finisce male.</p>
-    <p><b>Motore:</b> Babylon.js, modelli e animazioni procedurali, ombre dinamiche. Versione 52 del remake.</p>
+    <p><b>Skin 🎨:</b> nel menu iniziale scegli la <b>skin</b> delle tue armi e del tuo soldato: Standard gratis, poi Deserto, Neon Cyberpunk, Magma, Ghiaccio, Vuoto Viola e Oro Massiccio da sbloccare con le <b>Progresso Coins</b> (restano tue per sempre, salvate sul dispositivo). La skin colora <b>tutte le armi</b> che impugni — corpo, strisce luminose e guanti — e in <b>multiplayer</b> gli altri giocatori vedono il tuo soldato con la tua uniforme e i tuoi accenti: è così che ci si riconosce in arena.</p>
+    <p><b>Motore:</b> Babylon.js, modelli e animazioni procedurali, ombre dinamiche. Versione 53 del remake.</p>
   </details>
 </div>
 
@@ -941,6 +944,29 @@ function cpAchApply(state,ev){const st=state||cpAchClean(null);
   return fresh;}
 function cpAchCount(state){return CP_ACH.filter(a=>state&&state.unlocked&&state.unlocked[a.id]).length;}
 function cpAchProgress(state,a){return Math.min(a.goal,(state&&state.stats&&state.stats[a.stat])||0);}
+
+// ---------- skin armi/soldato (v53) ----------
+const CP_SKINS=[
+ {id:"standard",ico:"🪖",name:"Standard",cost:0,body:[.2,.3,.45],accent:[.2,.6,1],glow:0,desc:"Colori originali di ogni arma"},
+ {id:"deserto",ico:"🏜️",name:"Deserto",cost:50,body:[.72,.58,.36],accent:[.45,.32,.16],glow:0,desc:"Sabbia e cuoio, mimetica calda"},
+ {id:"neon",ico:"💚",name:"Neon Cyberpunk",cost:90,body:[.08,.12,.16],accent:[.1,1,.55],glow:.85,desc:"Nero con strisce verdi luminose"},
+ {id:"magma",ico:"🌋",name:"Magma",cost:130,body:[.16,.07,.06],accent:[1,.32,.05],glow:.9,desc:"Roccia nera e lava viva"},
+ {id:"ghiaccio",ico:"🧊",name:"Ghiaccio",cost:140,body:[.62,.82,.95],accent:[.25,.65,1],glow:.45,desc:"Cristallo azzurro brillante"},
+ {id:"viola",ico:"🔮",name:"Vuoto Viola",cost:180,body:[.2,.1,.38],accent:[.78,.3,1],glow:.8,desc:"Viola profondo, accenti arcani"},
+ {id:"oro",ico:"👑",name:"Oro Massiccio",cost:280,body:[.95,.72,.16],accent:[1,.88,.35],glow:.35,desc:"Per chi ha vinto troppe run"}];
+function cpSkinDef(id){return CP_SKINS.find(k=>k.id===id)||CP_SKINS[0];}
+function cpSkinClean(raw){const st={owned:{standard:true},sel:"standard"};
+  if(raw&&typeof raw==="object"){
+    if(raw.owned&&typeof raw.owned==="object")CP_SKINS.forEach(k=>{if(raw.owned[k.id])st.owned[k.id]=true;});
+    if(typeof raw.sel==="string"&&st.owned[raw.sel]&&CP_SKINS.some(k=>k.id===raw.sel))st.sel=raw.sel;}
+  return st;}
+function cpSkinCanBuy(coins,state,id){const d=CP_SKINS.find(k=>k.id===id);if(!d)return false;
+  const st=cpSkinClean(state);return !st.owned[id]&&(coins|0)>=d.cost;}
+function cpSkinBuy(coins,state,id){if(!cpSkinCanBuy(coins,state,id))return null;
+  const d=cpSkinDef(id),st=cpSkinClean(state);st.owned[id]=true;st.sel=id;
+  return{coins:(coins|0)-d.cost,state:st};}
+function cpSkinSelect(state,id){const st=cpSkinClean(state);
+  if(!st.owned[id])return st;st.sel=id;return st;}
 /*ENDPURE*/
 if(typeof module!=="undefined"&&module.exports){module.exports={CP_WEAPONS,CP_UPGRADES,cpKillReward,cpRoundBonus,cpDamage,cpEnemyCount,cpEnemyHp,cpCoins,cpDraftPick,cpEnemyHitScale,cpDamageAngle,CP_ENEMY_TYPES,cpEnemyType,cpShieldDamage,CP_KNIFE,cpPellets,cpFalloff,cpKnifeDamage,CP_BOMB,CP_SITES,cpInSite,cpBombBeep,CP_BOSS,cpBossPhase,cpSlamDamage,CP_BOSS2,cpBossKind,cpBarrageDamage,cpBarrageHit,cpVentDamage,CP_DRONE,cpDroneCount,cpDroneDamage,cpDroneInterval,CP_ELITE,cpEliteAffix,cpEliteHp,cpEliteSpeed,cpEliteReward,cpVampHeal,cpExplosiveDamage,CP_CHEST,cpChestReward,CP_STAGES,cpStageForRound,CP_HOSTAGE,cpHostageRound,cpHostageState,CP_PERF,cpPerfScale,cpPerfNextTier,cpParticleCount,cpPerfStartTier,CP_MOVE,cpSlideCanStart,cpSlideSpeedAt,cpLeanTarget,CP_PACT,CP_PACTS,cpPactRound,cpPactOffer,cpPactTotals,CP_SYNERGIES,cpSynergyLevel,cpSynergyTotals,cpSynergyGain,CP_RECOIL,CP_PEN,CP_SURFACE,cpRecoilAt,cpBurstSpread,cpSurfaceOf,cpWallbangFactor,cpWallbangDamage,CP_TACTICS,cpEnemyMag,cpEnemyReload,cpRollCan,cpCrouchWant,CP_FX,cpFxForTier,CP_IMPACT,cpImpactKind,cpImpactFx,CP_WEATHER,cpWeatherForStage,cpWeatherRate,cpLightningDelay,cpStepVolume,CP_ENADE,cpEnemyNadeCan,cpEnemyNadeType,cpEnemyNadeCount,cpEnemyNadeDamage,cpEnemyNadeFlight,cpFlashStrength,CP_MEDIC,cpMedicHealRate,cpMedicPick,cpMedicCanHeal,CP_CONTRACTS,cpContractDef,cpContractPool,cpContractNeed,cpContractReward,cpContractPick,cpContractNew,cpContractApply,cpContractStreakBonus,cpContractText,CP_ROCKET,cpRocketDamage,cpRocketSelfDamage,cpWeaponOrder,cpNextWeapon,CP_FLAME,cpFlameDamage,cpFlameInCone,cpBurnDamage,CP_FALCO,cpFalcoCount,cpFalcoRadial,cpFalcoCrashDamage,cpFalcoCrashEnemyDamage,cpEnemyCenterY,CP_HOOK,cpHookCanFire,cpHookTargetOk,cpHookVelocity,cpHookArrived,cpHookRelease,CP_MUTATORS,CP_MUT_NEUTRAL,cpMutatorFull,cpMutatorForRound,cpMutatorText,cpMutatorHp,cpMutatorSpeed,cpMutatorReward,cpMutatorJump,CP_BOLT,cpBoltDamage,cpBoltBleed,cpBoltZone,cpBoltDrop,CP_SETTINGS,cpClampSetting,cpSettingsClean,cpLookDelta,cpBaseFov,cpCanPause,CP_JET,cpJetCanUse,cpJetFuel,cpJetVy,cpJetHud,CP_CRYO,cpCryoFreeze,cpCryoDamage,cpCryoSlowMul,CP_GHOST,cpGhostCount,cpGhostAlpha,cpGhostSpeedMul,cpGhostRadar};}
 </script>
@@ -1146,13 +1172,14 @@ applyStage(1,false);
 // ---------- soldier factory (articulated, animated) ----------
 function part(parent,w,h,d,x,y,z,material,name){const m=BABYLON.MeshBuilder.CreateBox(name||"part",{width:w,height:h,depth:d},scene);
   m.parent=parent;m.position.set(x,y,z);m.material=material;m.receiveShadows=true;shadows.addShadowCaster(m);return m;}
-function makeSoldier(team,boss,kind,affix,variant){
+function makeSoldier(team,boss,kind,affix,variant,skinId){
   kind=kind||(boss?"boss":"grunt");
   const s=boss?1.55:(kind==="shield"?1.14:(kind==="rusher"?.95:(kind==="ghost"?.97:1)));
-  const uniform=affix==="corazzato"?mat("uniEliteArm",.42,.5,.62):kind==="sniper"?mat("uniS",.16,.2,.34):kind==="rusher"?mat("uniR",.5,.24,.12):kind==="shield"?mat("uniSh",.3,.3,.34):kind==="medic"?mat("uniMed",.88,.9,.92):kind==="kamikaze"?mat("uniKami",.26,.13,.13):kind==="ghost"?mat("uniGhost",.1,.16,.22):kind==="hostage"?mat("uniH",.95,.5,.08):kind==="ally"?mat("uniAlly",.14,.38,.62):team==="enemy"?mat("uniE",.32,.36,.24):mat("uniF",.2,.3,.45);
-  const vest=kind==="shield"?mat("vestSh",.42,.44,.48):kind==="medic"?mat("vestMed",.95,.96,.98,{emissive:[.18,.18,.18]}):kind==="kamikaze"?mat("vestKami",.14,.1,.1):kind==="ghost"?mat("vestGhost",.16,.3,.4,{emissive:[.02,.1,.16]}):kind==="hostage"?mat("vestH",.98,.78,.1,{emissive:[.35,.22,0]}):kind==="ally"?mat("vestAlly",.08,.2,.34,{emissive:[0,.06,.12]}):team==="enemy"?mat("vestE",.16,.17,.14):mat("vestF",.1,.14,.22);
+  const sk=(skinId&&skinId!=="standard"&&team==="friend")?cpSkinDef(skinId):null;
+  const uniform=sk?mat("uniSkin_"+sk.id,sk.body[0],sk.body[1],sk.body[2]):affix==="corazzato"?mat("uniEliteArm",.42,.5,.62):kind==="sniper"?mat("uniS",.16,.2,.34):kind==="rusher"?mat("uniR",.5,.24,.12):kind==="shield"?mat("uniSh",.3,.3,.34):kind==="medic"?mat("uniMed",.88,.9,.92):kind==="kamikaze"?mat("uniKami",.26,.13,.13):kind==="ghost"?mat("uniGhost",.1,.16,.22):kind==="hostage"?mat("uniH",.95,.5,.08):kind==="ally"?mat("uniAlly",.14,.38,.62):team==="enemy"?mat("uniE",.32,.36,.24):mat("uniF",.2,.3,.45);
+  const vest=sk?mat("vestSkin_"+sk.id,sk.body[0]*.55,sk.body[1]*.55,sk.body[2]*.55):kind==="shield"?mat("vestSh",.42,.44,.48):kind==="medic"?mat("vestMed",.95,.96,.98,{emissive:[.18,.18,.18]}):kind==="kamikaze"?mat("vestKami",.14,.1,.1):kind==="ghost"?mat("vestGhost",.16,.3,.4,{emissive:[.02,.1,.16]}):kind==="hostage"?mat("vestH",.98,.78,.1,{emissive:[.35,.22,0]}):kind==="ally"?mat("vestAlly",.08,.2,.34,{emissive:[0,.06,.12]}):team==="enemy"?mat("vestE",.16,.17,.14):mat("vestF",.1,.14,.22);
   const skin=mat("skin",.85,.62,.45),dark=mat("dark",.08,.08,.1);
-  const accent=boss?mat("bossAcc",.85,.15,.1,{emissive:[.5,.05,.02]}):kind==="rusher"?mat("accR",1,.5,.05,{emissive:[.45,.18,0]}):kind==="sniper"?mat("accS",.55,.25,1,{emissive:[.25,.08,.5]}):kind==="shield"?mat("accSh",1,.78,.1,{emissive:[.4,.28,0]}):kind==="medic"?mat("accMed",.92,.1,.12,{emissive:[.75,.05,.06]}):kind==="kamikaze"?mat("accKami",1,.16,.1,{emissive:[.9,.1,.04]}):kind==="ghost"?mat("accGhost",.45,.9,1,{emissive:[.2,.75,.95]}):kind==="hostage"?mat("accH",.1,.9,.85,{emissive:[.05,.7,.65]}):kind==="ally"?mat("accAlly",.15,.85,1,{emissive:[.05,.65,.9]}):(team==="enemy"?mat("accE",.8,.45,.1):mat("accF",.2,.6,1));
+  const accent=sk?mat("accSkin_"+sk.id,sk.accent[0],sk.accent[1],sk.accent[2],{emissive:[sk.accent[0]*sk.glow,sk.accent[1]*sk.glow,sk.accent[2]*sk.glow]}):boss?mat("bossAcc",.85,.15,.1,{emissive:[.5,.05,.02]}):kind==="rusher"?mat("accR",1,.5,.05,{emissive:[.45,.18,0]}):kind==="sniper"?mat("accS",.55,.25,1,{emissive:[.25,.08,.5]}):kind==="shield"?mat("accSh",1,.78,.1,{emissive:[.4,.28,0]}):kind==="medic"?mat("accMed",.92,.1,.12,{emissive:[.75,.05,.06]}):kind==="kamikaze"?mat("accKami",1,.16,.1,{emissive:[.9,.1,.04]}):kind==="ghost"?mat("accGhost",.45,.9,1,{emissive:[.2,.75,.95]}):kind==="hostage"?mat("accH",.1,.9,.85,{emissive:[.05,.7,.65]}):kind==="ally"?mat("accAlly",.15,.85,1,{emissive:[.05,.65,.9]}):(team==="enemy"?mat("accE",.8,.45,.1):mat("accF",.2,.6,1));
   const root=new BABYLON.TransformNode("soldier",scene);root.scaling.setAll(s);
   const hips=new BABYLON.TransformNode("hips",scene);hips.parent=root;hips.position.y=.98;
   part(hips,.46,.3,.3,0,0,0,uniform,"pelvis");
@@ -1248,6 +1275,7 @@ function makeSoldier(team,boss,kind,affix,variant){
   if(kind==="rusher")part(gun,.09,.09,.3,0,-.08,.42,accent,"pump");
   part(gun,.06,.2,.09,0,-.14,.12,dark,"mag");
   part(gun,.06,.09,.22,0,.1,.1,dark,"sight");
+  if(sk)part(gun,.085,.04,.5,0,.055,.2,accent,"skinstripe");
   const muzzle=new BABYLON.TransformNode("muzzle",scene);muzzle.parent=gun;muzzle.position.set(0,.03,kind==="sniper"?1.25:.78);
   let miniSpin=null;
   if(boss&&variant==="mietitore"){ // minigun a 3 canne rotanti + cintura munizioni + tamburo
@@ -1585,7 +1613,8 @@ const G={state:"menu",round:0,money:800,hp:100,maxhp:100,armor:0,kills:0,lossStr
   weapons:{usp:true},weapon:"usp",ammo:{},grenades:{he:0,flash:0,smoke:0,molotov:0,decoy:0,cryo:0},grenadeSel:"he",
   upgrades:{},pacts:{},attach:{},phaseT:0,enemies:[],time:0,shake:0};
 let meta={coins:0,best:0,levels:{}};try{meta=JSON.parse(localStorage.getItem("cp-meta")||"{}");meta.coins=meta.coins||0;meta.best=meta.best||0;meta.levels=meta.levels||{};}catch(e){}
-meta.ach=cpAchClean(meta.ach);
+meta.ach=cpAchClean(meta.ach);meta.skinState=cpSkinClean(meta.skinState);
+function curSkin(){return cpSkinDef(meta.skinState.sel);}
 function saveMeta(){try{localStorage.setItem("cp-meta",JSON.stringify(meta));}catch(e){}}
 let SET=cpSettingsClean(null);try{SET=cpSettingsClean(JSON.parse(localStorage.getItem("cp-settings")||"null"));}catch(e){}
 let PAUSED=false;
@@ -1630,6 +1659,21 @@ function achEvent(ev){if(!ev||(ev.type!=="round"&&!cpAchKeys(ev).length))return;
   saveMeta();if(fresh.length)renderAch();
   if(fresh.length&&!achToastT)achToastNext();}
 renderAch();
+function renderSkins(){const grid=$("skingrid");if(!grid)return;grid.innerHTML="";
+  const rgb=c=>"rgb("+c.map(v=>Math.round(v*255)).join(",")+")";
+  CP_SKINS.forEach(d=>{const owned=!!meta.skinState.owned[d.id],sel=meta.skinState.sel===d.id;
+    const b=document.createElement("button");b.className="metabtn"+(sel?" maxed":"");
+    b.innerHTML='<span style="display:inline-block;width:16px;height:16px;border-radius:4px;vertical-align:-3px;border:2px solid '+rgb(d.accent)+';background:'+rgb(d.body)+'"></span> '+d.ico+" <b>"+d.name+"</b>"+
+      "<small>"+d.desc+"</small>"+
+      (sel?'<span class="mc">✅ IN USO</span>':owned?'<span class="mc">Usa questa</span>':'<span class="mc">🪙 '+d.cost+" Coins</span>");
+    b.disabled=!owned&&meta.coins<d.cost;
+    b.onclick=()=>{audio();
+      if(!owned){const r=cpSkinBuy(meta.coins,meta.skinState,d.id);if(!r)return;
+        meta.coins=r.coins;meta.skinState=r.state;beep(990,.14,"sine",.16,440);}
+      else{meta.skinState=cpSkinSelect(meta.skinState,d.id);beep(760,.1,"sine",.13);}
+      saveMeta();renderMetaShop();renderSkins();buildViewmodel(G.weapon);};
+    grid.appendChild(b);});}
+renderSkins();
 const player={pos:new BABYLON.Vector3(0,0,26),vel:new BABYLON.Vector3(),yaw:0,pitch:0,
   grounded:true,crouch:false,eye:1.62,bob:0,lastShot:0,burst:0,lastBurstT:0,bloom:0,reloading:0,ads:false,switchT:0,slideT:0,slideCd:0,slideDir:new BABYLON.Vector3(0,0,-1),lean:0,dustT:0,adrenT:0,cryoSlowT:0};
 const JET={owned:false,fuel:CP_JET.fuelMax,delay:0,thrusting:false,fxT:0,sndT:0,hudT:0};
@@ -1785,11 +1829,16 @@ const vm=new BABYLON.TransformNode("vm",scene);vm.parent=camera;vm.position.set(
 let vmParts=[],vmRecoil=0,vmReload=0;
 function buildViewmodel(w){vmParts.forEach(m=>m.dispose());vmParts=[];
   const dark=mat("vmDark",.1,.1,.12),wood=mat("vmWood",.45,.28,.15),tan=mat("vmTan",.55,.48,.34);
-  const bodyMat=(w==="ak"||w==="balestra")?wood:(w==="awp"||w==="nova"?tan:(w==="deagle"?mat("vmChrome",.75,.78,.82):(w==="rpg"?mat("vmOlive",.32,.38,.2):(w==="flame"?mat("vmFlameRed",.62,.14,.08):(w==="tesla"?mat("vmTesla",.16,.3,.55):dark)))));
+  const sk=curSkin(),skinned=sk.id!=="standard";
+  const skinBody=skinned?mat("vmSkin_"+sk.id,sk.body[0],sk.body[1],sk.body[2],{emissive:[sk.accent[0]*sk.glow*.18,sk.accent[1]*sk.glow*.18,sk.accent[2]*sk.glow*.18]}):null;
+  const skinAccent=skinned?mat("vmSkinAcc_"+sk.id,sk.accent[0],sk.accent[1],sk.accent[2],{emissive:[sk.accent[0]*sk.glow,sk.accent[1]*sk.glow,sk.accent[2]*sk.glow]}):null;
+  const bodyMat=skinned?skinBody:((w==="ak"||w==="balestra")?wood:(w==="awp"||w==="nova"?tan:(w==="deagle"?mat("vmChrome",.75,.78,.82):(w==="rpg"?mat("vmOlive",.32,.38,.2):(w==="flame"?mat("vmFlameRed",.62,.14,.08):(w==="tesla"?mat("vmTesla",.16,.3,.55):dark))))));
   const L=w==="rpg"?1.05:(w==="awp"?.95:((w==="ak"||w==="balestra")?.78:(w==="nova"||w==="flame"||w==="tesla"?.72:(w==="mp5"||w==="p90"?.6:.42))));
   function vp(ww,hh,dd,x,y,z,m){const p=BABYLON.MeshBuilder.CreateBox("vm",{width:ww,height:hh,depth:dd},scene);
     p.parent=vm;p.position.set(x,y,z);p.material=m;p.isPickable=false;p.renderingGroupId=2;vmParts.push(p);return p;}
   vp(.055,.11,L,0,0,L/2-.1,bodyMat);
+  if(skinned){vp(.06,.022,L*.82,0,.048,L/2-.1,skinAccent); // striscia luminosa sul corpo
+    vp(.06,.11,.05,0,0,L-.14,skinAccent);vp(.06,.11,.04,0,0,-.06,skinAccent);}
   vp(.04,.04,.34,0,.025,L+.02,dark);
   if(w!=="usp"&&w!=="deagle"&&w!=="rpg"&&w!=="flame"&&w!=="balestra"&&w!=="tesla")vp(.05,.17,.08,0,-.13,.12,dark);
   if(w==="rpg"){const tube=BABYLON.MeshBuilder.CreateCylinder("rpgTube",{height:1.15,diameter:.13,tessellation:12},scene);
@@ -1846,8 +1895,9 @@ function buildViewmodel(w){vmParts.forEach(m=>m.dispose());vmParts=[];
     vp(.02,.02,.015,0,-.078,L*.76+.07,mat("laserLens",1,.08,.08,{emissive:[1,.05,.05]}));}
   if(G.attach&&G.attach.extmag&&w!=="balestra")vp(.046,.16,.07,0,-.25,(w==="usp"||w==="deagle")?-.14:.12,mat("vmExtMag",.3,.32,.36));
   // hands
-  vp(.09,.09,.14,0,-.1,-.2,mat("skin",.85,.62,.45));
-  if(w!=="usp"&&w!=="deagle")vp(.09,.09,.16,0,-.06,L*.55,mat("skin",.85,.62,.45));
+  const glove=skinned?skinAccent:mat("skin",.85,.62,.45);
+  vp(.09,.09,.14,0,-.1,-.2,glove);
+  if(w!=="usp"&&w!=="deagle")vp(.09,.09,.16,0,-.06,L*.55,glove);
   vm.rotation.set(0,0,0);}
 buildViewmodel("usp");
 const laserBeam=BABYLON.MeshBuilder.CreateCylinder("laserBeam",{height:1,diameter:.013,tessellation:5},scene);
@@ -3406,7 +3456,7 @@ function gameOver(){G.state="over";SFX.boom();
   clearChest(true);clearHostage();clearPact();clearTurret();clearClaymores();
   $("buypanel").style.display="none";$("draftpanel").style.display="none";$("touch").style.display="none";$("hud").style.display="none";$("bossbar").style.display="none";
   $("gosummary").innerHTML="Sei caduto al round <b>"+G.round+"</b> con <b>"+G.kills+"</b> kill"+(CONTRACT.done?" · 📜 "+CONTRACT.done+" contratti completati":"")+".<br>🪙 +"+coins+" Progresso Coins (totale "+meta.coins+") · 🏆 Record: round "+meta.best+" · 🏅 Achievement "+cpAchCount(meta.ach)+"/"+CP_ACH.length;
-  renderMetaShop();renderAch();$("gameover").style.display="flex";}
+  renderMetaShop();renderAch();renderSkins();$("gameover").style.display="flex";}
 // buy menu
 const SHOP=[{id:"deagle",label:"🦅 Desert Eagle",desc:"Pistola pesante: 53 danni, 7 colpi",price:700},
   {id:"nova",label:"💥 Nova",desc:"Pompa: 8 pallini, devastante da vicino",price:1050},
@@ -3861,15 +3911,22 @@ function mpNameTag(name){const t=new BABYLON.DynamicTexture("tag"+name,{width:25
   m.disableLighting=true;m.backFaceCulling=false;
   const pl=BABYLON.MeshBuilder.CreatePlane("nametag",{width:1.7,height:.42},scene);
   pl.material=m;pl.billboardMode=BABYLON.Mesh.BILLBOARDMODE_ALL;pl.isPickable=false;pl.position.y=2.3;return pl;}
-function mpEnsureRemote(id,name){let r=MP.remotes[id];if(r)return r;
-  const sol=makeSoldier("friend",false,"grunt");
-  r={id,name:name||"Soldato",sol,target:new BABYLON.Vector3(0,0,20),yaw:0,hp:100,last:performance.now(),fire:-1,speed:0,dead:false,crouch:false,pk:0,pd:0,round:0,weapon:""};
+function mpEnsureRemote(id,name,skinId){let r=MP.remotes[id];if(r)return r;
+  const sol=makeSoldier("friend",false,"grunt",null,null,cpSkinDef(skinId).id);
+  r={id,name:name||"Soldato",sol,skin:cpSkinDef(skinId).id,target:new BABYLON.Vector3(0,0,20),yaw:0,hp:100,last:performance.now(),fire:-1,speed:0,dead:false,crouch:false,pk:0,pd:0,round:0,weapon:""};
   sol.meshes.forEach(m=>{m.metadata={remote:r,zone:m.name==="head"||m.name==="lens"?"head":(m.name==="thigh"||m.name==="shin"||m.name==="boot"?"leg":"body")};});
   const tag=mpNameTag(r.name);tag.parent=sol.root;
   sol.root.position.copyFrom(r.target);
   MP.remotes[id]=r;feed("👥 "+r.name+" è in arena (stanza "+MP.room+")");return r;}
 function mpOnState(o){if(!o||o.id===MP.id||typeof o.x!=="number")return;
-  const r=mpEnsureRemote(o.id,cpNameClean(o.name));const now=performance.now();
+  const r=mpEnsureRemote(o.id,cpNameClean(o.name),o.skin);const now=performance.now();
+  const wantSkin=cpSkinDef(o.skin).id;
+  if(r.skin!==wantSkin){ // ha cambiato skin: ricostruisci il soldato
+    const pos=r.sol.root.position.clone(),wasDead=r.dead;
+    r.sol.root.dispose();r.sol=makeSoldier("friend",false,"grunt",null,null,wantSkin);r.skin=wantSkin;
+    r.sol.meshes.forEach(m=>{m.metadata={remote:r,zone:m.name==="head"||m.name==="lens"?"head":(m.name==="thigh"||m.name==="shin"||m.name==="boot"?"leg":"body")};});
+    const tag2=mpNameTag(r.name);tag2.parent=r.sol.root;
+    r.sol.root.position.copyFrom(pos);if(wasDead)r.sol.anim.dead=.001;}
   const dtm=Math.max(.05,(now-r.last)/1000);r.last=now;
   r.speed=Math.min(9,Math.hypot(o.x-r.target.x,o.z-r.target.z)/dtm);
   r.target.set(o.x,o.y||0,o.z);r.yaw=o.yaw||0;r.pk=cpPvpClean(o.pk);r.pd=cpPvpClean(o.pd);r.round=o.round|0;r.weapon=typeof o.weapon==="string"?o.weapon:"";if(MP.scoreOpen)renderScoreboard();r.crouch=!!o.crouch;r.lean=typeof o.lean==="number"?o.lean:0;r.slide=!!o.slide;
@@ -3938,7 +3995,7 @@ function mpTick(dt){const now=performance.now();if(G.hp>0)MP.deadCounted=false;
   MP.client.publish(cpMpTopic(MP.room,"state",MP.id),JSON.stringify({
     id:MP.id,name:MP.name,x:+player.pos.x.toFixed(2),y:+player.pos.y.toFixed(2),z:+player.pos.z.toFixed(2),
     yaw:+player.yaw.toFixed(3),pitch:+player.pitch.toFixed(3),hp:Math.ceil(G.hp),
-    weapon:G.weapon,state:G.state,crouch:player.crouch,lean:+player.lean.toFixed(3),slide:player.slideT>0,fire:MP.fire,pk:MP.pvpKills,pd:MP.pvpDeaths,round:G.round}));}
+    weapon:G.weapon,state:G.state,crouch:player.crouch,lean:+player.lean.toFixed(3),slide:player.slideT>0,fire:MP.fire,pk:MP.pvpKills,pd:MP.pvpDeaths,round:G.round,skin:meta.skinState.sel}));}
 
 function renderScoreboard(){const rows=cpScoreboardRows(
     {name:MP.name,k:MP.pvpKills,d:MP.pvpDeaths,hp:Math.ceil(G.hp),round:G.round,weapon:G.weapon},
