@@ -157,6 +157,7 @@ summary{cursor:pointer;font-weight:700;color:#fff}
     <p><b>Rifornimento aereo 🪂:</b> dal round 2, a metà combattimento una cassa scende col <b>paracadute arancio</b> (punto arancio sul radar, razzo di segnalazione acceso): atterra, il paracadute si affloscia e hai <b>50 secondi</b> per aprirla con <b>E</b> (o 🧨) prima che la recuperino i nemici. Dentro: un'<b>arma che non hai</b> gratis, kit armatura+vita, due granate o soldi. Correre a prenderla sotto il fuoco è esattamente il divertimento.</p>
     <p><b>Portali 🌀:</b> due anelli luminosi collegano ovest (ciano, verso A) ed est (magenta, verso B): <b>attraversali a piedi</b> e sbuchi dall'altra parte con la stessa velocità — perfetti per ruotare, fuggire o piombare alle spalle. L'ostaggio che ti segue viene con te. Dopo l'uso ricaricano ~2,5s (anelli spenti); sul radar sono i punti ciano/magenta.</p>
     <p><b>Kamikaze 💣:</b> dal round 4 (mai nei round boss, max 1, dal round 9 max 2) un nemico senza arma con <b>cilindri rossi sul petto e LED lampeggiante</b> (punto rosso grande pulsante sul radar) ti <b>corre addosso beepando</b> sempre più forte: a ~2 metri innesca la miccia (0,6s, trema e lampeggia frenetico) e <b>esplode</b> — fa male anche ai suoi, al compagno e alla torretta, e innesca i barili. Contromossa: <b>headshot = disinnescato</b> (vale $550); se lo uccidi al corpo, nel 60% dei casi esplode lo stesso — utile se è in mezzo ai nemici, letale se è addosso a te.</p>
+    <p><b>Falco 🦅:</b> dal round 6 (mai nei round boss, dal round 12 sono 2) un <b>drone d'attacco</b> rosa con occhio rosso ti <b>orbita sopra la testa</b> a ~16 metri e spara raffiche dall'alto: le coperture basse non bastano, devi <b>guardare in su</b> e muoverti di lato per farlo sbagliare. Ha poca vita (vale $650) e l'<b>occhio è il suo headshot</b>; quando cade <b>precipita in fiamme ed esplode</b> dove tocca terra — se lo abbatti sopra i suoi compagni, il botto li ferisce, ma non restarci sotto tu. Compagno, torretta e tuoi droni lo ingaggiano da soli; il coltello non ci arriva, ovviamente.</p>
     <p><b>Medico nemico 🩺:</b> dal round 3 uno dei nemici è un <b>medico</b> in bianco con croce rossa (punto verde grande sul radar): resta dietro, raggiunge l'alleato più ferito e lo <b>cura con un fascio verde</b> — mentre cura non spara. Se lo lasci fare, i nemici non muoiono mai: <b>uccidilo per primo</b> (vale $600). Il boss non si fa curare.</p>
     <p><b>Accessori arma 🔧:</b> nel buy puoi montare accessori che valgono per <b>tutte le armi</b> per tutta la run e si vedono sul modello in mano: <b>🤫 silenziatore $600</b> (rinculo -32%, sparo ovattato e quasi senza lampo, ma -8% danni), <b>🔴 laser $500</b> (fascio rosso vero fino al bersaglio: da anca la dispersione cala del 45%, in mira aiuta poco), <b>🧰 caricatore esteso $650</b> (+60% colpi per caricatore, si impila con l'upgrade caricatori lunghi). Le icone compaiono accanto al nome dell'arma in HUD.</p>
     <p><b>Compagno alleato 🤝:</b> nel buy puoi arruolare un <b>soldato AI blu</b> ($1500, con berretto ciano e nome sopra la testa): ti <b>segue</b> al fianco, <b>spara a raffiche</b> ai nemici in vista (con ricarica vera, si accovaccia da lontano) e i nemici più vicini a lui <b>sparano a lui</b> invece che a te. Ha vita sua (🤝 in HUD, punto blu sul radar), a ogni round si cura un po' e scala coi round; se <b>muore</b> resta a terra e lo ricompri nel buy successivo a <b>$900</b>. Le sue kill pagano come le tue.</p>
@@ -168,7 +169,7 @@ summary{cursor:pointer;font-weight:700;color:#fff}
     <p><b>Ragdoll 🧸:</b> quando un soldato cade non si spegne come un burattino: il colpo lo <b>spinge nella direzione dello sparo</b> (headshot e AWP lo ribaltano, esplosioni e RPG lo fanno <b>volare e rimbalzare</b>), braccia e gambe si agitano e poi si assestano in una posa diversa ogni volta. Il boss è troppo grosso per volare: crolla e basta.</p>
     <p><b>Auto in arena 🚗:</b> tre auto parcheggiate fanno da <b>copertura grande</b> (bloccano vista e colpi, niente wallbang). Se le spari parte l'<b>allarme</b> con fari lampeggianti; danneggiate <b>fumano</b>, poi <b>prendono fuoco</b> e alla fine <b>esplodono</b> con un botto più grosso dei barili (catena con barili e altre auto inclusa: occhio a non starci vicino). La <b>carcassa bruciata</b> resta come copertura bassa da accovacciati. A ogni round le auto tornano nuove.</p>
     <p><b>Coperture distruttibili 📦🧱:</b> le <b>casse di legno</b> e i <b>muretti di cemento</b> hanno punti vita: a furia di colpi si scuriscono, si inclinano e alla fine <b>crollano in detriti</b>, aprendo la linea di tiro (la cassa impilata sopra cade a terra). Le esplosioni — HE, RPG, barili, kamikaze — le spazzano via in fretta, il coltello le scheggia da vicino. I muretti reggono molto più delle casse. A ogni round l'arena torna intera. Se un nemico si nasconde dietro una cassa, non devi più girarci intorno: <b>distruggila</b>.</p>
-    <p><b>Motore:</b> Babylon.js, modelli e animazioni procedurali, ombre dinamiche. Versione 39 del remake.</p>
+    <p><b>Motore:</b> Babylon.js, modelli e animazioni procedurali, ombre dinamiche. Versione 40 del remake.</p>
   </details>
 </div>
 
@@ -256,8 +257,10 @@ const CP_ENEMY_TYPES={
   shield:{name:"Scudato",ico:"🛡️",hp:2.1,speed:.6,dmg:1.1,range:42,preferred:9,burst:4,burstGap:.2,cooldown:2.2,hit:-.04,reward:550,color:"#ffd23f"},
   medic:{name:"Medico",ico:"🩺",hp:.85,speed:.92,dmg:.65,range:38,preferred:17,burst:3,burstGap:.2,cooldown:2.4,hit:-.06,reward:600,color:"#2ee66b"},
   kamikaze:{name:"Kamikaze",ico:"💣",hp:.75,speed:1.85,dmg:0,range:0,preferred:0,burst:0,burstGap:.2,cooldown:99,hit:0,reward:550,color:"#ff2020"},
+  falco:{name:"Falco",ico:"🦅",hp:.55,speed:1.35,dmg:.7,range:40,preferred:16,burst:5,burstGap:.11,cooldown:2.3,hit:-.02,reward:650,color:"#ff4dd8"},
   boss:{name:"Boss",ico:"👹",hp:1,speed:1,dmg:1.5,range:52,preferred:9,burst:7,burstGap:.13,cooldown:1.35,hit:.05,reward:300,color:"#ff3b30"}};
 function cpEnemyType(round,i,boss){if(boss)return"boss";
+  if(round>=6&&round%5!==0&&(i===8||(round>=12&&i===12)))return"falco";
   if(round>=4&&round%5!==0&&(i===6||(round>=9&&i===11)))return"kamikaze";
   if(round>=3&&i===4)return"medic";
   if(round>=4&&i%5===3)return"sniper";
@@ -266,18 +269,18 @@ function cpEnemyType(round,i,boss){if(boss)return"boss";
   return"grunt";}
 function cpEnemyHp(round,boss,kind){const base=boss?900+round*160:70+round*12;
   return Math.round(base*(CP_ENEMY_TYPES[kind||(boss?"boss":"grunt")]||CP_ENEMY_TYPES.grunt).hp);}
-const CP_TACTICS={mag:{grunt:12,rusher:18,sniper:3,shield:12,medic:10,kamikaze:0,boss:28},reload:{grunt:1.5,rusher:1.3,sniper:2.2,shield:1.7,medic:1.4,kamikaze:1,boss:1.9},rollTime:.55,rollSpeed:8.5,rollCd:3.2,crouchDrop:.34};
+const CP_TACTICS={mag:{grunt:12,rusher:18,sniper:3,shield:12,medic:10,kamikaze:0,falco:20,boss:28},reload:{grunt:1.5,rusher:1.3,sniper:2.2,shield:1.7,medic:1.4,kamikaze:1,falco:1.6,boss:1.9},rollTime:.55,rollSpeed:8.5,rollCd:3.2,crouchDrop:.34};
 function cpEnemyMag(kind){return CP_TACTICS.mag[kind]||12;}
 function cpEnemyReload(kind){return CP_TACTICS.reload[kind]||1.5;}
 function cpRollCan(kind,dist,sees,cd){return kind==="rusher"&&sees&&dist>5.5&&dist<11&&(cd||0)<=0;}
 function cpCrouchWant(kind,atCover,reloading,sees,dist){if(reloading)return true;
   if(kind==="sniper"&&sees&&dist>14)return true;
-  return !!atCover&&kind!=="rusher"&&kind!=="shield"&&kind!=="kamikaze";}
+  return !!atCover&&kind!=="rusher"&&kind!=="shield"&&kind!=="kamikaze"&&kind!=="falco";}
 function cpShieldDamage(dmg,zone){return zone==="shield"?Math.max(1,Math.round(dmg*.18)):dmg;}
 const CP_MEDIC={range:16,seek:28,minMissing:.15,beamEvery:.16};
 function cpMedicHealRate(round){return Math.min(17,8+round*.8);}
 function cpMedicPick(list){let best=-1,bestFrac=1;
-  (list||[]).forEach((c,i)=>{if(!c||c.hp<=0||c.boss||c.kind==="medic"||c.dist>CP_MEDIC.seek)return;
+  (list||[]).forEach((c,i)=>{if(!c||c.hp<=0||c.boss||c.kind==="medic"||c.kind==="falco"||c.dist>CP_MEDIC.seek)return;
     if(c.maxhp<=0||c.hp>=c.maxhp*(1-CP_MEDIC.minMissing))return;
     const f=c.hp/c.maxhp;if(f<bestFrac){bestFrac=f;best=i;}});
   return best;}
@@ -300,6 +303,16 @@ function cpKamiTarget(distPlayer,distAlly,distTurret){
   if(a<distPlayer*.55&&a<=t)return"ally";
   if(t<distPlayer*.55&&t<a)return"turret";
   return"player";}
+// ---------- Falco v40: drone nemico volante che orbita e spara ----------
+const CP_FALCO={fromRound:6,secondFrom:12,hover:4.3,orbit:16,crashRadius:5,crashDmg:34,crashEnemyDmg:95};
+function cpFalcoCount(round){if(round<CP_FALCO.fromRound||round%5===0)return 0;
+  return round>=CP_FALCO.secondFrom?2:1;}
+function cpFalcoRadial(dist){return dist>CP_FALCO.orbit+1.5?1:(dist<CP_FALCO.orbit-2.5?-1:0);}
+function cpFalcoCrashDamage(dist){if(dist>=CP_FALCO.crashRadius)return 0;
+  return Math.round(CP_FALCO.crashDmg*(1-.6*dist/CP_FALCO.crashRadius));}
+function cpFalcoCrashEnemyDamage(dist){if(dist>=CP_FALCO.crashRadius)return 0;
+  return Math.round(CP_FALCO.crashEnemyDmg*(1-.5*dist/CP_FALCO.crashRadius));}
+function cpEnemyCenterY(kind,scale){return kind==="falco"?CP_FALCO.hover:1.25*(scale||1);}
 function cpCoins(roundsSurvived,kills){return roundsSurvived*10+Math.floor(kills/2);}
 function cpDraftPick(rng,n){const pool=CP_UPGRADES.slice();const out=[];while(out.length<(n||3)&&pool.length){out.push(pool.splice(Math.floor(rng()*pool.length),1)[0]);}return out;}
 function cpRoomSlug(s){return (s||"").toLowerCase().replace(/[^a-z0-9-]/g,"").slice(0,24)||"progresso";}
@@ -562,6 +575,7 @@ const CP_CONTRACTS=[
  {id:"medic",ico:"🩺",name:"Niente cure",unit:"medico eliminato",min:3,base:700},
  {id:"shield",ico:"🛡️",name:"Apri-scatole",unit:"scudato eliminato",min:3,base:650},
  {id:"kamikaze",ico:"💣",name:"Disinnescatore",unit:"kamikaze disinnescato (headshot)",min:4,base:750},
+ {id:"falco",ico:"🦅",name:"Caccia al Falco",unit:"falco abbattuto",min:6,base:800},
  {id:"hostage",ico:"🙋",name:"Eroe",unit:"ostaggio salvato",min:3,base:900}];
 function cpContractDef(id){return CP_CONTRACTS.find(c=>c.id===id)||CP_CONTRACTS[0];}
 function cpContractPool(round){return CP_CONTRACTS.filter(c=>{
@@ -569,6 +583,7 @@ function cpContractPool(round){return CP_CONTRACTS.filter(c=>{
   if(c.id==="hostage")return cpHostageRound(round);
   if(c.id==="medic")return round%5!==0; // nei round boss il medico non spawna
   if(c.id==="kamikaze")return round%5!==0; // kamikaze mai nei round boss
+  if(c.id==="falco")return round%5!==0; // falco mai nei round boss
   return true;});}
 function cpContractNeed(id,round){
   if(id==="headshot")return Math.min(4,2+Math.floor(Math.max(0,round-1)/3));
@@ -602,6 +617,7 @@ function cpContractApply(st,ev){
     else if(st.id==="medic"&&ev.kind==="medic")st.progress++;
     else if(st.id==="shield"&&ev.kind==="shield")st.progress++;
     else if(st.id==="kamikaze"&&ev.kind==="kamikaze"&&ev.zone==="head")st.progress++;
+    else if(st.id==="falco"&&ev.kind==="falco")st.progress++;
     else if(st.id==="multi"&&mine){
       st.times.push(ev.t||0);
       st.times=st.times.filter(x=>(ev.t||0)-x<=4);
@@ -685,7 +701,7 @@ function cpCarBlastDamage(dist,radius,dmg){if(dist>=radius)return 0;
   return Math.round(dmg*1.4*(1-dist/radius));}
 function cpCarAlarmOn(alarmT,dead){return !dead&&(alarmT||0)>0;}
 /*ENDPURE*/
-if(typeof module!=="undefined"&&module.exports){module.exports={CP_WEAPONS,CP_UPGRADES,cpKillReward,cpRoundBonus,cpDamage,cpEnemyCount,cpEnemyHp,cpCoins,cpDraftPick,cpEnemyHitScale,cpDamageAngle,CP_ENEMY_TYPES,cpEnemyType,cpShieldDamage,CP_KNIFE,cpPellets,cpFalloff,cpKnifeDamage,CP_BOMB,CP_SITES,cpInSite,cpBombBeep,CP_BOSS,cpBossPhase,cpSlamDamage,CP_DRONE,cpDroneCount,cpDroneDamage,cpDroneInterval,CP_ELITE,cpEliteAffix,cpEliteHp,cpEliteSpeed,cpEliteReward,cpVampHeal,cpExplosiveDamage,CP_CHEST,cpChestReward,CP_STAGES,cpStageForRound,CP_HOSTAGE,cpHostageRound,cpHostageState,CP_PERF,cpPerfScale,cpPerfNextTier,cpParticleCount,cpPerfStartTier,CP_MOVE,cpSlideCanStart,cpSlideSpeedAt,cpLeanTarget,CP_PACT,CP_PACTS,cpPactRound,cpPactOffer,cpPactTotals,CP_SYNERGIES,cpSynergyLevel,cpSynergyTotals,cpSynergyGain,CP_RECOIL,CP_PEN,CP_SURFACE,cpRecoilAt,cpBurstSpread,cpSurfaceOf,cpWallbangFactor,cpWallbangDamage,CP_TACTICS,cpEnemyMag,cpEnemyReload,cpRollCan,cpCrouchWant,CP_FX,cpFxForTier,CP_IMPACT,cpImpactKind,cpImpactFx,CP_WEATHER,cpWeatherForStage,cpWeatherRate,cpLightningDelay,cpStepVolume,CP_ENADE,cpEnemyNadeCan,cpEnemyNadeType,cpEnemyNadeCount,cpEnemyNadeDamage,cpEnemyNadeFlight,cpFlashStrength,CP_MEDIC,cpMedicHealRate,cpMedicPick,cpMedicCanHeal,CP_CONTRACTS,cpContractDef,cpContractPool,cpContractNeed,cpContractReward,cpContractPick,cpContractNew,cpContractApply,cpContractStreakBonus,cpContractText,CP_ROCKET,cpRocketDamage,cpRocketSelfDamage,cpWeaponOrder,cpNextWeapon,CP_FLAME,cpFlameDamage,cpFlameInCone,cpBurnDamage};}
+if(typeof module!=="undefined"&&module.exports){module.exports={CP_WEAPONS,CP_UPGRADES,cpKillReward,cpRoundBonus,cpDamage,cpEnemyCount,cpEnemyHp,cpCoins,cpDraftPick,cpEnemyHitScale,cpDamageAngle,CP_ENEMY_TYPES,cpEnemyType,cpShieldDamage,CP_KNIFE,cpPellets,cpFalloff,cpKnifeDamage,CP_BOMB,CP_SITES,cpInSite,cpBombBeep,CP_BOSS,cpBossPhase,cpSlamDamage,CP_DRONE,cpDroneCount,cpDroneDamage,cpDroneInterval,CP_ELITE,cpEliteAffix,cpEliteHp,cpEliteSpeed,cpEliteReward,cpVampHeal,cpExplosiveDamage,CP_CHEST,cpChestReward,CP_STAGES,cpStageForRound,CP_HOSTAGE,cpHostageRound,cpHostageState,CP_PERF,cpPerfScale,cpPerfNextTier,cpParticleCount,cpPerfStartTier,CP_MOVE,cpSlideCanStart,cpSlideSpeedAt,cpLeanTarget,CP_PACT,CP_PACTS,cpPactRound,cpPactOffer,cpPactTotals,CP_SYNERGIES,cpSynergyLevel,cpSynergyTotals,cpSynergyGain,CP_RECOIL,CP_PEN,CP_SURFACE,cpRecoilAt,cpBurstSpread,cpSurfaceOf,cpWallbangFactor,cpWallbangDamage,CP_TACTICS,cpEnemyMag,cpEnemyReload,cpRollCan,cpCrouchWant,CP_FX,cpFxForTier,CP_IMPACT,cpImpactKind,cpImpactFx,CP_WEATHER,cpWeatherForStage,cpWeatherRate,cpLightningDelay,cpStepVolume,CP_ENADE,cpEnemyNadeCan,cpEnemyNadeType,cpEnemyNadeCount,cpEnemyNadeDamage,cpEnemyNadeFlight,cpFlashStrength,CP_MEDIC,cpMedicHealRate,cpMedicPick,cpMedicCanHeal,CP_CONTRACTS,cpContractDef,cpContractPool,cpContractNeed,cpContractReward,cpContractPick,cpContractNew,cpContractApply,cpContractStreakBonus,cpContractText,CP_ROCKET,cpRocketDamage,cpRocketSelfDamage,cpWeaponOrder,cpNextWeapon,CP_FLAME,cpFlameDamage,cpFlameInCone,cpBurnDamage,CP_FALCO,cpFalcoCount,cpFalcoRadial,cpFalcoCrashDamage,cpFalcoCrashEnemyDamage,cpEnemyCenterY};}
 </script>
 <script>
 "use strict";
@@ -1001,6 +1017,82 @@ function makeSoldier(team,boss,kind,affix){
   return{root,hips,torso,headG,head,armL,armR,legL,legR,gun,muzzle,meshes,nadeMesh,scale:s,kind,kamiLed,kamiLedMat,kamiLight,
     anim:{phase:Math.random()*6,state:"idle",t:0,dead:0,recoil:0,reload:0,hit:0,slam:0,deadDir:1,handsUp:false,crouch:0,crouchT:0,roll:0,throwP:0}};
 }
+// ---------- Falco: modello drone nemico (quadricottero armato) ----------
+function makeFalco(){
+  const root=new BABYLON.TransformNode("falco",scene);
+  const body=new BABYLON.TransformNode("falcoBody",scene);body.parent=root;body.position.y=CP_FALCO.hover;
+  const hull=mat("falcoHull",.15,.17,.22),pink=mat("falcoPink",.85,.2,.62,{emissive:[.55,.06,.34]});
+  const darkM=mat("falcoDark",.07,.07,.09);
+  part(body,.62,.3,.95,0,0,0,hull,"falcohull");
+  part(body,.5,.12,.7,0,.2,-.05,pink,"falcotop");
+  part(body,.34,.22,.3,0,-.02,.56,hull,"falconose");
+  part(body,.06,.36,.3,0,.26,-.52,pink,"falcofin");
+  part(body,.12,.14,.55,0,-.27,.22,darkM,"falcogun");
+  part(body,.06,.06,.42,0,-.27,.66,darkM,"falcobarrel");
+  [-.24,.24].forEach(x=>part(body,.06,.3,.7,x,-.34,0,darkM,"falcoskid"));
+  const eyeMat=new BABYLON.StandardMaterial("falcoEyeMat",scene);
+  eyeMat.diffuseColor=new BABYLON.Color3(1,.1,.12);eyeMat.emissiveColor=new BABYLON.Color3(1.1,.08,.1);
+  const eye=BABYLON.MeshBuilder.CreateSphere("head",{diameter:.3,segments:12},scene);
+  eye.parent=body;eye.position.set(0,.02,.74);eye.material=eyeMat;
+  const discMat=mat("falcoDisc",.9,.3,.65,{emissive:[.3,.03,.18],alpha:.16});
+  const rotors=[];
+  [[-.82,.55],[.82,.55],[-.82,-.55],[.82,-.55]].forEach(([x,z])=>{
+    const arm=part(body,.95,.08,.15,x*.62,.1,z*.62,hull,"falcoarm");
+    arm.rotation.y=Math.atan2(x,z)+Math.PI/2;
+    const hub=BABYLON.MeshBuilder.CreateCylinder("falcohub",{height:.14,diameter:.17,tessellation:10},scene);
+    hub.parent=body;hub.position.set(x,.18,z);hub.material=pink;shadows.addShadowCaster(hub);
+    const disc=BABYLON.MeshBuilder.CreateCylinder("falcodisc",{height:.02,diameter:1.02,tessellation:20},scene);
+    disc.parent=body;disc.position.set(x,.27,z);disc.material=discMat;disc.isPickable=false;
+    const rotor=new BABYLON.TransformNode("falcoRotor",scene);rotor.parent=body;rotor.position.set(x,.27,z);
+    part(rotor,.98,.03,.12,0,0,0,darkM,"falcoblade");
+    part(rotor,.12,.03,.98,0,0,0,darkM,"falcoblade");
+    rotors.push(rotor);});
+  const ledMat=new BABYLON.StandardMaterial("falcoLedMat",scene);
+  ledMat.diffuseColor=new BABYLON.Color3(1,.3,.8);ledMat.emissiveColor=new BABYLON.Color3(1,.15,.7);
+  const led=BABYLON.MeshBuilder.CreateSphere("falcoled",{diameter:.13,segments:10},scene);
+  led.parent=body;led.position.set(0,.34,-.3);led.material=ledMat;led.isPickable=false;
+  const muzzle=new BABYLON.TransformNode("muzzle",scene);muzzle.parent=body;muzzle.position.set(0,-.27,.9);
+  const falcoLight=new BABYLON.PointLight("falcoLight",new BABYLON.Vector3(0,.3,0),scene);
+  falcoLight.diffuse=new BABYLON.Color3(1,.3,.75);falcoLight.intensity=.85;falcoLight.range=8;
+  falcoLight.parent=body;
+  const meshes=[];root.getChildMeshes().forEach(m=>meshes.push(m));
+  return{root,body,rotors,eye,led,ledMat,muzzle,meshes,scale:1,kind:"falco",falcoLight,
+    anim:{phase:Math.random()*6,t:0,dead:0,recoil:0,reload:0,hit:0,crouch:0,crouchT:0,roll:0,throwP:0,fallV:0,crashed:false,smokeT:0,tiltX:0,tiltZ:0}};}
+function animateFalco(e,dt){const sol=e.sol,a=sol.anim;a.t+=dt;
+  const spin=a.dead>0?Math.max(0,26-a.dead*22):34;
+  sol.rotors.forEach((r,i)=>r.rotation.y+=dt*spin*(i%2?1:-1));
+  a.hit=Math.max(0,(a.hit||0)-dt*3.2);
+  if(a.dead>0){a.dead=Math.min(2.4,a.dead+dt);
+    a.fallV=(a.fallV||0)+15*dt;sol.body.position.y-=a.fallV*dt;
+    const push=a.deadPush||{x:0,z:0};
+    sol.root.position.x+=push.x*dt*2.2;sol.root.position.z+=push.z*dt*2.2;
+    sol.body.rotation.z+=dt*3.4;sol.body.rotation.x+=dt*1.9;
+    a.smokeT-=dt;
+    if(a.smokeT<=0&&!a.crashed){a.smokeT=.05;
+      const wp=sol.root.position.clone();wp.y=sol.body.position.y;
+      burst(wp,[.3,.3,.32],4,1.2,.7,.4,1.2);burst(wp,[1,.55,.15],3,1.6,.4,.3,1.8);}
+    if(sol.body.position.y<=.38&&!a.crashed){a.crashed=true;sol.body.position.y=.38;
+      const pos=sol.root.position.clone();pos.y=.5;
+      SFX.boom();const pd=BABYLON.Vector3.Distance(player.pos,pos);
+      G.shake=Math.min(.65,G.shake+Math.max(.08,.5-pd*.045));
+      burst(pos,[1,.5,.14],56,7,.8,.46,-2);burst(pos,[.4,.38,.4],26,4,1.2,.55,1);
+      burst(pos,[1,.3,.75],18,6,.5,.3,-1);
+      feed("🦅💥 Il Falco si è schiantato!");
+      const dmg=cpFalcoCrashDamage(pd);if(dmg>0)hurtPlayer(dmg,pos);
+      G.enemies.forEach(o=>{if(o!==e&&o.hp>0){
+        const d=BABYLON.Vector3.Distance(pos,o.sol.root.position.add(new BABYLON.Vector3(0,cpEnemyCenterY(o.kind,o.sol.scale),0)));
+        const ed=cpFalcoCrashEnemyDamage(d);
+        if(ed>0)damageEnemy(o,ed,"body",o.sol.root.position.add(new BABYLON.Vector3(0,1,0)),true,"boom");}});
+      if(sol.falcoLight)sol.falcoLight.intensity=0;}
+    return;}
+  sol.body.position.y=CP_FALCO.hover+Math.sin(a.t*2.3+a.phase)*.16-(e.reloadT>0?.35:0);
+  sol.body.rotation.x+=(((a.tiltX||0)+Math.sin(a.t*1.7+a.phase)*.04)-sol.body.rotation.x)*Math.min(1,dt*5);
+  sol.body.rotation.z+=(((a.tiltZ||0)+Math.sin(a.t*40)*.14*a.hit)-sol.body.rotation.z)*Math.min(1,dt*6);
+  const blink=Math.sin(a.t*7)>0;
+  sol.led.scaling.setAll(blink?1.5:.75);
+  sol.ledMat.emissiveColor.set(blink?1.4:.3,blink?.2:.04,blink?.95:.2);
+  sol.eye.scaling.setAll(1+.16*Math.sin(a.t*5+a.phase)+a.hit*.5);
+  if(sol.falcoLight)sol.falcoLight.intensity=.7+.35*Math.sin(a.t*7);}
 function animateSoldier(sol,dt,speed,aiming){
   const a=sol.anim;a.t+=dt;
   if(a.dead>0){a.dead=Math.min(2.2,a.dead+dt);const dd=a.deadDir||1;
@@ -1350,7 +1442,7 @@ function updateStreak(dt){
     G.enemies.forEach(e=>{if(e.hp>0&&STREAK.uavT>0){
         if(!e.uavMark){const mk=BABYLON.MeshBuilder.CreatePolyhedron("uavmark",{type:1,size:.34},scene);
           mk.material=mm;mk.isPickable=false;mk.renderingGroupId=2;e.uavMark=mk;}
-        e.uavMark.position.set(e.sol.root.position.x,2.9+Math.sin(performance.now()*.006)*.14,e.sol.root.position.z);
+        e.uavMark.position.set(e.sol.root.position.x,cpEnemyCenterY(e.kind,e.sol.scale)+1.65+Math.sin(performance.now()*.006)*.14,e.sol.root.position.z);
         e.uavMark.rotation.y+=dt*3;}
       else if(e.uavMark){e.uavMark.dispose();e.uavMark=null;}});
     if(STREAK.uavT<=0){clearUavMarks();feed("📡 UAV scaduto");}
@@ -1454,20 +1546,20 @@ function updateLaser(){const on=!!(G.attach&&G.attach.laser&&(G.state==="fight"|
 const spawnPts=[[-22,-22],[22,-22],[0,-30],[-30,-8],[30,-8],[-14,-26],[14,-26],[0,-18]];
 const coverPts=[[-6,-8],[7,-4],[0,6],[-14,2],[14,4],[-18,-14],[18,-16],[0,-12],[-12,14],[13,-2],[4,-18],[10,20]];
 function spawnEnemy(i,boss){const kind=cpEnemyType(G.round,i,boss);const T=CP_ENEMY_TYPES[kind];
-  const affix=kind==="kamikaze"?null:cpEliteAffix(G.round,boss,Math.random);
-  const sol=makeSoldier("enemy",boss,kind,affix);
+  const affix=(kind==="kamikaze"||kind==="falco")?null:cpEliteAffix(G.round,boss,Math.random);
+  const sol=kind==="falco"?makeFalco():makeSoldier("enemy",boss,kind,affix);
   const sp=boss?[0,-28]:spawnPts[i%spawnPts.length];
   sol.root.position.set(sp[0]+(Math.random()-.5)*4,0,sp[1]+(Math.random()-.5)*4);
   const baseHp=cpEnemyHp(G.round,boss,kind),hp=cpEliteHp(baseHp,affix);
   const baseSpeed=(boss?2.1:2.6+Math.random()*.9+Math.min(1.2,G.round*.06))*T.speed;
   const e={sol,kind,affix:affix||null,hp,maxhp:hp,boss:!!boss,
-    speed:cpEliteSpeed(baseSpeed,affix),shootT:(boss?2:kind==="sniper"?3.4:2.2+Math.random()*1.8)+(G.round<=1?1.8:0),
+    speed:cpEliteSpeed(baseSpeed,affix),shootT:(boss?2:kind==="sniper"?3.4:kind==="falco"?2.8:2.2+Math.random()*1.8)+(G.round<=1?1.8:0),
     burst:0,mag:cpEnemyMag(kind),reloadT:0,nadeCd:5+Math.random()*6,nadeT:0,nadeType:null,nades:cpEnemyNadeCount(G.round),rollCd:1+Math.random()*2,strafe:Math.random()<.5?-1:1,strafeT:0,cover:null,coverT:0,vel:new BABYLON.Vector3(),slamT:4.5,slamState:0,slamP:0,slamRing:null,enraged:false,healBeamT:0,healFeedT:0,healingNow:false,kamiFuse:0,kamiBeepT:0,kamiDone:false};
   sol.meshes.forEach(m=>{m.metadata={enemy:e,zone:m.name==="head"||m.name==="lens"?"head":(m.name==="shield"||m.name==="shieldstripe"||m.name==="shieldslit"?"shield":(m.name==="thigh"||m.name==="shin"||m.name==="boot"?"leg":"body"))};});
   G.enemies.push(e);
   if(affix){feed("✨ ELITE "+affix+" in arrivo (−"+T.name+")!");beep(1320,.12,"sine",.12,240);}
   return e;}
-function clearEnemies(){G.enemies.forEach(e=>{if(e.sol.kamiLight)e.sol.kamiLight.dispose();e.sol.root.dispose();});G.enemies=[];}
+function clearEnemies(){G.enemies.forEach(e=>{if(e.sol.kamiLight)e.sol.kamiLight.dispose();if(e.sol.falcoLight)e.sol.falcoLight.dispose();e.sol.root.dispose();});G.enemies=[];}
 function collideXZ(pos,r,feetY){for(const c of colliders){
     if(feetY>=c.top-.35)continue;
     const nx=Math.max(c.minX,Math.min(pos.x,c.maxX)),nz=Math.max(c.minZ,Math.min(pos.z,c.maxZ));
@@ -1501,14 +1593,15 @@ function damageEnemy(e,dmg,zone,point,quiet,source){if(e.hp<=0)return;
     {const dx=e.sol.root.position.x-player.pos.x,dz=e.sol.root.position.z-player.pos.z,l=Math.hypot(dx,dz)||1;
      e.sol.anim.deadPush={x:dx/l,z:dz/l};}if(e.slamRing){e.slamRing.dispose();e.slamRing=null;}G.kills++;
     const T=CP_ENEMY_TYPES[e.kind||"grunt"];
-    const baseReward=e.kind==="kamikaze"?T.reward:(zone==="head"?450:T.reward);
+    const baseReward=(e.kind==="kamikaze"||e.kind==="falco")?T.reward:(zone==="head"?450:T.reward);
     const reward=cpEliteReward(baseReward,zone,e.affix);G.money+=reward;
     const eliteTxt=e.affix?"ELITE "+e.affix+" eliminato ":"";
     feed((e.kind==="kamikaze"&&zone==="head"?"💣 Kamikaze disinnescato! ":zone==="knife"?"🔪 COLTELLATA ":zone==="head"?"🎯 HEADSHOT ":T.ico+" "+T.name+" eliminato ")+eliteTxt+"+$"+reward);SFX.kill();
     contractEvent({type:"kill",zone:zone,kind:e.kind,affix:e.affix,boss:!!e.boss,dist:BABYLON.Vector3.Distance(player.pos,e.sol.root.position),slide:player.slideT>0,t:G.time,source:source||"player"});
     streakKill(source);
     if(up("vamp"))G.hp=Math.min(G.maxhp,G.hp+3*up("vamp")+syn().vampHeal);
-    burst(e.sol.root.position.add(new BABYLON.Vector3(0,1.2,0)),[1,.6,.2],26,3.4,.7,.22);
+    burst(e.sol.root.position.add(new BABYLON.Vector3(0,cpEnemyCenterY(e.kind,e.sol.scale),0)),[1,.6,.2],26,3.4,.7,.22);
+    if(e.kind==="falco")feed("🦅 Falco abbattuto: precipita, allontanati dal punto di caduta!");
     if(e.affix==="esplosivo"&&!e.burstPending){e.burstPending=true;
       feed("💣 ELITE esplosivo! Allontanati!");
       setTimeout(()=>burst(e.sol.root.position.add(new BABYLON.Vector3(0,.45,-.3)),[1,.2,.1],10,2,.45,.35,0),110);
@@ -1524,7 +1617,7 @@ function damageEnemy(e,dmg,zone,point,quiet,source){if(e.hp<=0)return;
       else{if(e.sol.kamiLight)e.sol.kamiLight.dispose();
         if(e.sol.kamiLedMat)e.sol.kamiLedMat.emissiveColor.set(0,0,0);
         if(zone!=="head")feed("💣 Kamikaze disinnescato (colpo di fortuna)!");}}
-    setTimeout(()=>{if(e.sol.kamiLight)e.sol.kamiLight.dispose();
+    setTimeout(()=>{if(e.sol.kamiLight)e.sol.kamiLight.dispose();if(e.sol.falcoLight)e.sol.falcoLight.dispose();
       if(!e.sol.root.isDisposed())e.sol.root.dispose();},2600);
     if(e.boss){$("bossbar").style.display="none";feed("👹 BOSS ELIMINATO +$1000");G.money+=1000;}
     updateHUD();checkRoundEnd();}}
@@ -1636,7 +1729,7 @@ function updateAlly(dt){if(!ALLY.sol)return;const sol=ALLY.sol;
   if(G.state==="fight")G.enemies.forEach(e=>{if(e.hp<=0)return;
     const d=BABYLON.Vector3.Distance(pos,e.sol.root.position);
     if(d<targetDist&&d<=CP_ALLY.range&&losClear(pos.clone().add(new BABYLON.Vector3(0,1.5,0)),
-      e.sol.root.position.add(new BABYLON.Vector3(0,1.3,0)))&&!smokeBlocksVision(pos,e.sol.root.position)){target=e;targetDist=d;}});
+      e.sol.root.position.add(new BABYLON.Vector3(0,cpEnemyCenterY(e.kind,e.sol.scale),0)))&&!smokeBlocksVision(pos,e.sol.root.position)){target=e;targetDist=d;}});
   // posizione desiderata: fianco destro del giocatore, un po' indietro
   const rx=Math.cos(player.yaw),rz=-Math.sin(player.yaw);
   const want=new BABYLON.Vector3(player.pos.x+rx*CP_ALLY.followDist*.62+Math.sin(player.yaw)*1.6,0,
@@ -1667,7 +1760,7 @@ function updateAlly(dt){if(!ALLY.sol)return;const sol=ALLY.sol;
       if(ALLY.burstT<=0){ALLY.burstT=CP_ALLY.interval;ALLY.burst--;ALLY.mag--;sol.anim.recoil=1;
         const mw=new BABYLON.Vector3();sol.muzzle.computeWorldMatrix(true);
         sol.muzzle.getWorldMatrix().getTranslationToRef(mw);
-        const tp=target.sol.root.position.add(new BABYLON.Vector3((Math.random()-.5)*.7,1.25+(Math.random()-.5)*.6,(Math.random()-.5)*.7));
+        const tp=target.sol.root.position.add(new BABYLON.Vector3((Math.random()-.5)*.7,cpEnemyCenterY(target.kind,target.sol.scale)+(Math.random()-.5)*.6,(Math.random()-.5)*.7));
         tracer(mw,tp,[.35,.9,1]);burst(mw,[.5,.9,1],4,1,.12,.26,0);
         const dP=BABYLON.Vector3.Distance(player.pos,pos);
         if(dP<42)noiseBurst(.09,Math.max(.02,.2*(1-dP/42)),1500);
@@ -1736,7 +1829,7 @@ function updateTurret(dt){if(!TURRET.root)return;
   let target=null,targetDist=1e9;
   if(G.state==="fight")G.enemies.forEach(e=>{if(e.hp<=0)return;
     const d=BABYLON.Vector3.Distance(root.position,e.sol.root.position);
-    if(d<targetDist&&d<=CP_TURRET.range&&losClear(eyePos,e.sol.root.position.add(new BABYLON.Vector3(0,1.25,0)))
+    if(d<targetDist&&d<=CP_TURRET.range&&losClear(eyePos,e.sol.root.position.add(new BABYLON.Vector3(0,cpEnemyCenterY(e.kind,e.sol.scale),0)))
       &&!smokeBlocksVision(root.position,e.sol.root.position)){target=e;targetDist=d;}});
   let wantYaw;
   if(target){const tp=target.sol.root.position;wantYaw=Math.atan2(tp.x-root.position.x,tp.z-root.position.z);}
@@ -1754,7 +1847,7 @@ function updateTurret(dt){if(!TURRET.root)return;
     const mw=new BABYLON.Vector3();TURRET.muzzle.computeWorldMatrix(true);
     TURRET.muzzle.getWorldMatrix().getTranslationToRef(mw);
     mw.x+=(TURRET.barrel?.16:-.16)*Math.cos(TURRET.yaw);mw.z-=(TURRET.barrel?.16:-.16)*Math.sin(TURRET.yaw);
-    const tp=target.sol.root.position.add(new BABYLON.Vector3((Math.random()-.5)*.65,1.22+(Math.random()-.5)*.55,(Math.random()-.5)*.65));
+    const tp=target.sol.root.position.add(new BABYLON.Vector3((Math.random()-.5)*.65,cpEnemyCenterY(target.kind,target.sol.scale)+(Math.random()-.5)*.55,(Math.random()-.5)*.65));
     tracer(mw,tp,[1,.62,.22]);burst(mw,[1,.72,.3],3,1,.1,.24,0);
     const dP=BABYLON.Vector3.Distance(player.pos,root.position);
     if(dP<44)noiseBurst(.07,Math.max(.015,.16*(1-dP/44)),2100);
@@ -1798,11 +1891,11 @@ function updateDrones(dt){if(!drones.length)return;const lvl=up("drone");
     d.cool-=dt;if(d.cool>0)return;
     let best=null,bd=CP_DRONE.range;
     G.enemies.forEach(e=>{if(e.hp<=0)return;const dist=BABYLON.Vector3.Distance(d.root.position,e.sol.root.position);
-      if(dist<bd&&losClear(d.root.position,e.sol.root.position.add(new BABYLON.Vector3(0,1.25,0)))){bd=dist;best=e;}});
+      if(dist<bd&&losClear(d.root.position,e.sol.root.position.add(new BABYLON.Vector3(0,cpEnemyCenterY(e.kind,e.sol.scale),0)))){bd=dist;best=e;}});
     if(!best){d.cool=.25;return;}
     d.cool=cpDroneInterval(lvl);
     const from=d.root.position.add(new BABYLON.Vector3(0,-.11,.2));
-    const to=best.sol.root.position.add(new BABYLON.Vector3(0,1.25,0));
+    const to=best.sol.root.position.add(new BABYLON.Vector3(0,cpEnemyCenterY(best.kind,best.sol.scale),0));
     d.root.rotation.y=Math.atan2(to.x-from.x,to.z-from.z);
     tracer(from,to,[.25,.9,1]);burst(from,[.3,.9,1],5,1.6,.25,.14,0);
     beep(1650,.05,"square",.035,-500);
@@ -2004,7 +2097,7 @@ function shoot(){if(G.state!=="fight"&&G.state!=="buy")return;
     const inCone=(pos)=>{const to=pos.subtract(from),dist=to.length();
       return {dist,ok:cpFlameInCone(dist?to.scale(1/dist).dot(dir):1,dist)};};
     G.enemies.forEach(e=>{if(e.hp<=0)return;
-      const chest=e.sol.root.position.add(new BABYLON.Vector3(0,1.2*e.sol.scale,0));
+      const chest=e.sol.root.position.add(new BABYLON.Vector3(0,cpEnemyCenterY(e.kind,e.sol.scale),0));
       const c=inCone(chest);if(!c.ok||!losClear(from,chest))return;anyHit=true;
       e.burnT=CP_FLAME.burnTime;e.burnMult=mult*(e.boss?CP_FLAME.bossBurnMul:1);
       if(e.kind==="kamikaze"&&!(e.kamiFuse>0)&&!e.kamiDone){e.kamiFuse=.45;
@@ -2065,7 +2158,7 @@ function knifeAttack(){if(G.state!=="fight"&&G.state!=="buy")return;
   lastKnife=now;knifeT=1;SFX.knife();
   const fx=-Math.sin(player.yaw),fz=-Math.cos(player.yaw);
   let best=null,bestD=CP_KNIFE.range;
-  G.enemies.forEach(e=>{if(e.hp<=0)return;
+  G.enemies.forEach(e=>{if(e.hp<=0||e.kind==="falco")return; // il falco vola: niente coltello
     const dx=e.sol.root.position.x-player.pos.x,dz=e.sol.root.position.z-player.pos.z;
     const d=Math.hypot(dx,dz);
     if(d<bestD&&(dx*fx+dz*fz)/(d||1)>.45){best=e;bestD=d;}});
@@ -2090,10 +2183,10 @@ function updateBurning(dt){G.enemies.forEach(e=>{if(e.hp<=0||!(e.burnT>0))return
     e.shootT+=dt*.55; // panico: chi brucia spara piu piano
     e.burnFxT=(e.burnFxT||0)-dt;
     if(e.burnFxT<=0){e.burnFxT=.13;
-      burst(e.sol.root.position.add(new BABYLON.Vector3((Math.random()-.5)*.6,1+Math.random()*.9*e.sol.scale,(Math.random()-.5)*.6)),
+      burst(e.sol.root.position.add(new BABYLON.Vector3((Math.random()-.5)*.6,cpEnemyCenterY(e.kind,e.sol.scale)+(Math.random()-.5)*.7,(Math.random()-.5)*.6)),
         Math.random()<.5?[1,.5,.12]:[1,.8,.3],5,1.1,.42,.34,2.4);}
     if(e.burnAcc>=3||e.burnT<=0){const dmg=Math.round(e.burnAcc);e.burnAcc=0;
-      if(dmg>0)damageEnemy(e,dmg,"body",e.sol.root.position.add(new BABYLON.Vector3(0,1.2*e.sol.scale,0)),true);}});}
+      if(dmg>0)damageEnemy(e,dmg,"body",e.sol.root.position.add(new BABYLON.Vector3(0,cpEnemyCenterY(e.kind,e.sol.scale),0)),true);}});}
 function reload(){const w=G.weapon;if(player.reloading>0||(G.ammo[w]??magSize(w))>=magSize(w))return;
   player.reloading=CP_WEAPONS[w].reload*Math.pow(.82,up("reload"))*syn().reload;vmReload=1;SFX.reload();}
 function switchWeapon(w){if(!G.weapons[w]||G.weapon===w)return;G.weapon=w;player.switchT=.35;player.reloading=0;
@@ -2383,7 +2476,7 @@ function updateBomb(dt){if(G.state!=="fight"||BOMB.done)return;
   if(BOMB.light)BOMB.light.intensity=Math.max(0,BOMB.light.intensity-dt*9);
   if(BOMB.led){const k=1+.5*Math.sin(G.time*(BOMB.t<6?22:9));BOMB.led.scaling.setAll(k);}
   if(!BOMB.defuser||BOMB.defuser.hp<=0){BOMB.defuseP=0;
-    const alive=G.enemies.filter(e=>e.hp>0&&!e.boss&&e.kind!=="kamikaze");
+    const alive=G.enemies.filter(e=>e.hp>0&&!e.boss&&e.kind!=="kamikaze"&&e.kind!=="falco");
     BOMB.defuser=alive.length?alive.reduce((a,b)=>
       BABYLON.Vector3.Distance(a.sol.root.position,BOMB.mesh.position)<
       BABYLON.Vector3.Distance(b.sol.root.position,BOMB.mesh.position)?a:b):null;
@@ -2712,6 +2805,7 @@ function startFight(){closeBuy();clearPact();G.state="fight";
   const mixTxt=Object.keys(mix).map(k=>CP_ENEMY_TYPES[k].ico+" "+CP_ENEMY_TYPES[k].name+" ×"+mix[k]).join(" · ");
   if(mixTxt)feed("⚠️ "+mixTxt+" — scudo: mira testa/gambe, cecchino: coperture, medico 🩺: uccidilo per primo");
   if(mix.kamikaze)feed("💣 kamikaze: headshot per disinnescarlo, o fallo esplodere tra i suoi!");
+  if(mix.falco)feed("🦅 FALCO in volo: guarda in su, muoviti di lato, mira all'occhio rosso!");
   updateHUD();}
 function checkRoundEnd(){if(G.state!=="fight")return;
   if(G.enemies.every(e=>e.hp<=0)){G.state="draft";G.lossStreak=0;contractEvent({type:"roundwin"});
@@ -2862,11 +2956,54 @@ function enemyThrow(e,dist){const type=e.nadeType||"he";e.nades--;e.nadeCd=CP_EN
   projectiles.push({m,type,enemy:true,t:T+CP_ENADE.fuse,
     vel:new BABYLON.Vector3(delta.x/T,(delta.y+.5*13*T*T)/T,delta.z/T)});
   beep(type==="he"?420:1500,.14,"square",.09,type==="he"?-160:500);}
+function updateFalco(e,dt,dist,dir,pEye,sees,decoyZone){const sol=e.sol,T=CP_ENEMY_TYPES.falco;
+  e.reloadT=Math.max(0,(e.reloadT||0)-dt);
+  e.strafeT-=dt;if(e.strafeT<=0){e.strafeT=1.6+Math.random()*1.8;e.strafe*=-1;}
+  const radial=cpFalcoRadial(dist);
+  const tangent=new BABYLON.Vector3(-dir.z,0,dir.x).scale(e.strafe*.9);
+  let move=dir.scale(radial).add(tangent);
+  if(move.length()>.01)move.normalize();
+  const speedNow=e.speed*(e.blindT>0?.35:1)*(e.reloadT>0?.55:1);
+  sol.root.position.addInPlace(move.scale(speedNow*dt));
+  collideXZ(sol.root.position,.6,CP_FALCO.hover); // vola sopra casse/auto, non attraverso gli edifici
+  const targetYaw=Math.atan2(dir.x,dir.z);
+  let dy=targetYaw-sol.root.rotation.y;
+  while(dy>Math.PI)dy-=Math.PI*2;while(dy<-Math.PI)dy+=Math.PI*2;
+  sol.root.rotation.y+=dy*Math.min(1,dt*5);
+  sol.anim.tiltX=radial*.3+(e.blindT>0?Math.sin(G.time*9)*.18:0);
+  sol.anim.tiltZ=-e.strafe*.26+(e.blindT>0?Math.cos(G.time*11)*.2:0);
+  // sparo a raffiche dall'alto, ricarica vera (si abbassa)
+  e.shootT-=dt;
+  if(sees&&G.state==="fight"&&dist<T.range&&e.reloadT<=0){
+    if(e.shootT<=0){e.burst=Math.min(T.burst+Math.floor(Math.random()*2),e.mag);
+      e.shootT=T.cooldown+Math.random()*1.1;beep(2100,.07,"sine",.04,-600);}
+    if(e.burst>0){e.burstT=(e.burstT||0)-dt;
+      if(e.burstT<=0){e.burstT=T.burstGap;e.burst--;e.mag--;sol.anim.recoil=1;SFX.eshoot();
+        if(e.mag<=0){e.burst=0;e.reloadT=cpEnemyReload("falco");sol.anim.reload=e.reloadT;
+          e.mag=cpEnemyMag("falco");e.shootT=Math.max(e.shootT,e.reloadT+.2);
+          feed("🦅 Il Falco ricarica: è il momento di sparargli!");}
+        const mw=new BABYLON.Vector3();sol.muzzle.computeWorldMatrix(true);
+        sol.muzzle.getWorldMatrix().getTranslationToRef(mw);
+        const allyDist=(typeof ALLY!=="undefined"&&ALLY.sol&&ALLY.hp>0)?BABYLON.Vector3.Distance(sol.root.position,ALLY.sol.root.position):1e9;
+        const shootAlly=!decoyZone&&cpAllyDrawsFire(allyDist,dist,allyDist<1e8);
+        const turretDist=(typeof TURRET!=="undefined"&&TURRET.root&&TURRET.hp>0)?BABYLON.Vector3.Distance(sol.root.position,TURRET.root.position):1e9;
+        const shootTurret=!decoyZone&&!shootAlly&&cpTurretDrawsFire(turretDist,dist,turretDist<1e8);
+        const aimEye=shootAlly?ALLY.sol.root.position.add(new BABYLON.Vector3(0,1.35,0)):shootTurret?TURRET.root.position.add(new BABYLON.Vector3(0,1.25,0)):pEye;
+        const aimDist=shootAlly?allyDist:shootTurret?turretDist:dist;
+        const spread=.6+aimDist*.05+(!shootAlly&&player.crouch?.5:0);
+        const hitPoint=aimEye.add(new BABYLON.Vector3((Math.random()-.5)*2*spread,(Math.random()-.5)*1.2*spread,(Math.random()-.5)*2*spread));
+        tracer(mw,hitPoint,[1,.3,.8]);burst(mw,[1,.45,.85],4,1,.12,.24,0);
+        const hitChance=Math.max(.04,.4+T.hit-aimDist*.007-(!shootAlly&&player.crouch?.12:0)-(Math.abs(joyVec.x)+Math.abs(joyVec.y)>.2?.06:0))*cpEnemyHitScale(G.round);
+        const shotDmg=Math.round((8+Math.floor(G.round*.7))*T.dmg);
+        if(decoyZone){if(Math.random()<hitChance+.25)decoyZone.hp=cpDecoyHit(decoyZone.hp,9*T.dmg);}
+        else if(Math.random()<hitChance){if(shootAlly)damageAlly(shotDmg);else if(shootTurret)damageTurret(shotDmg);
+          else hurtPlayer(shotDmg,sol.root.position.clone().set(sol.root.position.x,CP_FALCO.hover,sol.root.position.z),e.affix);}}}}
+  animateFalco(e,dt);}
 function updateEnemy(e,dt){const sol=e.sol;
-  if(e.hp<=0){animateSoldier(sol,dt,0,false);return;}
+  if(e.hp<=0){if(e.kind==="falco")animateFalco(e,dt);else animateSoldier(sol,dt,0,false);return;}
   const toPlayer=player.pos.subtract(sol.root.position);toPlayer.y=0;
   let dist=toPlayer.length();let dir=toPlayer.normalize();
-  const eye=sol.root.position.add(new BABYLON.Vector3(0,1.55*sol.scale,0));
+  const eye=sol.root.position.add(new BABYLON.Vector3(0,e.kind==="falco"?CP_FALCO.hover:1.55*sol.scale,0));
   let pEye=player.pos.add(new BABYLON.Vector3(0,player.eye,0));
   let sees=dist<55&&losClear(eye,pEye)&&!(e.blindT>0)&&!smokeBlocksVision(eye,pEye);
   const defusing=BOMB.planted&&BOMB.defuser===e&&BOMB.mesh;
@@ -2880,6 +3017,7 @@ function updateEnemy(e,dt){const sol=e.sol;
     if(!e.fooledFeed){e.fooledFeed=true;feed("📻 "+CP_ENEMY_TYPES[e.kind||"grunt"].name+" abbocca al decoy!");}}
   else e.fooledFeed=false;
   if(e.blindT>0)e.blindT-=dt;
+  if(e.kind==="falco"){updateFalco(e,dt,dist,dir,pEye,sees,decoyZone);return;}
   if(e.boss&&G.state==="fight"){
     sol.root.rotation.y=Math.atan2(dir.x,dir.z);
     if(e.slamState===0){e.slamT-=dt;
@@ -3147,7 +3285,7 @@ function drawRadar(){const c=$("radar").getContext("2d");c.clearRect(0,0,104,104
   plot(-22,-22,"#ffa028",4);plot(22,-22,"#4da3ff",4);
   if(BOMB.planted&&BOMB.mesh)plot(BOMB.mesh.position.x,BOMB.mesh.position.z,Math.sin(G.time*10)>0?"#ff2020":"#ffffff",4.6);
   G.enemies.forEach(e=>{if(e.hp>0){const kami=e.kind==="kamikaze";
-    plot(e.sol.root.position.x,e.sol.root.position.z,kami?(Math.sin(G.time*14)>0?"#ff2020":"#ff8a75"):CP_ENEMY_TYPES[e.kind||"grunt"].color,e.boss?5:kami?5.6:e.kind==="medic"?4.8:e.kind==="shield"?4.4:3.4);}});
+    plot(e.sol.root.position.x,e.sol.root.position.z,kami?(Math.sin(G.time*14)>0?"#ff2020":"#ff8a75"):CP_ENEMY_TYPES[e.kind||"grunt"].color,e.boss?5:kami?5.6:e.kind==="falco"?5.2:e.kind==="medic"?4.8:e.kind==="shield"?4.4:3.4);}});
   if(PACT.active)plot(CP_PACT.pos.x,CP_PACT.pos.z,Math.sin(G.time*8)>0?"#c77dff":"#ffffff",5);
   if(CHEST.active&&CHEST.root)plot(CHEST.pos.x,CHEST.pos.z,Math.sin(G.time*8)>0?"#ffd23f":"#fff3b0",4.6);
   if(SHRINE.active&&SHRINE.root&&SHRINE.uses<CP_SHRINE.maxUses)plot(SHRINE.pos.x,SHRINE.pos.z,Math.sin(G.time*8)>0?"#2ee6d6":"#ffffff",4.6);
@@ -3246,14 +3384,14 @@ engine.runRenderLoop(()=>{const now=performance.now();const rawDt=(now-last)/100
   if(mouseDown&&CP_WEAPONS[G.weapon].auto&&document.pointerLockElement===canvas)shoot();
   // enemies / projectiles / tracers
   if(G.state==="fight")G.enemies.forEach(e=>updateEnemy(e,dt));
-  else G.enemies.forEach(e=>animateSoldier(e.sol,dt,0,false));
+  else G.enemies.forEach(e=>{if(e.kind==="falco")animateFalco(e,dt);else animateSoldier(e.sol,dt,0,false);});
   for(let i=projectiles.length-1;i>=0;i--){const p=projectiles[i];p.t-=dt;
     if(p.type==="rocket"){p.m.position.addInPlace(p.vel.scale(dt));const rp=p.m.position;
       p.trailT-=dt;if(p.trailT<=0){p.trailT=.03;burst(rp,[.8,.8,.82],2,.5,.55,.3,1.4);
         burst(rp,[1,.6,.18],2,.7,.22,.22,0);}
       let boom=p.t<=0||rp.y<=.14||Math.abs(rp.x)>38||Math.abs(rp.z)>38;
       if(!boom)for(const c of colliders){if(rp.x>c.minX&&rp.x<c.maxX&&rp.z>c.minZ&&rp.z<c.maxZ&&rp.y<c.top){boom=true;break;}}
-      if(!boom)for(const e of G.enemies){if(e.hp>0&&BABYLON.Vector3.Distance(rp,e.sol.root.position.add(new BABYLON.Vector3(0,1.15*e.sol.scale,0)))<CP_ROCKET.hitDist*e.sol.scale){boom=true;break;}}
+      if(!boom)for(const e of G.enemies){if(e.hp>0&&BABYLON.Vector3.Distance(rp,e.sol.root.position.add(new BABYLON.Vector3(0,cpEnemyCenterY(e.kind,e.sol.scale),0)))<CP_ROCKET.hitDist*e.sol.scale){boom=true;break;}}
       if(!boom)for(const r of Object.values(MP.remotes)){if(r.hp>0&&BABYLON.Vector3.Distance(rp,r.sol.root.position.add(new BABYLON.Vector3(0,1.15,0)))<CP_ROCKET.hitDist){boom=true;break;}}
       if(!boom)for(const b of barrels){if(!b.metadata.dead&&BABYLON.Vector3.Distance(rp,b.position)<1.05){boom=true;break;}}
       if(boom){detonate(p);projectiles.splice(i,1);}continue;}
