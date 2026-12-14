@@ -1387,8 +1387,8 @@ function cpSkinSelect(state,id){const st=cpSkinClean(state);
   if(!st.owned[id])return st;st.sel=id;return st;}
 
 // ---------- Colonna sonora dinamica v55: sequencer synthwave procedurale ----------
-const CP_MUSIC={bpm:112,roots:[45,41,48,43],chords:[[0,3,7],[0,4,7],[0,4,7],[0,4,7]],
-  arp:[0,null,12,null,15,null,12,19],gain:.15};
+const CP_MUSIC={bpm:132,roots:[45,45,41,43],chords:[[0,3,7],[0,3,7],[0,3,7],[0,3,7]],
+  arp:[0,12,15,12,19,15,12,22],gain:.2};
 function cpMusicStepDur(){return 60/CP_MUSIC.bpm/2;}
 function cpMidiFreq(m){return 440*Math.pow(2,(m-69)/12);}
 function cpMusicIntensity(state,alive,boss,hpFrac){
@@ -1400,12 +1400,12 @@ function cpMusicNote(step,intensity){
   const s=((step%8)+8)%8,bar=((Math.floor(step/8)%4)+4)%4,root=CP_MUSIC.roots[bar];
   if(intensity<=0)return{bass:null,arp:null,pad:null,kick:false,snare:false,hat:false};
   return{
-    bass:s%2===0?root:(intensity>=3?root+12:null),
+    bass:s%2===0?root:(intensity>=2?root+12:null),
     arp:CP_MUSIC.arp[s]==null?null:root+24+CP_MUSIC.arp[s],
     pad:s===0?CP_MUSIC.chords[bar].map(iv=>root+12+iv):null,
-    kick:intensity>=2&&(s===0||s===4||(intensity>=3&&s===7)),
+    kick:intensity>=2&&s%2===0,
     snare:intensity>=2&&(s===2||s===6),
-    hat:intensity>=3||(intensity>=2&&s%2===1)};}
+    hat:intensity>=2};}
 // ---------- Difficoltà v56 ----------
 const CP_DIFFS=[
  {id:"facile",ico:"🌱",name:"Facile",hp:.7,dmg:.6,speed:.9,reward:.8,coins:.7,desc:"Nemici fragili e deboli · reward -20% · Coins -30%"},
@@ -2211,9 +2211,9 @@ function musNoise(t,dur,vol,fType,fFreq){const n=Math.max(1,AC.sampleRate*dur|0)
   src.connect(f).connect(g).connect(musGain());src.start(t);}
 function musStep(step,t,inten){const n=cpMusicNote(step,inten),sd=cpMusicStepDur();
   if(n.pad)n.pad.forEach(m=>musTone(cpMidiFreq(m),t,sd*8,"triangle",.045,null,1400));
-  if(n.bass!=null)musTone(cpMidiFreq(n.bass),t,sd*.92,"sawtooth",.16,null,520);
-  if(n.arp!=null)musTone(cpMidiFreq(n.arp),t,sd*.8,"square",.05,null,2600);
-  if(n.kick)musTone(130,t,.16,"sine",.5,42);
+  if(n.bass!=null)musTone(cpMidiFreq(n.bass),t,sd*.92,"sawtooth",.22,null,900);
+  if(n.arp!=null)musTone(cpMidiFreq(n.arp),t,sd*.8,"sawtooth",.07,null,3400);
+  if(n.kick)musTone(150,t,.18,"sine",.65,40);
   if(n.snare)musNoise(t,.13,.20,"bandpass",1900);
   if(n.hat)musNoise(t,.045,.07,"highpass",7500);}
 function updateMusic(){if(!AC||PAUSED){MUS.next=0;return;}
@@ -5800,7 +5800,7 @@ function nextRound(){G.round++;achEvent({type:"round",round:G.round});const stg=
   G.hp=Math.min(G.maxhp,G.hp+20);
   objective("Round "+G.round+" · "+stg.ico+" "+stg.name+" · ⚔️ "+cpDiffDef(DIFF).name+" — compra armi (B), poi elimina i nemici o pianta la bomba in A/B");
   openBuy();updateHUD();contractStart();streakResetRound();mutatorStart();}
-function startFight(){closeBuy();clearPact();G.state="fight";
+function startFight(){closeBuy();clearPact();G.state="fight";if(!isTouch&&document.pointerLockElement!==canvas)try{const r=canvas.requestPointerLock();if(r&&r.catch)r.catch(()=>{});}catch(e){}
   const bossRound=G.round%5===0;
   const n=cpEnemyCount(G.round);
   for(let i=0;i<n;i++)spawnEnemy(i,false);
@@ -6115,7 +6115,7 @@ const keys={};let mouseDown=false,isTouch=false;
 let touchFire=false;
 function touchFireHeld(){return !!touchFire;}
 function tryDash(){if(PAUSED||(typeof DRIVE!=="undefined"&&DRIVE.on)||!cpDashCanStart(G.state,player.dashCd,player.slideT>0,typeof HOOK!=="undefined"&&HOOK.active))return;
-  let ix=0,iz=0;if(keys["KeyW"])iz+=1;if(keys["KeyS"])iz-=1;if(keys["KeyA"])ix-=1;if(keys["KeyD"])ix+=1;
+  let ix=0,iz=0;if(keys["KeyW"])iz+=1;if(keys["KeyS"])iz-=1;if(keys["KeyA"])ix+=1;if(keys["KeyD"])ix-=1;
   ix+=joyVec.x;iz-=joyVec.y;
   const d=cpDashDir(ix,iz,player.yaw);player.dashDir.set(d[0],0,d[1]);
   player.dashT=CP_DASH.time;player.dashCd=CP_DASH.cooldown;player.dashFxT=0;player.crouch=false;
@@ -6146,9 +6146,9 @@ addEventListener("keyup",e=>{keys[e.code]=false;if(e.code==="KeyG")releaseNadeHo
 canvas.addEventListener("click",()=>{if(!isTouch&&(G.state==="fight")&&document.pointerLockElement!==canvas)canvas.requestPointerLock();});
 document.addEventListener("pointerlockchange",()=>{if(!document.pointerLockElement&&!isTouch&&G.state==="fight"&&!PAUSED&&$("pausepanel").style.display!=="block")openPause(false);});
 addEventListener("mousemove",e=>{if(document.pointerLockElement===canvas){
-  player.yaw-=cpLookDelta(e.movementX,.0022,SET.sens,false);player.pitch-=cpLookDelta(e.movementY,.0022,SET.sens,SET.invert);
+  player.yaw+=cpLookDelta(e.movementX,.0022,SET.sens,false);player.pitch+=cpLookDelta(e.movementY,.0022,SET.sens,SET.invert);
   player.pitch=Math.max(-1.45,Math.min(1.45,player.pitch));}});
-canvas.addEventListener("mousedown",e=>{if(e.button===0){mouseDown=true;if(document.pointerLockElement===canvas)shoot();}
+canvas.addEventListener("mousedown",e=>{if(e.button===0){mouseDown=true;if(G.state==="fight"){shoot();if(!isTouch&&document.pointerLockElement!==canvas)try{const r=canvas.requestPointerLock();if(r&&r.catch)r.catch(()=>{});}catch(err){}}}
   if(e.button===2)player.ads=true;if(e.button===1){e.preventDefault();tryPing();}});
 addEventListener("mouseup",e=>{if(e.button===0)mouseDown=false;if(e.button===2)player.ads=false;});
 canvas.addEventListener("contextmenu",e=>e.preventDefault());
@@ -6163,7 +6163,7 @@ function bindTouch(){isTouch=true;
       const m=Math.hypot(dx,dy);if(m>1){dx/=m;dy/=m;}
       joyVec.x=dx;joyVec.y=dy;nub.style.transform="translate(calc(-50% + "+dx*34+"px),calc(-50% + "+dy*34+"px))";}
     else if(lookTouch&&t.identifier===lookTouch.id){
-      player.yaw-=cpLookDelta(t.clientX-lookTouch.x,.005,SET.sens,false);player.pitch-=cpLookDelta(t.clientY-lookTouch.y,.005,SET.sens,SET.invert);
+      player.yaw+=cpLookDelta(t.clientX-lookTouch.x,.005,SET.sens,false);player.pitch+=cpLookDelta(t.clientY-lookTouch.y,.005,SET.sens,SET.invert);
       player.pitch=Math.max(-1.45,Math.min(1.45,player.pitch));
       lookTouch.x=t.clientX;lookTouch.y=t.clientY;}}},{passive:true});
   addEventListener("touchend",e=>{for(const t of e.changedTouches){
@@ -6744,7 +6744,7 @@ engine.runRenderLoop(()=>{const now=performance.now();const rawDt=(now-last)/100
   const sprint=!drivingNow&&(keys["ShiftLeft"]||keys["ShiftRight"])&&!sliding&&cpMinigunCanSprint(MINI.spin,G.weapon);
   const baseSpeed=drivingNow?0:(player.crouch?2.6:sprint?8.2:5.6)*Math.pow(1.08,up("speed"))*cpPactTotals(G.pacts).speed*syn().speed*metaTot().speed*mut().playerSpeed*cpAdrenSpeed(player.adrenT)*cpCryoSlowMul(0,player.cryoSlowT)*cpMedkitSpeed(MEDKIT.channelT>0)*cpCloakSpeed(CLOAK.t)*cpParrySpeed(PARRY.t)*cpFocusSpeed(FOCUS.t)*cpMinigunMoveMul(MINI.spin,G.weapon);
   let ix=0,iz=0;
-  if(playing&&!drivingNow){if(keys["KeyW"])iz+=1;if(keys["KeyS"])iz-=1;if(keys["KeyA"])ix-=1;if(keys["KeyD"])ix+=1;
+  if(playing&&!drivingNow){if(keys["KeyW"])iz+=1;if(keys["KeyS"])iz-=1;if(keys["KeyA"])ix+=1;if(keys["KeyD"])ix-=1;
     if(!drivingNow){ix+=joyVec.x;iz-=joyVec.y;}}
   const sin=Math.sin(player.yaw),cos=Math.cos(player.yaw);
   const wish=new BABYLON.Vector3(-sin*iz+cos*ix,0,-cos*iz-sin*ix);
@@ -6824,7 +6824,7 @@ engine.runRenderLoop(()=>{const now=performance.now();const rawDt=(now-last)/100
     player.minigunSpin=MINI.spin;player.minigunHeat=MINI.heat;player.minigunVent=MINI.vent;
     const pct=Math.round(MINI.spin*100);
     if(pct!==MINI.hudPct){MINI.hudPct=pct;updateHUD();}
-    if(!drivingNow&&G.weapon==="minigun"&&MINI.spin>=1&&mouseDown&&(document.pointerLockElement===canvas||touchFireHeld()))shoot();
+    if(!drivingNow&&G.weapon==="minigun"&&MINI.spin>=1&&mouseDown)shoot();
   }else if(G.weapon!=="minigun"){if(MINI.spin>0||MINI.whir){MINI.spin=0;minigunWhirStop();}}
   // viewmodel anim
   vmRecoil=Math.max(0,vmRecoil-dt*6);
@@ -6852,7 +6852,7 @@ engine.runRenderLoop(()=>{const now=performance.now();const rawDt=(now-last)/100
   vm.rotation.x=vmRecoil*.24+(vmReload>0?Math.sin(vmReload*Math.PI)*.85:0)-slash*.9;
   vm.rotation.z=(vmReload>0?Math.sin(vmReload*Math.PI)*.5:0)+slash*1.15-(player.lean/CP_MOVE.leanMax)*.14+(sliding?.3:0)+(dashing?.18:0);
   vm.position.x+=slash*-.16;vm.position.z+=slash*.22;
-  if(!drivingNow&&mouseDown&&CP_WEAPONS[G.weapon].auto&&document.pointerLockElement===canvas)shoot();
+  if(!drivingNow&&mouseDown&&CP_WEAPONS[G.weapon].auto)shoot();
   // enemies / projectiles / tracers
   if(G.state==="fight"){G.enemies.forEach(e=>updateEnemy(e,wdt));updateEngMines(wdt);}
   else G.enemies.forEach(e=>{if(e.kind==="falco")animateFalco(e,wdt);else animateSoldier(e.sol,wdt,0,false);});
