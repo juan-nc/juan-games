@@ -135,7 +135,8 @@ summary{cursor:pointer;font-weight:700;color:#fff}
     <p><b>Grafica ✨:</b> <b>glow</b> su nuclei, lenti, droni e traccianti, <b>lampo di volata</b> che illumina davvero i muri vicini, <b>bossoli</b> che volano e rimbalzano, <b>fori di proiettile</b> che restano su casse e muri e impatti diversi per superficie: schegge dal legno, polvere dal cemento, scintille dal metallo, terra dal suolo. Sul telefono la qualità adattiva spegne il glow da sola se serve.</p>
     <p><b>Meteo e audio 🌧️:</b> ogni stage ha il suo cielo vivo — <b>polline</b> dorato di giorno, <b>braci</b> al tramonto, <b>lucciole</b> neon di notte e <b>pioggia vera con fulmini e tuoni</b> nella tempesta. Senti i tuoi <b>passi</b> (piano se accovacciato) e quelli dei nemici vicini: ascolta prima di girare l’angolo. Pioggia e vento fanno da sottofondo, e sul telefono le particelle calano da sole se serve.</p>
     <p><b>Granate nemiche 💣:</b> dal round 2 i <b>soldati</b> lanciano <b>HE</b> (e qualche flash) e i <b>cecchini</b> flashbang: li vedi <b>alzare il braccio con la granata in mano</b> per ~0,7s — quello è il segnale, <b>muoviti</b>: mirano dove sei in quel momento, se cambi posizione esplode a vuoto. La granata in volo lampeggia sul <b>radar</b> (punto rosso/bianco). Dalla flash ti salvi <b>girati dall’altra parte</b>: acceca molto meno. Rusher, scudati e boss non lanciano.</p>
-    <p><b>Motore:</b> Babylon.js, modelli e animazioni procedurali, ombre dinamiche. Versione 22 del remake.</p>
+    <p><b>Santuario del Rischio 🎲:</b> dal round 2 in arena appare un santuario con cristallo turchese (punto turchese sul radar, si vede anche il fascio di luce). Avvicinati e premi <b>E</b> (o 🧨) per <b>scommettere</b>: paghi (da $350, ogni tentativo costa di più, max 4 a round) e hai il <b>45%</b> di vincere soldi, vita piena, armatura, una granata o un upgrade gratis. Se perdi, il cristallo trema e il prossimo tentativo costa di più: sappi quando fermarti.</p>
+    <p><b>Motore:</b> Babylon.js, modelli e animazioni procedurali, ombre dinamiche. Versione 23 del remake.</p>
   </details>
 </div>
 
@@ -261,6 +262,19 @@ function cpChestReward(rng){
   if(r<.6)return {type:"heal"};
   if(r<.8)return {type:"grenade",grenade:"he"};
   return {type:"upgrade"};}
+const CP_SHRINE={fromRound:2,interactRange:3.4,baseCost:350,costMul:1.6,maxUses:4,winChance:.45};
+function cpShrineRound(round){return round>=CP_SHRINE.fromRound;}
+function cpShrineCost(uses,round){return Math.round(CP_SHRINE.baseCost*Math.pow(CP_SHRINE.costMul,uses||0)*(1+Math.max(0,(round||2)-2)*.12)/10)*10;}
+function cpShrineCanUse(uses,money,round){return cpShrineRound(round)&&(uses||0)<CP_SHRINE.maxUses&&money>=cpShrineCost(uses,round);}
+function cpShrineRoll(rng,uses){
+  if(rng()>=CP_SHRINE.winChance)return {win:false};
+  const r=rng();
+  if(r<.34)return {win:true,type:"money",amount:650+(uses||0)*300};
+  if(r<.52)return {win:true,type:"heal"};
+  if(r<.68)return {win:true,type:"armor",amount:50};
+  if(r<.86){const g=["he","flash","smoke","molotov","decoy"];
+    return {win:true,type:"grenade",grenade:g[Math.floor(rng()*g.length)%g.length]};}
+  return {win:true,type:"upgrade"};}
 const CP_STAGES=[
  {name:"Giorno a Bologna",ico:"☀️",sky:[.45,.68,.92],fog:[.62,.76,.94],fogStart:55,fogEnd:140,sun:1.35,sunCol:[1,.96,.88],hemi:.85,hemiCol:[1,1,1],ground:[.35,.3,.25],cloud:[1,1,1],cloudA:.82},
  {name:"Tramonto arancio",ico:"🌇",sky:[.98,.55,.32],fog:[.92,.58,.42],fogStart:45,fogEnd:120,sun:1.05,sunCol:[1,.62,.35],hemi:.62,hemiCol:[1,.8,.66],ground:[.3,.2,.16],cloud:[1,.72,.55],cloudA:.85},
@@ -1384,6 +1398,81 @@ function updatePact(dt){if(!PACT.root)return;PACT.t+=dt;
     el.style.display="block";el.textContent=(isTouch?"🧨":"E")+" Altare del Patto ⚖️ diavolo o angelo?";
     if(keys["KeyE"])openPact();}}
 
+
+// ---------- santuario del rischio (shrine roguelike) ----------
+const SHRINE={root:null,crystal:null,ring:null,beam:null,light:null,pos:new BABYLON.Vector3(),active:false,uses:0,t:0,fxT:0,shakeT:0,flashT:0,keyLatch:false,shown:false};
+function clearShrine(){if(SHRINE.root)SHRINE.root.dispose();if(SHRINE.light)SHRINE.light.dispose();
+  Object.assign(SHRINE,{root:null,crystal:null,ring:null,beam:null,light:null,active:false,uses:0,t:0,fxT:0,shakeT:0,flashT:0,keyLatch:false,shown:false});}
+function spawnShrine(){clearShrine();if(!cpShrineRound(G.round))return;
+  let p=randomChestPos();
+  for(let k=0;k<12&&(Math.hypot(p.x-CHEST.pos.x,p.z-CHEST.pos.z)<9||Math.hypot(p.x-CP_PACT.pos.x,p.z-CP_PACT.pos.z)<9);k++)p=randomChestPos();
+  const root=new BABYLON.TransformNode("shrine",scene);root.position.set(p.x,0,p.z);
+  const stone=mat("shrineStone",.3,.34,.4),teal=mat("shrineTeal",.1,.85,.8,{emissive:[.05,.65,.6]});
+  const base=BABYLON.MeshBuilder.CreateCylinder("shrineBase",{height:.5,diameterTop:1.7,diameterBottom:2.3,tessellation:10},scene);
+  base.parent=root;base.position.y=.25;base.material=stone;shadows.addShadowCaster(base);
+  const pillar=BABYLON.MeshBuilder.CreateCylinder("shrinePillar",{height:1.15,diameterTop:.55,diameterBottom:.85,tessellation:8},scene);
+  pillar.parent=root;pillar.position.y=1.05;pillar.material=stone;shadows.addShadowCaster(pillar);
+  for(let i=0;i<3;i++){const a=i/3*Math.PI*2+.5;
+    const col=BABYLON.MeshBuilder.CreateBox("shrineCol",{width:.28,height:1.5,depth:.28},scene);
+    col.parent=root;col.position.set(Math.cos(a)*1.55,.75,Math.sin(a)*1.55);col.material=stone;shadows.addShadowCaster(col);
+    const cap=BABYLON.MeshBuilder.CreateBox("shrineCap",{width:.42,height:.18,depth:.42},scene);
+    cap.parent=root;cap.position.set(Math.cos(a)*1.55,1.59,Math.sin(a)*1.55);cap.material=teal;cap.isPickable=false;}
+  const ring=BABYLON.MeshBuilder.CreateTorus("shrineRing",{diameter:3.7,thickness:.09,tessellation:40},scene);
+  ring.parent=root;ring.position.y=.14;ring.rotation.x=Math.PI/2;ring.material=teal;ring.isPickable=false;
+  const crystal=BABYLON.MeshBuilder.CreatePolyhedron("shrineCrystal",{type:1,size:.62},scene);
+  crystal.parent=root;crystal.position.y=2.35;crystal.scaling.y=1.5;crystal.material=teal;crystal.isPickable=false;
+  const beam=BABYLON.MeshBuilder.CreateCylinder("shrineBeam",{height:8,diameter:.55,tessellation:10},scene);
+  beam.parent=root;beam.position.y=5.6;beam.material=mat("shrineBeamMat",.2,.9,.85,{emissive:[.1,.7,.65],alpha:.15});
+  beam.isPickable=false;
+  const light=new BABYLON.PointLight("shrineLight",new BABYLON.Vector3(p.x,2.7,p.z),scene);
+  light.diffuse=new BABYLON.Color3(.25,.95,.88);light.intensity=1.6;light.range=12;
+  Object.assign(SHRINE,{root,crystal,ring,beam,light,pos:new BABYLON.Vector3(p.x,0,p.z),active:true,uses:0,t:0,fxT:0,shakeT:0,flashT:0,keyLatch:false,shown:false});
+  feed("🎲 Il SANTUARIO DEL RISCHIO è apparso (punto turchese sul radar): paghi, 45% di premio — ogni tentativo costa di più!");
+  beep(660,.18,"sine",.1,180);}
+function useShrine(){const cost=cpShrineCost(SHRINE.uses,G.round);
+  if(!SHRINE.active||!cpShrineCanUse(SHRINE.uses,G.money,G.round))return;
+  G.money-=cost;const roll=cpShrineRoll(Math.random,SHRINE.uses);SHRINE.uses++;
+  const at=SHRINE.pos.add(new BABYLON.Vector3(0,2.3,0));
+  if(roll.win){SHRINE.flashT=.7;
+    burst(at,[.25,1,.9],46,5,.9,.3,.6);burst(at,[1,.85,.3],26,3.6,.8,.26,.6);
+    beep(784,.16,"sine",.12,0);setTimeout(()=>beep(1046,.24,"sine",.12,0),110);
+    if(roll.type==="money"){G.money+=roll.amount;feed("🎲 Santuario: VINTO +$"+roll.amount+"!");}
+    else if(roll.type==="heal"){G.hp=G.maxhp;feed("🎲 Santuario: VINTO vita piena! ❤️");}
+    else if(roll.type==="armor"){G.armor+=roll.amount;feed("🎲 Santuario: VINTO +"+roll.amount+" armatura 🛡️");}
+    else if(roll.type==="grenade"){G.grenades[roll.grenade]++;G.grenadeSel=roll.grenade;
+      feed("🎲 Santuario: VINTO granata "+CP_GRENADES[roll.grenade].name+" "+CP_GRENADES[roll.grenade].ico);}
+    else{const owned=CP_UPGRADES.filter(u=>up(u.id)>0);
+      const pool=owned.length?owned:CP_UPGRADES;
+      const u=pool[Math.floor(Math.random()*pool.length)];applyUpgrade(u);
+      feed("🎲 Santuario: VINTO "+u.ico+" "+u.name+" gratis!");}}
+  else{SHRINE.shakeT=.55;burst(at,[.9,.25,.2],22,3,.6,.24,.4);beep(220,.3,"sawtooth",.12,-90);
+    feed(SHRINE.uses>=CP_SHRINE.maxUses?"🎲 Santuario: niente... il cristallo si spegne per questo round.":
+      "🎲 Santuario: niente! Riprova: ora costa $"+cpShrineCost(SHRINE.uses,G.round));}
+  if(SHRINE.uses>=CP_SHRINE.maxUses&&SHRINE.crystal)SHRINE.crystal.material=mat("shrineDim",.25,.3,.32);
+  updateHUD();}
+function updateShrine(dt){if(!SHRINE.root)return;SHRINE.t+=dt;
+  const spent=SHRINE.uses>=CP_SHRINE.maxUses;
+  if(SHRINE.crystal){SHRINE.crystal.rotation.y+=dt*(spent?.3:1.8);
+    const shake=SHRINE.shakeT>0?Math.sin(SHRINE.t*55)*.16*SHRINE.shakeT:0;
+    SHRINE.crystal.position.set(shake,2.35+Math.sin(SHRINE.t*2)*.14,0);}
+  if(SHRINE.shakeT>0)SHRINE.shakeT-=dt;
+  if(SHRINE.flashT>0)SHRINE.flashT-=dt;
+  if(SHRINE.ring){const sc=1+Math.sin(SHRINE.t*2.6)*.05;SHRINE.ring.scaling.set(sc,sc,1);}
+  if(SHRINE.light)SHRINE.light.intensity=spent?.25:1.45+Math.sin(SHRINE.t*3.2)*.35+(SHRINE.flashT>0?2.2:0);
+  if(SHRINE.beam)SHRINE.beam.isVisible=!spent;
+  SHRINE.fxT-=dt;if(!spent&&SHRINE.fxT<=0){SHRINE.fxT=.5;
+    burst(SHRINE.pos.add(new BABYLON.Vector3(0,2.3,0)),[.3,1,.92],2,1,.45,.18,.5);}
+  const near=SHRINE.active&&!spent&&(G.state==="fight"||G.state==="buy")&&
+    Math.hypot(player.pos.x-SHRINE.pos.x,player.pos.z-SHRINE.pos.z)<=CP_SHRINE.interactRange;
+  const el=$("interact");
+  if(near){const cost=cpShrineCost(SHRINE.uses,G.round);
+    el.style.display="block";SHRINE.shown=true;
+    el.textContent=G.money>=cost?(isTouch?"🧨":"E")+" Santuario del Rischio 🎲 $"+cost+" · 45% premio ("+(CP_SHRINE.maxUses-SHRINE.uses)+" tentativi)":
+      "🎲 Santuario: servono $"+cost+" (hai $"+G.money+")";
+    if(keys["KeyE"]&&!SHRINE.keyLatch){SHRINE.keyLatch=true;useShrine();}}
+  else if(SHRINE.shown){el.style.display="none";SHRINE.shown=false;}
+  if(!keys["KeyE"])SHRINE.keyLatch=false;}
+
 // ---------- flow ----------
 function startRun(){mpConnect();clearEnemies();Object.assign(G,{state:"buy",round:0,money:800,hp:100,maxhp:100,armor:0,
     kills:0,lossStreak:0,weapons:{usp:true},weapon:"usp",ammo:{},grenades:{he:0,flash:0,smoke:0,molotov:0,decoy:0},grenadeSel:"he",upgrades:{},pacts:{}});
@@ -1391,8 +1480,8 @@ function startRun(){mpConnect();clearEnemies();Object.assign(G,{state:"buy",roun
   $("start").style.display="none";$("gameover").style.display="none";$("hud").style.display="block";
   if(isTouch)$("touch").style.display="block";
   nextRound();}
-function nextRound(){G.round++;const stg=applyStage(G.round,true);clearEnemies();clearZones();resetBomb();clearChest(true);clearHostage();clearPact();syncDrones();G.state="buy";G.phaseT=12;
-  spawnChest();spawnPact();
+function nextRound(){G.round++;const stg=applyStage(G.round,true);clearEnemies();clearZones();resetBomb();clearChest(true);clearHostage();clearPact();clearShrine();syncDrones();G.state="buy";G.phaseT=12;
+  spawnChest();spawnPact();spawnShrine();
   player.pos.set(0,0,26);player.yaw=0;player.slideT=0;player.slideCd=0;player.lean=0;player.pitch=0;
   G.hp=Math.min(G.maxhp,G.hp+20);
   objective("Round "+G.round+" · "+stg.ico+" "+stg.name+" — compra armi (B), poi elimina i nemici o pianta la bomba in A/B");
@@ -1751,6 +1840,7 @@ function drawRadar(){const c=$("radar").getContext("2d");c.clearRect(0,0,104,104
   G.enemies.forEach(e=>{if(e.hp>0)plot(e.sol.root.position.x,e.sol.root.position.z,CP_ENEMY_TYPES[e.kind||"grunt"].color,e.boss?5:e.kind==="shield"?4.4:3.4);});
   if(PACT.active)plot(CP_PACT.pos.x,CP_PACT.pos.z,Math.sin(G.time*8)>0?"#c77dff":"#ffffff",5);
   if(CHEST.active&&CHEST.root)plot(CHEST.pos.x,CHEST.pos.z,Math.sin(G.time*8)>0?"#ffd23f":"#fff3b0",4.6);
+  if(SHRINE.active&&SHRINE.root&&SHRINE.uses<CP_SHRINE.maxUses)plot(SHRINE.pos.x,SHRINE.pos.z,Math.sin(G.time*8)>0?"#2ee6d6":"#ffffff",4.6);
   G.enemies.forEach(e=>{if(e.hp>0&&e.affix)plot(e.sol.root.position.x,e.sol.root.position.z,"#c77dff",e.boss?5.6:4.4);});
   Object.values(MP.remotes).forEach(r=>{if(r.hp>0)plot(r.sol.root.position.x,r.sol.root.position.z,"#4dd8ff",4);});
   drones.forEach(d=>plot(d.root.position.x,d.root.position.z,"#37e6ff",2.6));
@@ -1846,7 +1936,7 @@ engine.runRenderLoop(()=>{const now=performance.now();const rawDt=(now-last)/100
     p.m.rotation.x+=dt*9;
     if(p.m.position.y<.12){p.m.position.y=.12;p.vel.y*=-.42;p.vel.x*=.7;p.vel.z*=.7;}
     if(p.t<=0||(p.type==="molotov"&&p.m.position.y<=.16&&p.vel.y<0)){detonate(p);projectiles.splice(i,1);}}
-  lerpStage(dt);updateWeather(dt);updateZones(dt);updateBomb(dt);updateDrones(dt);updateChest(dt);updateHostage(dt);updatePact(dt);
+  lerpStage(dt);updateWeather(dt);updateZones(dt);updateBomb(dt);updateDrones(dt);updateChest(dt);updateHostage(dt);updatePact(dt);updateShrine(dt);
   updateFx(dt);
   for(let i=tracers.length-1;i>=0;i--){tracers[i].t-=dt;
     if(tracers[i].t<=0){tracers[i].m.dispose();tracers.splice(i,1);}}
