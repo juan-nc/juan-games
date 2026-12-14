@@ -302,7 +302,7 @@ summary{cursor:pointer;font-weight:700;color:#fff}
 
 <script src="https://cdn.babylonjs.com/babylon.js"></script>
 <script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
-<script>window.addEventListener("error",function(ev){window.__cpErr(ev.message);});window.__cpErr=function(m){var d=document.getElementById("cperr");if(!d){d=document.createElement("div");d.id="cperr";d.style.cssText="position:fixed;left:8px;right:8px;bottom:8px;z-index:999;background:#7a0d0d;color:#fff;padding:10px 14px;border-radius:12px;font:700 14px system-ui;text-align:center";document.body.appendChild(d);}d.textContent="⚠️ Errore: "+m;};</script>
+<script>window.__cpMark=function(m){var d=document.getElementById("cpmark");if(!d){d=document.createElement("div");d.id="cpmark";d.style.cssText="position:fixed;left:8px;bottom:8px;z-index:998;background:#0d5c2e;color:#fff;padding:6px 10px;border-radius:10px;font:700 12px system-ui";document.body.appendChild(d);}d.textContent="checkpoint: "+m;};window.addEventListener("error",function(ev){window.__cpErr(ev.message);});window.__cpErr=function(m){var d=document.getElementById("cperr");if(!d){d=document.createElement("div");d.id="cperr";d.style.cssText="position:fixed;left:8px;right:8px;bottom:8px;z-index:999;background:#7a0d0d;color:#fff;padding:10px 14px;border-radius:12px;font:700 14px system-ui;text-align:center";document.body.appendChild(d);}d.textContent="⚠️ Errore: "+m;};</script>
 <script>
 "use strict";
 /*PURE*/
@@ -2346,7 +2346,7 @@ function renderSkins(){const grid=$("skingrid");if(!grid)return;grid.innerHTML="
       if(!owned){const r=cpSkinBuy(meta.coins,meta.skinState,d.id);if(!r)return;
         meta.coins=r.coins;meta.skinState=r.state;beep(990,.14,"sine",.16,440);}
       else{meta.skinState=cpSkinSelect(meta.skinState,d.id);beep(760,.1,"sine",.13);}
-      saveMeta();renderMetaShop();renderSkins();buildViewmodel(G.weapon);};
+      saveMeta();renderMetaShop();renderSkins();window.__cpMark("skins");buildViewmodel(G.weapon);};
     grid.appendChild(b);});}
 renderSkins();
 const player={pos:new BABYLON.Vector3(0,0,26),vel:new BABYLON.Vector3(),yaw:0,pitch:0,
@@ -2930,7 +2930,7 @@ function buildViewmodel(w){vmParts.forEach(m=>m.dispose());vmParts=[];
   if(w!=="minigun"){MINI.barrelSpin=null;MINI.ammoBox=null;MINI.ammoBoxHome=null;}
   if(w!=="m79"){M79.barrelPivot=null;M79.loadedRound=null;}
   vm.rotation.set(0,0,0);}
-buildViewmodel("usp");
+buildViewmodel("usp");window.__cpMark("viewmodel");
 const laserBeam=BABYLON.MeshBuilder.CreateCylinder("laserBeam",{height:1,diameter:.013,tessellation:5},scene);
 laserBeam.material=mat("laserBeamMat",1,.1,.1,{emissive:[1,.06,.06],alpha:.75});
 laserBeam.isPickable=false;laserBeam.setEnabled(false);
@@ -5904,7 +5904,7 @@ function renderShop(){$("buymoney").textContent="Soldi: $"+G.money+" · Arma att
       else{G.grenades[it.id]++;G.grenadeSel=it.id;}
       renderShop();updateHUD();};
     grid.appendChild(b);});}
-$("startfight").onclick=()=>{if(G.state==="buy")startFight();};
+window.__cpMark("pre-bindings");$("startfight").onclick=()=>{if(G.state==="buy")startFight();};
 $("newrun").onclick=()=>{try{audio();startRun();}catch(e){window.__cpErr(e.message);}};
 $("again").onclick=()=>{try{audio();startRun();}catch(e){window.__cpErr(e.message);}};
 
@@ -6916,7 +6916,7 @@ engine.runRenderLoop(()=>{const now=performance.now();const rawDt=(now-last)/100
   mpTick(dt);
   scene.render();});
 addEventListener("resize",()=>{engine.resize();applyPerf();});
-updateHUD();
+updateHUD();window.__cpMark("fine-script");
 </script>
 </body>
 </html>
