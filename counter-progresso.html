@@ -156,6 +156,7 @@ summary{cursor:pointer;font-weight:700;color:#fff}
     <p><b>Santuario del Rischio 🎲:</b> dal round 2 in arena appare un santuario con cristallo turchese (punto turchese sul radar, si vede anche il fascio di luce). Avvicinati e premi <b>E</b> (o 🧨) per <b>scommettere</b>: paghi (da $350, ogni tentativo costa di più, max 4 a round) e hai il <b>45%</b> di vincere soldi, vita piena, armatura, una granata o un upgrade gratis. Se perdi, il cristallo trema e il prossimo tentativo costa di più: sappi quando fermarti.</p>
     <p><b>Rifornimento aereo 🪂:</b> dal round 2, a metà combattimento una cassa scende col <b>paracadute arancio</b> (punto arancio sul radar, razzo di segnalazione acceso): atterra, il paracadute si affloscia e hai <b>50 secondi</b> per aprirla con <b>E</b> (o 🧨) prima che la recuperino i nemici. Dentro: un'<b>arma che non hai</b> gratis, kit armatura+vita, due granate o soldi. Correre a prenderla sotto il fuoco è esattamente il divertimento.</p>
     <p><b>Portali 🌀:</b> due anelli luminosi collegano ovest (ciano, verso A) ed est (magenta, verso B): <b>attraversali a piedi</b> e sbuchi dall'altra parte con la stessa velocità — perfetti per ruotare, fuggire o piombare alle spalle. L'ostaggio che ti segue viene con te. Dopo l'uso ricaricano ~2,5s (anelli spenti); sul radar sono i punti ciano/magenta.</p>
+    <p><b>Kamikaze 💣:</b> dal round 4 (mai nei round boss, max 1, dal round 9 max 2) un nemico senza arma con <b>cilindri rossi sul petto e LED lampeggiante</b> (punto rosso grande pulsante sul radar) ti <b>corre addosso beepando</b> sempre più forte: a ~2 metri innesca la miccia (0,6s, trema e lampeggia frenetico) e <b>esplode</b> — fa male anche ai suoi, al compagno e alla torretta, e innesca i barili. Contromossa: <b>headshot = disinnescato</b> (vale $550); se lo uccidi al corpo, nel 60% dei casi esplode lo stesso — utile se è in mezzo ai nemici, letale se è addosso a te.</p>
     <p><b>Medico nemico 🩺:</b> dal round 3 uno dei nemici è un <b>medico</b> in bianco con croce rossa (punto verde grande sul radar): resta dietro, raggiunge l'alleato più ferito e lo <b>cura con un fascio verde</b> — mentre cura non spara. Se lo lasci fare, i nemici non muoiono mai: <b>uccidilo per primo</b> (vale $600). Il boss non si fa curare.</p>
     <p><b>Accessori arma 🔧:</b> nel buy puoi montare accessori che valgono per <b>tutte le armi</b> per tutta la run e si vedono sul modello in mano: <b>🤫 silenziatore $600</b> (rinculo -32%, sparo ovattato e quasi senza lampo, ma -8% danni), <b>🔴 laser $500</b> (fascio rosso vero fino al bersaglio: da anca la dispersione cala del 45%, in mira aiuta poco), <b>🧰 caricatore esteso $650</b> (+60% colpi per caricatore, si impila con l'upgrade caricatori lunghi). Le icone compaiono accanto al nome dell'arma in HUD.</p>
     <p><b>Compagno alleato 🤝:</b> nel buy puoi arruolare un <b>soldato AI blu</b> ($1500, con berretto ciano e nome sopra la testa): ti <b>segue</b> al fianco, <b>spara a raffiche</b> ai nemici in vista (con ricarica vera, si accovaccia da lontano) e i nemici più vicini a lui <b>sparano a lui</b> invece che a te. Ha vita sua (🤝 in HUD, punto blu sul radar), a ogni round si cura un po' e scala coi round; se <b>muore</b> resta a terra e lo ricompri nel buy successivo a <b>$900</b>. Le sue kill pagano come le tue.</p>
@@ -165,7 +166,7 @@ summary{cursor:pointer;font-weight:700;color:#fff}
     <p><b>Negozio permanente 🏪:</b> le <b>Progresso Coins</b> guadagnate morendo ora si <b>spendono</b> nel menu (e a fine run) in 6 potenziamenti <b>permanenti</b>, 5 livelli ciascuno, salvati sul telefono: <b>❤️ Cuore</b> +10 vita massima, <b>👛 Portafoglio</b> +$150 a inizio run, <b>🛡️ Corazza</b> +25 armatura iniziale, <b>🥾 Stivali</b> +3% velocità, <b>🎯 Mira</b> +4% danni, <b>🍀 Fortuna</b> +15% Coins a fine run. Ogni livello costa più del precedente: muori, investi, riparti più forte.</p>
     <p><b>Claymore 🪤:</b> nel buy costa <b>$450</b> (max 3 in tasca, max 3 piazzate): premi <b>H</b> (o 🪤 su touch) e la piazzi <b>davanti a te, rivolta dove guardi</b> — si vedono la piastra curva, le gambe, il <b>LED rosso</b> e i <b>laser</b> che segnano il cono. Dopo ~1,2s è <b>armata</b> (beep): il primo nemico che entra nel cono frontale la fa esplodere con danno <b>direzionale</b> (fortissimo davanti, quasi niente dietro — anche per te: non attraversarla dal davanti). Se sopravvive al round resta piazzata. Mettila dietro un angolo, a difesa di A/B o sulla via di fuga: i rusher la adorano, a modo loro.</p>
     <p><b>Ragdoll 🧸:</b> quando un soldato cade non si spegne come un burattino: il colpo lo <b>spinge nella direzione dello sparo</b> (headshot e AWP lo ribaltano, esplosioni e RPG lo fanno <b>volare e rimbalzare</b>), braccia e gambe si agitano e poi si assestano in una posa diversa ogni volta. Il boss è troppo grosso per volare: crolla e basta.</p>
-    <p><b>Motore:</b> Babylon.js, modelli e animazioni procedurali, ombre dinamiche. Versione 35 del remake.</p>
+    <p><b>Motore:</b> Babylon.js, modelli e animazioni procedurali, ombre dinamiche. Versione 36 del remake.</p>
   </details>
 </div>
 
@@ -245,8 +246,10 @@ const CP_ENEMY_TYPES={
   sniper:{name:"Cecchino",ico:"🎯",hp:.8,speed:.72,dmg:2.6,range:80,preferred:30,burst:1,burstGap:.5,cooldown:3.1,hit:.2,reward:500,color:"#c77dff"},
   shield:{name:"Scudato",ico:"🛡️",hp:2.1,speed:.6,dmg:1.1,range:42,preferred:9,burst:4,burstGap:.2,cooldown:2.2,hit:-.04,reward:550,color:"#ffd23f"},
   medic:{name:"Medico",ico:"🩺",hp:.85,speed:.92,dmg:.65,range:38,preferred:17,burst:3,burstGap:.2,cooldown:2.4,hit:-.06,reward:600,color:"#2ee66b"},
+  kamikaze:{name:"Kamikaze",ico:"💣",hp:.75,speed:1.85,dmg:0,range:0,preferred:0,burst:0,burstGap:.2,cooldown:99,hit:0,reward:550,color:"#ff2020"},
   boss:{name:"Boss",ico:"👹",hp:1,speed:1,dmg:1.5,range:52,preferred:9,burst:7,burstGap:.13,cooldown:1.35,hit:.05,reward:300,color:"#ff3b30"}};
 function cpEnemyType(round,i,boss){if(boss)return"boss";
+  if(round>=4&&round%5!==0&&(i===6||(round>=9&&i===11)))return"kamikaze";
   if(round>=3&&i===4)return"medic";
   if(round>=4&&i%5===3)return"sniper";
   if(round>=3&&i%5===2)return"shield";
@@ -254,13 +257,13 @@ function cpEnemyType(round,i,boss){if(boss)return"boss";
   return"grunt";}
 function cpEnemyHp(round,boss,kind){const base=boss?900+round*160:70+round*12;
   return Math.round(base*(CP_ENEMY_TYPES[kind||(boss?"boss":"grunt")]||CP_ENEMY_TYPES.grunt).hp);}
-const CP_TACTICS={mag:{grunt:12,rusher:18,sniper:3,shield:12,medic:10,boss:28},reload:{grunt:1.5,rusher:1.3,sniper:2.2,shield:1.7,medic:1.4,boss:1.9},rollTime:.55,rollSpeed:8.5,rollCd:3.2,crouchDrop:.34};
+const CP_TACTICS={mag:{grunt:12,rusher:18,sniper:3,shield:12,medic:10,kamikaze:0,boss:28},reload:{grunt:1.5,rusher:1.3,sniper:2.2,shield:1.7,medic:1.4,kamikaze:1,boss:1.9},rollTime:.55,rollSpeed:8.5,rollCd:3.2,crouchDrop:.34};
 function cpEnemyMag(kind){return CP_TACTICS.mag[kind]||12;}
 function cpEnemyReload(kind){return CP_TACTICS.reload[kind]||1.5;}
 function cpRollCan(kind,dist,sees,cd){return kind==="rusher"&&sees&&dist>5.5&&dist<11&&(cd||0)<=0;}
 function cpCrouchWant(kind,atCover,reloading,sees,dist){if(reloading)return true;
   if(kind==="sniper"&&sees&&dist>14)return true;
-  return !!atCover&&kind!=="rusher"&&kind!=="shield";}
+  return !!atCover&&kind!=="rusher"&&kind!=="shield"&&kind!=="kamikaze";}
 function cpShieldDamage(dmg,zone){return zone==="shield"?Math.max(1,Math.round(dmg*.18)):dmg;}
 const CP_MEDIC={range:16,seek:28,minMissing:.15,beamEvery:.16};
 function cpMedicHealRate(round){return Math.min(17,8+round*.8);}
@@ -270,6 +273,24 @@ function cpMedicPick(list){let best=-1,bestFrac=1;
     const f=c.hp/c.maxhp;if(f<bestFrac){bestFrac=f;best=i;}});
   return best;}
 function cpMedicCanHeal(dist,los,blind,state){return state==="fight"&&!blind&&!!los&&dist<=CP_MEDIC.range;}
+const CP_KAMI={fromRound:4,secondFrom:9,trigger:2.2,fuse:.6,radius:6,baseDmg:40,dmgPerRound:3,maxDmg:70,blastDmg:160,deathBoomChance:.6,beepFar:26};
+function cpKamiCount(round){if(round<CP_KAMI.fromRound||round%5===0)return 0;
+  return round>=CP_KAMI.secondFrom?2:1;}
+function cpKamiShouldFuse(dist){return dist<=CP_KAMI.trigger;}
+function cpKamiDamage(dist,round){if(dist>=CP_KAMI.radius)return 0;
+  const peak=Math.min(CP_KAMI.maxDmg,CP_KAMI.baseDmg+Math.max(0,(round||CP_KAMI.fromRound)-CP_KAMI.fromRound)*CP_KAMI.dmgPerRound);
+  return Math.round(peak*(1-.55*dist/CP_KAMI.radius));}
+function cpKamiBlastDamage(dist){if(dist>=CP_KAMI.radius)return 0;
+  return Math.round(CP_KAMI.blastDmg*(1-.5*dist/CP_KAMI.radius));}
+function cpKamiDeathBoom(zone,rngVal){if(zone==="head")return false;
+  return (rngVal==null?Math.random():rngVal)<CP_KAMI.deathBoomChance;}
+function cpKamiBeepInterval(dist){if(dist>CP_KAMI.beepFar)return 0;
+  return Math.max(.09,Math.min(.85,.04+dist*.03));}
+function cpKamiTarget(distPlayer,distAlly,distTurret){
+  const a=(distAlly==null?1e9:distAlly),t=(distTurret==null?1e9:distTurret);
+  if(a<distPlayer*.55&&a<=t)return"ally";
+  if(t<distPlayer*.55&&t<a)return"turret";
+  return"player";}
 function cpCoins(roundsSurvived,kills){return roundsSurvived*10+Math.floor(kills/2);}
 function cpDraftPick(rng,n){const pool=CP_UPGRADES.slice();const out=[];while(out.length<(n||3)&&pool.length){out.push(pool.splice(Math.floor(rng()*pool.length),1)[0]);}return out;}
 function cpRoomSlug(s){return (s||"").toLowerCase().replace(/[^a-z0-9-]/g,"").slice(0,24)||"progresso";}
@@ -530,12 +551,14 @@ const CP_CONTRACTS=[
  {id:"elite",ico:"✨",name:"Cacciatore di elite",unit:"elite eliminato",min:3,base:800},
  {id:"medic",ico:"🩺",name:"Niente cure",unit:"medico eliminato",min:3,base:700},
  {id:"shield",ico:"🛡️",name:"Apri-scatole",unit:"scudato eliminato",min:3,base:650},
+ {id:"kamikaze",ico:"💣",name:"Disinnescatore",unit:"kamikaze disinnescato (headshot)",min:4,base:750},
  {id:"hostage",ico:"🙋",name:"Eroe",unit:"ostaggio salvato",min:3,base:900}];
 function cpContractDef(id){return CP_CONTRACTS.find(c=>c.id===id)||CP_CONTRACTS[0];}
 function cpContractPool(round){return CP_CONTRACTS.filter(c=>{
   if(round<c.min)return false;
   if(c.id==="hostage")return cpHostageRound(round);
   if(c.id==="medic")return round%5!==0; // nei round boss il medico non spawna
+  if(c.id==="kamikaze")return round%5!==0; // kamikaze mai nei round boss
   return true;});}
 function cpContractNeed(id,round){
   if(id==="headshot")return Math.min(4,2+Math.floor(Math.max(0,round-1)/3));
@@ -568,6 +591,7 @@ function cpContractApply(st,ev){
     else if(st.id==="elite"&&ev.affix)st.progress++;
     else if(st.id==="medic"&&ev.kind==="medic")st.progress++;
     else if(st.id==="shield"&&ev.kind==="shield")st.progress++;
+    else if(st.id==="kamikaze"&&ev.kind==="kamikaze"&&ev.zone==="head")st.progress++;
     else if(st.id==="multi"&&mine){
       st.times.push(ev.t||0);
       st.times=st.times.filter(x=>(ev.t||0)-x<=4);
@@ -775,10 +799,10 @@ function part(parent,w,h,d,x,y,z,material,name){const m=BABYLON.MeshBuilder.Crea
 function makeSoldier(team,boss,kind,affix){
   kind=kind||(boss?"boss":"grunt");
   const s=boss?1.55:(kind==="shield"?1.14:(kind==="rusher"?.95:1));
-  const uniform=affix==="corazzato"?mat("uniEliteArm",.42,.5,.62):kind==="sniper"?mat("uniS",.16,.2,.34):kind==="rusher"?mat("uniR",.5,.24,.12):kind==="shield"?mat("uniSh",.3,.3,.34):kind==="medic"?mat("uniMed",.88,.9,.92):kind==="hostage"?mat("uniH",.95,.5,.08):kind==="ally"?mat("uniAlly",.14,.38,.62):team==="enemy"?mat("uniE",.32,.36,.24):mat("uniF",.2,.3,.45);
-  const vest=kind==="shield"?mat("vestSh",.42,.44,.48):kind==="medic"?mat("vestMed",.95,.96,.98,{emissive:[.18,.18,.18]}):kind==="hostage"?mat("vestH",.98,.78,.1,{emissive:[.35,.22,0]}):kind==="ally"?mat("vestAlly",.08,.2,.34,{emissive:[0,.06,.12]}):team==="enemy"?mat("vestE",.16,.17,.14):mat("vestF",.1,.14,.22);
+  const uniform=affix==="corazzato"?mat("uniEliteArm",.42,.5,.62):kind==="sniper"?mat("uniS",.16,.2,.34):kind==="rusher"?mat("uniR",.5,.24,.12):kind==="shield"?mat("uniSh",.3,.3,.34):kind==="medic"?mat("uniMed",.88,.9,.92):kind==="kamikaze"?mat("uniKami",.26,.13,.13):kind==="hostage"?mat("uniH",.95,.5,.08):kind==="ally"?mat("uniAlly",.14,.38,.62):team==="enemy"?mat("uniE",.32,.36,.24):mat("uniF",.2,.3,.45);
+  const vest=kind==="shield"?mat("vestSh",.42,.44,.48):kind==="medic"?mat("vestMed",.95,.96,.98,{emissive:[.18,.18,.18]}):kind==="kamikaze"?mat("vestKami",.14,.1,.1):kind==="hostage"?mat("vestH",.98,.78,.1,{emissive:[.35,.22,0]}):kind==="ally"?mat("vestAlly",.08,.2,.34,{emissive:[0,.06,.12]}):team==="enemy"?mat("vestE",.16,.17,.14):mat("vestF",.1,.14,.22);
   const skin=mat("skin",.85,.62,.45),dark=mat("dark",.08,.08,.1);
-  const accent=boss?mat("bossAcc",.85,.15,.1,{emissive:[.5,.05,.02]}):kind==="rusher"?mat("accR",1,.5,.05,{emissive:[.45,.18,0]}):kind==="sniper"?mat("accS",.55,.25,1,{emissive:[.25,.08,.5]}):kind==="shield"?mat("accSh",1,.78,.1,{emissive:[.4,.28,0]}):kind==="medic"?mat("accMed",.92,.1,.12,{emissive:[.75,.05,.06]}):kind==="hostage"?mat("accH",.1,.9,.85,{emissive:[.05,.7,.65]}):kind==="ally"?mat("accAlly",.15,.85,1,{emissive:[.05,.65,.9]}):(team==="enemy"?mat("accE",.8,.45,.1):mat("accF",.2,.6,1));
+  const accent=boss?mat("bossAcc",.85,.15,.1,{emissive:[.5,.05,.02]}):kind==="rusher"?mat("accR",1,.5,.05,{emissive:[.45,.18,0]}):kind==="sniper"?mat("accS",.55,.25,1,{emissive:[.25,.08,.5]}):kind==="shield"?mat("accSh",1,.78,.1,{emissive:[.4,.28,0]}):kind==="medic"?mat("accMed",.92,.1,.12,{emissive:[.75,.05,.06]}):kind==="kamikaze"?mat("accKami",1,.16,.1,{emissive:[.9,.1,.04]}):kind==="hostage"?mat("accH",.1,.9,.85,{emissive:[.05,.7,.65]}):kind==="ally"?mat("accAlly",.15,.85,1,{emissive:[.05,.65,.9]}):(team==="enemy"?mat("accE",.8,.45,.1):mat("accF",.2,.6,1));
   const root=new BABYLON.TransformNode("soldier",scene);root.scaling.setAll(s);
   const hips=new BABYLON.TransformNode("hips",scene);hips.parent=root;hips.position.y=.98;
   part(hips,.46,.3,.3,0,0,0,uniform,"pelvis");
@@ -809,6 +833,24 @@ function makeSoldier(team,boss,kind,affix){
     part(torso,.2,.3,.34,-.42,.05,0,vest,"medkit");
     part(torso,.05,.2,.08,-.53,.05,0,accent,"mediccross");
     part(torso,.05,.08,.2,-.53,.05,0,accent,"mediccross");}
+  let kamiLed=null,kamiLedMat=null,kamiLight=null;
+  if(kind==="kamikaze"){const tank=mat("kamiTank",.82,.14,.1,{emissive:[.34,.03,.01]});
+    const cap=mat("kamiCap",.25,.25,.28);
+    [-.19,0,.19].forEach(x=>{const c=BABYLON.MeshBuilder.CreateCylinder("kamitank",{height:.52,diameter:.17,tessellation:10},scene);
+      c.parent=torso;c.position.set(x,.3,.31);c.material=tank;c.receiveShadows=true;shadows.addShadowCaster(c);
+      part(torso,.07,.07,.05,x,.6,.31,cap,"kamicap");});
+    [-.14,.14].forEach(x=>{const c=BABYLON.MeshBuilder.CreateCylinder("kamitank",{height:.52,diameter:.17,tessellation:10},scene);
+      c.parent=torso;c.position.set(x,.3,-.42);c.material=tank;c.receiveShadows=true;shadows.addShadowCaster(c);});
+    part(torso,.56,.09,.5,0,.52,.05,dark,"kamistrap");part(torso,.56,.09,.5,0,.1,.05,dark,"kamistrap");
+    part(headG,.4,.12,.4,0,.44,0,accent,"kamiband");
+    kamiLedMat=new BABYLON.StandardMaterial("kamiLedMat",scene);
+    kamiLedMat.diffuseColor=new BABYLON.Color3(1,.12,.08);
+    kamiLedMat.emissiveColor=new BABYLON.Color3(1,.08,.04);
+    kamiLed=BABYLON.MeshBuilder.CreateSphere("kamiled",{diameter:.13,segments:10},scene);
+    kamiLed.parent=torso;kamiLed.position.set(0,.68,.24);kamiLed.material=kamiLedMat;
+    kamiLight=new BABYLON.PointLight("kamiLight",new BABYLON.Vector3(0,1.45,.3),scene);
+    kamiLight.diffuse=new BABYLON.Color3(1,.18,.1);kamiLight.intensity=0;kamiLight.range=8;
+    kamiLight.parent=root;}
   if(boss){part(headG,.12,.5,.12,-.3,.62,0,accent,"horn");part(headG,.12,.5,.12,.3,.62,0,accent,"horn");
     part(torso,.3,.3,.1,0,.34,.24,mat("bossCore",1,.35,.1,{emissive:[1,.25,.05]}),"core");
     part(torso,.34,.2,.5,-.48,.58,0,accent,"bigpad");part(torso,.34,.2,.5,.48,.58,0,accent,"bigpad");
@@ -862,7 +904,8 @@ function makeSoldier(team,boss,kind,affix){
   nadeMesh.material=mat("enadeMat",.85,.3,.08,{emissive:[.8,.2,.02]});nadeMesh.parent=armL.el;
   nadeMesh.position.set(0,-.5,.06);nadeMesh.isPickable=false;nadeMesh.isVisible=false;
   if(kind==="hostage")meshes.forEach(m=>{if(["helmet","brim","visor","backpack","gunbody","barrel","mag","sight","pad"].includes(m.name))m.isVisible=false;});
-  return{root,hips,torso,headG,head,armL,armR,legL,legR,gun,muzzle,meshes,nadeMesh,scale:s,
+  if(kind==="kamikaze")meshes.forEach(m=>{if(["gunbody","barrel","mag","sight","backpack"].includes(m.name))m.isVisible=false;});
+  return{root,hips,torso,headG,head,armL,armR,legL,legR,gun,muzzle,meshes,nadeMesh,scale:s,kind,kamiLed,kamiLedMat,kamiLight,
     anim:{phase:Math.random()*6,state:"idle",t:0,dead:0,recoil:0,reload:0,hit:0,slam:0,deadDir:1,handsUp:false,crouch:0,crouchT:0,roll:0,throwP:0}};
 }
 function animateSoldier(sol,dt,speed,aiming){
@@ -922,6 +965,15 @@ function animateSoldier(sol,dt,speed,aiming){
     sol.armR.sh.rotation.x=moving?sw*.55-.5:-.45;sol.armR.el.rotation.x=-.7;
     sol.headG.rotation.x=0;sol.gun.rotation.x=.25;
   }
+  if(sol.kind==="kamikaze"){const fuse=a.kamiFuse>0;
+    if(fuse){const tr=Math.sin(a.t*46)*.14;
+      sol.armL.sh.rotation.x=-2.7+tr;sol.armR.sh.rotation.x=-2.7-tr;
+      sol.armL.el.rotation.x=-.4;sol.armR.el.rotation.x=-.4;
+      sol.torso.rotation.z=tr*.5;sol.headG.rotation.x=-.3+tr*.4;}
+    else{const pump=moving?Math.sin(a.phase)*1.05:Math.sin(a.t*2.2)*.12;
+      sol.armL.sh.rotation.x=-.35-pump;sol.armR.sh.rotation.x=-.35+pump;
+      sol.armL.el.rotation.x=-1.15;sol.armR.el.rotation.x=-1.15;
+      sol.torso.rotation.x=moving?.3:.06;sol.torso.rotation.z=0;}}
   if(a.handsUp){const wob=Math.sin(a.t*3.2)*.14;
     sol.armL.sh.rotation.x=-2.95+wob;sol.armR.sh.rotation.x=-2.95-wob;
     sol.armL.el.rotation.x=-.25;sol.armR.el.rotation.x=-.25;
@@ -1299,7 +1351,7 @@ function updateLaser(){const on=!!(G.attach&&G.attach.laser&&(G.state==="fight"|
 const spawnPts=[[-22,-22],[22,-22],[0,-30],[-30,-8],[30,-8],[-14,-26],[14,-26],[0,-18]];
 const coverPts=[[-6,-8],[7,-4],[0,6],[-14,2],[14,4],[-18,-14],[18,-16],[0,-12],[-12,14],[13,-2],[4,-18],[10,20]];
 function spawnEnemy(i,boss){const kind=cpEnemyType(G.round,i,boss);const T=CP_ENEMY_TYPES[kind];
-  const affix=cpEliteAffix(G.round,boss,Math.random);
+  const affix=kind==="kamikaze"?null:cpEliteAffix(G.round,boss,Math.random);
   const sol=makeSoldier("enemy",boss,kind,affix);
   const sp=boss?[0,-28]:spawnPts[i%spawnPts.length];
   sol.root.position.set(sp[0]+(Math.random()-.5)*4,0,sp[1]+(Math.random()-.5)*4);
@@ -1307,12 +1359,12 @@ function spawnEnemy(i,boss){const kind=cpEnemyType(G.round,i,boss);const T=CP_EN
   const baseSpeed=(boss?2.1:2.6+Math.random()*.9+Math.min(1.2,G.round*.06))*T.speed;
   const e={sol,kind,affix:affix||null,hp,maxhp:hp,boss:!!boss,
     speed:cpEliteSpeed(baseSpeed,affix),shootT:(boss?2:kind==="sniper"?3.4:2.2+Math.random()*1.8)+(G.round<=1?1.8:0),
-    burst:0,mag:cpEnemyMag(kind),reloadT:0,nadeCd:5+Math.random()*6,nadeT:0,nadeType:null,nades:cpEnemyNadeCount(G.round),rollCd:1+Math.random()*2,strafe:Math.random()<.5?-1:1,strafeT:0,cover:null,coverT:0,vel:new BABYLON.Vector3(),slamT:4.5,slamState:0,slamP:0,slamRing:null,enraged:false,healBeamT:0,healFeedT:0,healingNow:false};
+    burst:0,mag:cpEnemyMag(kind),reloadT:0,nadeCd:5+Math.random()*6,nadeT:0,nadeType:null,nades:cpEnemyNadeCount(G.round),rollCd:1+Math.random()*2,strafe:Math.random()<.5?-1:1,strafeT:0,cover:null,coverT:0,vel:new BABYLON.Vector3(),slamT:4.5,slamState:0,slamP:0,slamRing:null,enraged:false,healBeamT:0,healFeedT:0,healingNow:false,kamiFuse:0,kamiBeepT:0,kamiDone:false};
   sol.meshes.forEach(m=>{m.metadata={enemy:e,zone:m.name==="head"||m.name==="lens"?"head":(m.name==="shield"||m.name==="shieldstripe"||m.name==="shieldslit"?"shield":(m.name==="thigh"||m.name==="shin"||m.name==="boot"?"leg":"body"))};});
   G.enemies.push(e);
   if(affix){feed("✨ ELITE "+affix+" in arrivo (−"+T.name+")!");beep(1320,.12,"sine",.12,240);}
   return e;}
-function clearEnemies(){G.enemies.forEach(e=>e.sol.root.dispose());G.enemies=[];}
+function clearEnemies(){G.enemies.forEach(e=>{if(e.sol.kamiLight)e.sol.kamiLight.dispose();e.sol.root.dispose();});G.enemies=[];}
 function collideXZ(pos,r,feetY){for(const c of colliders){
     if(feetY>=c.top-.35)continue;
     const nx=Math.max(c.minX,Math.min(pos.x,c.maxX)),nz=Math.max(c.minZ,Math.min(pos.z,c.maxZ));
@@ -1346,10 +1398,10 @@ function damageEnemy(e,dmg,zone,point,quiet,source){if(e.hp<=0)return;
     {const dx=e.sol.root.position.x-player.pos.x,dz=e.sol.root.position.z-player.pos.z,l=Math.hypot(dx,dz)||1;
      e.sol.anim.deadPush={x:dx/l,z:dz/l};}if(e.slamRing){e.slamRing.dispose();e.slamRing=null;}G.kills++;
     const T=CP_ENEMY_TYPES[e.kind||"grunt"];
-    const baseReward=zone==="head"?450:T.reward;
+    const baseReward=e.kind==="kamikaze"?T.reward:(zone==="head"?450:T.reward);
     const reward=cpEliteReward(baseReward,zone,e.affix);G.money+=reward;
     const eliteTxt=e.affix?"ELITE "+e.affix+" eliminato ":"";
-    feed((zone==="knife"?"🔪 COLTELLATA ":zone==="head"?"🎯 HEADSHOT ":T.ico+" "+T.name+" eliminato ")+eliteTxt+"+$"+reward);SFX.kill();
+    feed((e.kind==="kamikaze"&&zone==="head"?"💣 Kamikaze disinnescato! ":zone==="knife"?"🔪 COLTELLATA ":zone==="head"?"🎯 HEADSHOT ":T.ico+" "+T.name+" eliminato ")+eliteTxt+"+$"+reward);SFX.kill();
     contractEvent({type:"kill",zone:zone,kind:e.kind,affix:e.affix,boss:!!e.boss,dist:BABYLON.Vector3.Distance(player.pos,e.sol.root.position),slide:player.slideT>0,t:G.time,source:source||"player"});
     streakKill(source);
     if(up("vamp"))G.hp=Math.min(G.maxhp,G.hp+3*up("vamp")+syn().vampHeal);
@@ -1362,7 +1414,15 @@ function damageEnemy(e,dmg,zone,point,quiet,source){if(e.hp<=0)return;
         burst(p.add(new BABYLON.Vector3(0,1,0)),[1,.5,.15],50,6.5,.7,.45,-2);
         const pd=BABYLON.Vector3.Distance(player.pos,e.sol.root.position);
         const dmg=cpExplosiveDamage(pd);if(dmg>0)hurtPlayer(dmg,e.sol.root.position);}},CP_ELITE.explosiveDelay*1000);}
-    setTimeout(()=>{if(!e.sol.root.isDisposed())e.sol.root.dispose();},2600);
+    if(e.kind==="kamikaze"&&!e.kamiDone){
+      if(cpKamiDeathBoom(zone,Math.random())){feed("💣 Il kamikaze sta per esplodere!");beep(1560,.14,"square",.18,-700);
+        e.sol.anim.kamiFuse=1;
+        setTimeout(()=>{if(!e.sol.root.isDisposed())explodeKamikaze(e);},380);}
+      else{if(e.sol.kamiLight)e.sol.kamiLight.dispose();
+        if(e.sol.kamiLedMat)e.sol.kamiLedMat.emissiveColor.set(0,0,0);
+        if(zone!=="head")feed("💣 Kamikaze disinnescato (colpo di fortuna)!");}}
+    setTimeout(()=>{if(e.sol.kamiLight)e.sol.kamiLight.dispose();
+      if(!e.sol.root.isDisposed())e.sol.root.dispose();},2600);
     if(e.boss){$("bossbar").style.display="none";feed("👹 BOSS ELIMINATO +$1000");G.money+=1000;}
     updateHUD();checkRoundEnd();}}
 
@@ -1643,6 +1703,27 @@ function updateDrones(dt){if(!drones.length)return;const lvl=up("drone");
     tracer(from,to,[.25,.9,1]);burst(from,[.3,.9,1],5,1.6,.25,.14,0);
     beep(1650,.05,"square",.035,-500);
     damageEnemy(best,Math.round(cpDroneDamage(lvl)*syn().droneDmg),"body",to,false,"drone");});}
+function explodeKamikaze(e){if(e.kamiDone)return;e.kamiDone=true;
+  const pos=e.sol.root.position.clone();pos.y+=1;
+  const pd0=BABYLON.Vector3.Distance(player.pos,pos);
+  SFX.boom();G.shake=Math.min(.75,G.shake+Math.max(.1,.62-pd0*.05));
+  burst(pos,[1,.5,.14],70,7.5,.85,.5,-2);burst(pos,[.4,.38,.4],34,4,1.3,.62,1);
+  burst(pos,[1,.85,.4],26,9,.5,.3,-1);
+  feed("💣💥 KAMIKAZE ESPLOSO!");
+  if(e.sol.kamiLight)e.sol.kamiLight.dispose();
+  if(e.hp>0)e.hp=0; // autodetonazione: niente reward, corpo vaporizzato
+  e.sol.root.setEnabled(false);
+  G.enemies.slice().forEach(o=>{if(o!==e&&o.hp>0){const d=BABYLON.Vector3.Distance(o.sol.root.position,pos);
+    if(d<CP_KAMI.radius)damageEnemy(o,cpKamiBlastDamage(d),"body",o.sol.root.position.add(new BABYLON.Vector3(0,1,0)),false,"boom");}});
+  if(ALLY.sol&&ALLY.hp>0){const d=BABYLON.Vector3.Distance(ALLY.sol.root.position,pos);
+    if(d<CP_KAMI.radius)damageAlly(cpKamiBlastDamage(d));}
+  if(TURRET.root&&TURRET.hp>0){const d=BABYLON.Vector3.Distance(TURRET.root.position,pos);
+    if(d<CP_KAMI.radius)damageTurret(cpKamiBlastDamage(d));}
+  const pdmg=cpKamiDamage(pd0,G.round);if(pdmg>0)hurtPlayer(pdmg,pos);
+  barrels.forEach(b=>{if(!b.metadata.dead&&BABYLON.Vector3.Distance(b.position,pos)<CP_KAMI.radius)
+    setTimeout(()=>explodeBarrel(b),120);});
+  setTimeout(()=>{if(!e.sol.root.isDisposed())e.sol.root.dispose();},400);
+  checkRoundEnd();}
 function explodeBarrel(b){if(b.metadata.dead)return;b.metadata.dead=true;
   const p=b.position.clone();SFX.boom();G.shake=Math.min(.6,G.shake+.35);
   burst(p,[1,.55,.15],60,7,.8,.5,-2);burst(p,[.4,.4,.45],30,4,1.2,.6,1);
@@ -2025,7 +2106,7 @@ function updateBomb(dt){if(G.state!=="fight"||BOMB.done)return;
   if(BOMB.light)BOMB.light.intensity=Math.max(0,BOMB.light.intensity-dt*9);
   if(BOMB.led){const k=1+.5*Math.sin(G.time*(BOMB.t<6?22:9));BOMB.led.scaling.setAll(k);}
   if(!BOMB.defuser||BOMB.defuser.hp<=0){BOMB.defuseP=0;
-    const alive=G.enemies.filter(e=>e.hp>0&&!e.boss);
+    const alive=G.enemies.filter(e=>e.hp>0&&!e.boss&&e.kind!=="kamikaze");
     BOMB.defuser=alive.length?alive.reduce((a,b)=>
       BABYLON.Vector3.Distance(a.sol.root.position,BOMB.mesh.position)<
       BABYLON.Vector3.Distance(b.sol.root.position,BOMB.mesh.position)?a:b):null;
@@ -2353,6 +2434,7 @@ function startFight(){closeBuy();clearPact();G.state="fight";
   const mix={};G.enemies.forEach(e=>{if(e.kind!=="grunt"&&!e.boss)mix[e.kind]=(mix[e.kind]||0)+1;});
   const mixTxt=Object.keys(mix).map(k=>CP_ENEMY_TYPES[k].ico+" "+CP_ENEMY_TYPES[k].name+" ×"+mix[k]).join(" · ");
   if(mixTxt)feed("⚠️ "+mixTxt+" — scudo: mira testa/gambe, cecchino: coperture, medico 🩺: uccidilo per primo");
+  if(mix.kamikaze)feed("💣 kamikaze: headshot per disinnescarlo, o fallo esplodere tra i suoi!");
   updateHUD();}
 function checkRoundEnd(){if(G.state!=="fight")return;
   if(G.enemies.every(e=>e.hp<=0)){G.state="draft";G.lossStreak=0;contractEvent({type:"roundwin"});
@@ -2544,6 +2626,41 @@ function updateEnemy(e,dt){const sol=e.sol;
       e.slamT=CP_BOSS.slamCooldown*(e.enraged?.6:1);}}
     if(e.slamState!==0){animateSoldier(sol,dt,0,false);return;}
   }
+  if(e.kind==="kamikaze"){
+    let kDist=dist,kDir=dir;
+    if(!decoyZone){const aD=(ALLY.sol&&ALLY.hp>0)?BABYLON.Vector3.Distance(sol.root.position,ALLY.sol.root.position):1e9;
+      const tD=(TURRET.root&&TURRET.hp>0)?BABYLON.Vector3.Distance(sol.root.position,TURRET.root.position):1e9;
+      const tgt=cpKamiTarget(dist,aD,tD);
+      if(tgt!=="player"){const tp=tgt==="ally"?ALLY.sol.root.position:TURRET.root.position;
+        const toT=tp.subtract(sol.root.position);toT.y=0;kDist=toT.length();
+        if(kDist>.01)kDir=toT.normalize();}}
+    const blinkRate=e.kamiFuse>0?34:(kDist<8?16:kDist<16?9:5);
+    const blink=Math.sin(G.time*blinkRate)>0;
+    if(sol.kamiLed)sol.kamiLed.scaling.setAll(blink?1.45:.8);
+    if(sol.kamiLedMat)sol.kamiLedMat.emissiveColor.set(blink?1.6:.25,blink?.14:.02,blink?.08:.01);
+    if(sol.kamiLight)sol.kamiLight.intensity=(e.kamiFuse>0||kDist<13)?(blink?2.4:.35):0;
+    sol.anim.kamiFuse=e.kamiFuse>0?1:0;
+    if(e.kamiFuse>0){e.kamiFuse-=dt;
+      e.kamiBeepT-=dt;
+      if(e.kamiBeepT<=0){e.kamiBeepT=.07;beep(1760,.05,"square",.16);}
+      sol.root.rotation.y=Math.atan2(kDir.x,kDir.z);
+      animateSoldier(sol,dt,0,false);
+      if(e.kamiFuse<=0)explodeKamikaze(e);
+      return;}
+    if(cpKamiShouldFuse(kDist)){e.kamiFuse=CP_KAMI.fuse;e.kamiBeepT=0;
+      feed("💣 KAMIKAZE A MICCIA: ALLONTANATI!");beep(1760,.16,"square",.18,500);
+      sol.anim.kamiFuse=1;animateSoldier(sol,dt,0,false);return;}
+    const kSpeed=e.speed*(e.blindT>0?.35:1);
+    sol.root.position.addInPlace(kDir.scale(kSpeed*dt));
+    collideXZ(sol.root.position,.5,0);
+    let kdy=Math.atan2(kDir.x,kDir.z)-sol.root.rotation.y;
+    while(kdy>Math.PI)kdy-=Math.PI*2;while(kdy<-Math.PI)kdy+=Math.PI*2;
+    sol.root.rotation.y+=kdy*Math.min(1,dt*7);
+    const pdK=BABYLON.Vector3.Distance(player.pos,sol.root.position);
+    e.kamiBeepT-=dt;
+    if(e.kamiBeepT<=0&&pdK<=CP_KAMI.beepFar){e.kamiBeepT=cpKamiBeepInterval(pdK);
+      beep(1240,.06,"square",Math.max(.02,.16*(1-pdK/CP_KAMI.beepFar)));}
+    animateSoldier(sol,dt,kSpeed,false);return;}
   e.rollCd=Math.max(0,(e.rollCd||0)-dt);e.reloadT=Math.max(0,(e.reloadT||0)-dt);
   e.nadeCd=Math.max(0,(e.nadeCd||0)-dt);
   if(e.nadeT>0){e.nadeT-=dt;sol.anim.throwP=1-Math.max(0,e.nadeT)/CP_ENADE.windup;
@@ -2751,7 +2868,8 @@ function drawRadar(){const c=$("radar").getContext("2d");c.clearRect(0,0,104,104
     c.fillStyle=color;c.beginPath();c.arc(52+rx,52+rz,r,0,7);c.fill();}
   plot(-22,-22,"#ffa028",4);plot(22,-22,"#4da3ff",4);
   if(BOMB.planted&&BOMB.mesh)plot(BOMB.mesh.position.x,BOMB.mesh.position.z,Math.sin(G.time*10)>0?"#ff2020":"#ffffff",4.6);
-  G.enemies.forEach(e=>{if(e.hp>0)plot(e.sol.root.position.x,e.sol.root.position.z,CP_ENEMY_TYPES[e.kind||"grunt"].color,e.boss?5:e.kind==="medic"?4.8:e.kind==="shield"?4.4:3.4);});
+  G.enemies.forEach(e=>{if(e.hp>0){const kami=e.kind==="kamikaze";
+    plot(e.sol.root.position.x,e.sol.root.position.z,kami?(Math.sin(G.time*14)>0?"#ff2020":"#ff8a75"):CP_ENEMY_TYPES[e.kind||"grunt"].color,e.boss?5:kami?5.6:e.kind==="medic"?4.8:e.kind==="shield"?4.4:3.4);}});
   if(PACT.active)plot(CP_PACT.pos.x,CP_PACT.pos.z,Math.sin(G.time*8)>0?"#c77dff":"#ffffff",5);
   if(CHEST.active&&CHEST.root)plot(CHEST.pos.x,CHEST.pos.z,Math.sin(G.time*8)>0?"#ffd23f":"#fff3b0",4.6);
   if(SHRINE.active&&SHRINE.root&&SHRINE.uses<CP_SHRINE.maxUses)plot(SHRINE.pos.x,SHRINE.pos.z,Math.sin(G.time*8)>0?"#2ee6d6":"#ffffff",4.6);
