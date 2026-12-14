@@ -56,7 +56,7 @@ summary{cursor:pointer;font-weight:700;color:#fff}
 .tbtn{position:absolute;width:62px;height:62px;border-radius:50%;background:rgba(10,16,28,.55);border:1px solid rgba(255,255,255,.45);color:#fff;font-weight:900;font-size:13px;pointer-events:auto;touch-action:none}
 .tbtn:active{background:rgba(255,210,63,.55)}
 #btnFire{right:24px;bottom:88px;width:86px;height:86px;font-size:16px;background:rgba(180,40,30,.55)}
-#btnJump{right:124px;bottom:70px}#btnSlide{right:196px;bottom:192px;width:56px;height:56px;font-size:22px}#btnLeanL{left:16px;bottom:216px;width:52px;height:52px;font-size:18px}#btnLeanR{left:78px;bottom:216px;width:52px;height:52px;font-size:18px}#btnPlant{right:196px;bottom:64px;background:rgba(180,120,20,.55)}#btnKnife{right:196px;bottom:128px}#btnReload{right:36px;bottom:190px}#btnUse{right:118px;bottom:150px}#btnBuy{right:16px;top:110px;width:54px;height:54px}#btnSwap{right:82px;top:110px;width:54px;height:54px;font-size:22px}#btnTurret{right:118px;bottom:222px;width:56px;height:56px;font-size:22px}#btnStreak{right:196px;bottom:256px;width:56px;height:56px;font-size:22px;background:rgba(160,70,10,.55)}#btnClay{right:148px;top:110px;width:54px;height:54px;font-size:22px}#btnHook{right:16px;top:172px;width:54px;height:54px;font-size:22px;background:rgba(20,110,140,.55)}#btnDash{left:16px;bottom:284px;width:52px;height:52px;font-size:22px;background:rgba(20,110,140,.55)}#btnThermal{right:82px;top:172px;width:54px;height:54px;font-size:22px;background:rgba(20,120,60,.55)}#btnMedkit{right:148px;top:172px;width:54px;height:54px;font-size:22px;background:rgba(180,40,50,.55)}#btnRepulse{right:214px;top:172px;width:54px;height:54px;font-size:22px;background:rgba(30,90,170,.55)}#btnCloak{right:280px;top:172px;width:54px;height:54px;font-size:22px;background:rgba(90,40,140,.55)}#btnParry{right:346px;top:172px;width:54px;height:54px;font-size:22px;background:rgba(30,110,160,.55)}
+#btnJump{right:124px;bottom:70px}#btnSlide{right:196px;bottom:192px;width:56px;height:56px;font-size:22px}#btnLeanL{left:16px;bottom:216px;width:52px;height:52px;font-size:18px}#btnLeanR{left:78px;bottom:216px;width:52px;height:52px;font-size:18px}#btnPlant{right:196px;bottom:64px;background:rgba(180,120,20,.55)}#btnKnife{right:196px;bottom:128px}#btnReload{right:36px;bottom:190px}#btnUse{right:118px;bottom:150px}#btnBuy{right:16px;top:110px;width:54px;height:54px}#btnSwap{right:82px;top:110px;width:54px;height:54px;font-size:22px}#btnTurret{right:118px;bottom:222px;width:56px;height:56px;font-size:22px}#btnStreak{right:196px;bottom:256px;width:56px;height:56px;font-size:22px;background:rgba(160,70,10,.55)}#btnClay{right:148px;top:110px;width:54px;height:54px;font-size:22px}#btnHook{right:16px;top:172px;width:54px;height:54px;font-size:22px;background:rgba(20,110,140,.55)}#btnDash{left:16px;bottom:284px;width:52px;height:52px;font-size:22px;background:rgba(20,110,140,.55)}#btnThermal{right:82px;top:172px;width:54px;height:54px;font-size:22px;background:rgba(20,120,60,.55)}#btnMedkit{right:148px;top:172px;width:54px;height:54px;font-size:22px;background:rgba(180,40,50,.55)}#btnRepulse{right:214px;top:172px;width:54px;height:54px;font-size:22px;background:rgba(30,90,170,.55)}#btnCloak{right:280px;top:172px;width:54px;height:54px;font-size:22px;background:rgba(90,40,140,.55)}#btnParry{right:346px;top:172px;width:54px;height:54px;font-size:22px;background:rgba(30,110,160,.55)}#btnFocus{right:412px;top:172px;width:54px;height:54px;font-size:22px;background:rgba(20,140,160,.55)}
 #thermal{position:fixed;inset:0;pointer-events:none;display:none;z-index:3;background:radial-gradient(ellipse at center,rgba(40,255,120,.10) 0%,rgba(0,60,25,.38) 78%,rgba(0,20,8,.72) 100%),repeating-linear-gradient(0deg,rgba(0,0,0,.16) 0 2px,transparent 2px 4px);mix-blend-mode:screen}
 .metagrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;max-width:760px;width:100%;margin:8px 0 2px}
 .metabtn{background:rgba(26,39,66,.9);border:1px solid #a8842c;border-radius:12px;color:#fff;padding:9px 10px;font-size:13px;font-weight:700;cursor:pointer;text-align:left;line-height:1.35}
@@ -96,7 +96,7 @@ summary{cursor:pointer;font-weight:700;color:#fff}
 </head>
 <body>
 <canvas id="game"></canvas>
-<div id="thermal"></div><div id="cloakvin" style="position:fixed;inset:0;pointer-events:none;display:none;z-index:3;background:radial-gradient(ellipse at center,rgba(150,90,255,.06) 0%,rgba(60,20,110,.34) 82%,rgba(25,5,55,.6) 100%)"></div>
+<div id="thermal"></div><div id="focusvin" style="position:fixed;inset:0;pointer-events:none;display:none;z-index:3;background:radial-gradient(ellipse at center,rgba(80,220,255,.05) 0%,rgba(10,90,140,.30) 80%,rgba(2,30,60,.55) 100%)"></div><div id="cloakvin" style="position:fixed;inset:0;pointer-events:none;display:none;z-index:3;background:radial-gradient(ellipse at center,rgba(150,90,255,.06) 0%,rgba(60,20,110,.34) 82%,rgba(25,5,55,.6) 100%)"></div>
 
 <div id="hud">
   <div id="dmgvin"></div><div id="dmgdir"></div><div id="flashvin"></div>
@@ -135,6 +135,7 @@ summary{cursor:pointer;font-weight:700;color:#fff}
   <button class="tbtn" id="btnRepulse">🌀</button>
   <button class="tbtn" id="btnCloak">🥷</button>
   <button class="tbtn" id="btnParry">🛡️</button>
+  <button class="tbtn" id="btnFocus">⏳</button>
   <button class="tbtn" id="btnLeanL">◀</button>
   <button class="tbtn" id="btnLeanR">▶</button>
   <button class="tbtn" id="btnTurret">🗼</button>
@@ -261,7 +262,8 @@ summary{cursor:pointer;font-weight:700;color:#fff}
     <p><b>Mantello mimetico 🥷:</b> premi <b>K</b> (o il bottone 🥷) e sparisci per <b>4 secondi</b>: i nemici non ti vedono e non ti sparano (avanzano verso l'ultima zona), vai il <b>12% più veloce</b> e puoi riposizionarti o scappare. <b>Sparare o accoltellare ti rivela subito</b>, e da vicino ti fiutano lo stesso: sotto i <b>6 metri</b> (12 per il boss) ti vedono. Il kamikaze non accende la miccia se sei mimetizzato e lontano. Ricarica <b>16 secondi</b>, in HUD vedi 🥷 con il conto alla rovescia.</p>
     <p><b>Parata 🛡️:</b> premi <b>L</b> (o il bottone 🛡️) e alzi per <b>2,6 secondi</b> uno scudo davanti a te: i colpi <b>frontali</b> fanno solo il <b>12% del danno</b> (quasi azzerati, −88%), quelli <b>laterali</b> il 55% (−45%), quelli <b>dietro</b> passano pieni. Mentre pari vai il <b>38% più piano</b> e <b>sparare annulla la parata</b>: usala per attraversare il fuoco o assorbire una raffica, non per fuggire. Ricarica <b>13 secondi</b>: in HUD vedi 🛡️ L quando è pronta, o i secondi che mancano.</p>
     <p><b>Minigun Vulcano 🌋:</b> nel buy costa <b>$3400</b> (tasto <b>-</b> dopo lo 0, o 🔀 su touch): <b>200 colpi</b> nel caricatore a cinta e <b>400 di riserva</b> (la ricarica consuma la riserva, ~3,4 secondi: la scatola munizioni si stacca e rientra). <b>Spin-up:</b> tieni premuto il fuoco e le 6 canne ruotano per ~0,9 secondi prima del primo colpo — senti il fischio salire di pitch — poi parte una cadenza da <b>~14 colpi/s</b> con danno 11 a colpo, rinculo piccolo ma costante e <b>dispersione che cresce</b> col fuoco continuo. Rilasciando, le canne rallentano in ~0,7 secondi: ripremi in quella finestra e spari quasi subito. Mentre è equipaggiata e gira: <b>velocità x0,72</b>, niente sprint e niente scivolata. Dopo ~250 colpi di fila si <b>surriscalda</b>: 2,2 secondi di vent (HUD 🌋) prima di sparare di nuovo. Niente silenziatore (come RPG/fiamma), laser e caricatore esteso ok: wallbang debole attraverso casse e muretti. In HUD vedi la barra 🌋 dello spin accanto all'arma. La skin colora il corpo come le altre armi.</p>
-    <p><b>Motore:</b> Babylon.js, modelli e animazioni procedurali, ombre dinamiche. Versione 73 del remake.</p>
+    <p><b>Focus ⏳:</b> premi <b>O</b> (o il bottone ⏳) e il tempo rallenta: nemici, proiettili, granate, artiglieria e miccia della bomba vanno al <b>32% della velocità</b>, mentre tu ti muovi, spari e ricarichi normale (anzi, +8% velocità). La barra si consuma mentre è attivo e si ricarica piano da sola, ma soprattutto con le <b>uccisioni</b>: +14 a kill, +22 headshot, +20 coltello, +40 boss. Servono almeno <b>25 punti</b> per accenderlo; premi di nuovo O per spegnerlo e risparmiare carica. Compagno, torretta e droni restano a velocità piena: è il momento per riposizionarti, piantare o finire il boss.</p>
+    <p><b>Motore:</b> Babylon.js, modelli e animazioni procedurali, ombre dinamiche. Versione 74 del remake.</p>
   </details>
 </div>
 
@@ -1216,8 +1218,22 @@ function cpParryCan(cd,t,state,hp){return (cd||0)<=0&&(t||0)<=0&&(hp||0)>0&&(sta
 function cpParryMul(t,dot){const d=(dot||0);if((t||0)<=0)return 1;return d>=CP_PARRY.frontDot?CP_PARRY.frontMul:d>=-.2?CP_PARRY.sideMul:1;}
 function cpParrySpeed(t){return (t||0)>0?CP_PARRY.speedMul:1;}
 function cpParryHud(t,cd){return t>0?"🛡️ PARATA "+(Math.ceil(t*10)/10)+"s":cd>0?"🛡️ "+Math.ceil(cd)+"s":"🛡️ L";}
+// ---------- Focus v74: bullet-time a carica ----------
+const CP_FOCUS={max:100,start:60,minStart:25,drain:26,regen:3.2,regenDelay:2.5,worldScale:.32,speedMul:1.08,killGain:14,headGain:22,knifeGain:20,bossGain:40};
+function cpFocusCan(charge,t,state,hp){return (t||0)<=0&&(charge||0)>=CP_FOCUS.minStart&&(hp||0)>0&&(state==="fight"||state==="buy");}
+function cpFocusScale(t){return (t||0)>0?CP_FOCUS.worldScale:1;}
+function cpFocusSpeed(t){return (t||0)>0?CP_FOCUS.speedMul:1;}
+function cpFocusGain(zone,boss,source){if(!cpStreakCounts(source))return 0;
+  if(boss)return CP_FOCUS.bossGain;if(zone==="head")return CP_FOCUS.headGain;
+  if(zone==="knife")return CP_FOCUS.knifeGain;return CP_FOCUS.killGain;}
+function cpFocusStep(charge,t,regenDelay,dt){let c=Math.max(0,Math.min(CP_FOCUS.max,charge||0));const d=Math.max(0,dt||0);
+  if((t||0)>0)c=Math.max(0,c-CP_FOCUS.drain*d);
+  else if((regenDelay||0)<=0)c=Math.min(CP_FOCUS.max,c+CP_FOCUS.regen*d);
+  return c;}
+function cpFocusHud(charge,t){const c=Math.round(Math.max(0,Math.min(CP_FOCUS.max,charge||0)));
+  return t>0?"⏳ FOCUS "+c+"%":c>=CP_FOCUS.minStart?"⏳ "+c+"% O":"⏳ "+c+"%";}
 /*ENDPURE*/
-if(typeof module!=="undefined"&&module.exports){module.exports={CP_WEAPONS,CP_UPGRADES,cpKillReward,cpRoundBonus,cpDamage,cpEnemyCount,cpEnemyHp,cpCoins,cpDraftPick,cpEnemyHitScale,cpDamageAngle,CP_ENEMY_TYPES,cpEnemyType,cpShieldDamage,CP_KNIFE,cpPellets,cpFalloff,cpKnifeDamage,CP_BOMB,CP_SITES,cpInSite,cpBombBeep,CP_BOSS,cpBossPhase,cpSlamDamage,CP_BOSS2,cpBossKind,cpBarrageDamage,cpBarrageHit,cpVentDamage,CP_DRONE,cpDroneCount,cpDroneDamage,cpDroneInterval,CP_ELITE,cpEliteAffix,cpEliteHp,cpEliteSpeed,cpEliteReward,cpVampHeal,cpExplosiveDamage,CP_CHEST,cpChestReward,CP_STAGES,cpStageForRound,CP_HOSTAGE,cpHostageRound,cpHostageState,CP_PERF,cpPerfScale,cpPerfNextTier,cpParticleCount,cpPerfStartTier,CP_MOVE,cpSlideCanStart,cpSlideSpeedAt,cpLeanTarget,CP_PACT,CP_PACTS,cpPactRound,cpPactOffer,cpPactTotals,CP_SYNERGIES,cpSynergyLevel,cpSynergyTotals,cpSynergyGain,CP_RECOIL,CP_PEN,CP_SURFACE,cpRecoilAt,cpBurstSpread,cpSurfaceOf,cpWallbangFactor,cpWallbangDamage,CP_TACTICS,cpEnemyMag,cpEnemyReload,cpRollCan,cpCrouchWant,CP_FX,cpFxForTier,CP_IMPACT,cpImpactKind,cpImpactFx,CP_WEATHER,cpWeatherForStage,cpWeatherRate,cpLightningDelay,cpStepVolume,CP_ENADE,cpEnemyNadeCan,cpEnemyNadeType,cpEnemyNadeCount,cpEnemyNadeDamage,cpEnemyNadeFlight,cpFlashStrength,CP_MEDIC,cpMedicHealRate,cpMedicPick,cpMedicCanHeal,CP_CONTRACTS,cpContractDef,cpContractPool,cpContractNeed,cpContractReward,cpContractPick,cpContractNew,cpContractApply,cpContractStreakBonus,cpContractText,CP_ROCKET,cpRocketDamage,cpRocketSelfDamage,cpWeaponOrder,cpNextWeapon,CP_FLAME,cpFlameDamage,cpFlameInCone,cpBurnDamage,CP_FALCO,cpFalcoCount,cpFalcoRadial,cpFalcoCrashDamage,cpFalcoCrashEnemyDamage,cpEnemyCenterY,CP_HOOK,cpHookCanFire,cpHookTargetOk,cpHookVelocity,cpHookArrived,cpHookRelease,CP_MUTATORS,CP_MUT_NEUTRAL,cpMutatorFull,cpMutatorForRound,cpMutatorText,cpMutatorHp,cpMutatorSpeed,cpMutatorReward,cpMutatorJump,CP_BOLT,cpBoltDamage,cpBoltBleed,cpBoltZone,cpBoltDrop,CP_SETTINGS,cpClampSetting,cpSettingsClean,cpLookDelta,cpBaseFov,cpCanPause,CP_JET,cpJetCanUse,cpJetFuel,cpJetVy,cpJetHud,CP_CRYO,cpCryoFreeze,cpCryoDamage,cpCryoSlowMul,CP_GHOST,cpGhostCount,cpGhostAlpha,cpGhostSpeedMul,cpGhostRadar,CP_ZIP,cpZipLen,cpZipPoint,cpZipSpeed,cpZipCanGrab,cpZipCanLift,cpZipDrop,cpZipEase,CP_MUSIC,cpMusicStepDur,cpMidiFreq,cpMusicIntensity,cpMusicNote,CP_DIFFS,cpDiffClean,cpDiffDef,cpDiffHpMul,cpDiffScale,CP_COMBO,cpComboNext,cpComboBonus,cpComboText,cpComboCounts,CP_SHIELD,cpShieldMax,cpShieldAbsorb,cpShieldRegen,CP_DASH,cpDashCanStart,cpDashSpeedAt,cpDashDir,cpDashHud,CP_THERM,cpThermCanToggle,cpThermBatt,cpThermGlow,cpThermHud,CP_ENG,cpEngCount,cpEngCanBuild,cpMineDamage,cpMineBlast,cpMineTriggers,CP_DEFIB,cpDefibReviveHp,cpDefibCan,cpDefibShock,CP_MEDKIT,cpMedkitCanUse,cpMedkitAmount,cpMedkitHud,cpMedkitSpeed,CP_REPULSE,cpRepulseHit,cpRepulseCan,cpRepulseHud,CP_CLOAK,cpCloakCan,cpCloakHidden,cpCloakSpeed,cpCloakHud,CP_PARRY,cpParryCan,cpParryMul,cpParrySpeed,cpParryHud,CP_VORTEX,cpVortexPull,cpVortexDamageTick,cpVortexCollapseDamage,cpVortexSelfDamage,cpVortexFireMul,CP_MINIGUN,cpMinigunSpinStep,cpMinigunCanFire,cpMinigunRate,cpMinigunSpreadMul,cpMinigunHeatStep,cpMinigunMoveMul,cpMinigunCanSlide,cpMinigunCanSprint,cpMinigunWhirFreq,cpMinigunHud};}
+if(typeof module!=="undefined"&&module.exports){module.exports={CP_WEAPONS,CP_UPGRADES,cpKillReward,cpRoundBonus,cpDamage,cpEnemyCount,cpEnemyHp,cpCoins,cpDraftPick,cpEnemyHitScale,cpDamageAngle,CP_ENEMY_TYPES,cpEnemyType,cpShieldDamage,CP_KNIFE,cpPellets,cpFalloff,cpKnifeDamage,CP_BOMB,CP_SITES,cpInSite,cpBombBeep,CP_BOSS,cpBossPhase,cpSlamDamage,CP_BOSS2,cpBossKind,cpBarrageDamage,cpBarrageHit,cpVentDamage,CP_DRONE,cpDroneCount,cpDroneDamage,cpDroneInterval,CP_ELITE,cpEliteAffix,cpEliteHp,cpEliteSpeed,cpEliteReward,cpVampHeal,cpExplosiveDamage,CP_CHEST,cpChestReward,CP_STAGES,cpStageForRound,CP_HOSTAGE,cpHostageRound,cpHostageState,CP_PERF,cpPerfScale,cpPerfNextTier,cpParticleCount,cpPerfStartTier,CP_MOVE,cpSlideCanStart,cpSlideSpeedAt,cpLeanTarget,CP_PACT,CP_PACTS,cpPactRound,cpPactOffer,cpPactTotals,CP_SYNERGIES,cpSynergyLevel,cpSynergyTotals,cpSynergyGain,CP_RECOIL,CP_PEN,CP_SURFACE,cpRecoilAt,cpBurstSpread,cpSurfaceOf,cpWallbangFactor,cpWallbangDamage,CP_TACTICS,cpEnemyMag,cpEnemyReload,cpRollCan,cpCrouchWant,CP_FX,cpFxForTier,CP_IMPACT,cpImpactKind,cpImpactFx,CP_WEATHER,cpWeatherForStage,cpWeatherRate,cpLightningDelay,cpStepVolume,CP_ENADE,cpEnemyNadeCan,cpEnemyNadeType,cpEnemyNadeCount,cpEnemyNadeDamage,cpEnemyNadeFlight,cpFlashStrength,CP_MEDIC,cpMedicHealRate,cpMedicPick,cpMedicCanHeal,CP_CONTRACTS,cpContractDef,cpContractPool,cpContractNeed,cpContractReward,cpContractPick,cpContractNew,cpContractApply,cpContractStreakBonus,cpContractText,CP_ROCKET,cpRocketDamage,cpRocketSelfDamage,cpWeaponOrder,cpNextWeapon,CP_FLAME,cpFlameDamage,cpFlameInCone,cpBurnDamage,CP_FALCO,cpFalcoCount,cpFalcoRadial,cpFalcoCrashDamage,cpFalcoCrashEnemyDamage,cpEnemyCenterY,CP_HOOK,cpHookCanFire,cpHookTargetOk,cpHookVelocity,cpHookArrived,cpHookRelease,CP_MUTATORS,CP_MUT_NEUTRAL,cpMutatorFull,cpMutatorForRound,cpMutatorText,cpMutatorHp,cpMutatorSpeed,cpMutatorReward,cpMutatorJump,CP_BOLT,cpBoltDamage,cpBoltBleed,cpBoltZone,cpBoltDrop,CP_SETTINGS,cpClampSetting,cpSettingsClean,cpLookDelta,cpBaseFov,cpCanPause,CP_JET,cpJetCanUse,cpJetFuel,cpJetVy,cpJetHud,CP_CRYO,cpCryoFreeze,cpCryoDamage,cpCryoSlowMul,CP_GHOST,cpGhostCount,cpGhostAlpha,cpGhostSpeedMul,cpGhostRadar,CP_ZIP,cpZipLen,cpZipPoint,cpZipSpeed,cpZipCanGrab,cpZipCanLift,cpZipDrop,cpZipEase,CP_MUSIC,cpMusicStepDur,cpMidiFreq,cpMusicIntensity,cpMusicNote,CP_DIFFS,cpDiffClean,cpDiffDef,cpDiffHpMul,cpDiffScale,CP_COMBO,cpComboNext,cpComboBonus,cpComboText,cpComboCounts,CP_SHIELD,cpShieldMax,cpShieldAbsorb,cpShieldRegen,CP_DASH,cpDashCanStart,cpDashSpeedAt,cpDashDir,cpDashHud,CP_THERM,cpThermCanToggle,cpThermBatt,cpThermGlow,cpThermHud,CP_ENG,cpEngCount,cpEngCanBuild,cpMineDamage,cpMineBlast,cpMineTriggers,CP_DEFIB,cpDefibReviveHp,cpDefibCan,cpDefibShock,CP_MEDKIT,cpMedkitCanUse,cpMedkitAmount,cpMedkitHud,cpMedkitSpeed,CP_REPULSE,cpRepulseHit,cpRepulseCan,cpRepulseHud,CP_CLOAK,cpCloakCan,cpCloakHidden,cpCloakSpeed,cpCloakHud,CP_PARRY,cpParryCan,cpParryMul,cpParrySpeed,cpParryHud,CP_FOCUS,cpFocusCan,cpFocusScale,cpFocusSpeed,cpFocusGain,cpFocusStep,cpFocusHud,CP_VORTEX,cpVortexPull,cpVortexDamageTick,cpVortexCollapseDamage,cpVortexSelfDamage,cpVortexFireMul,CP_MINIGUN,cpMinigunSpinStep,cpMinigunCanFire,cpMinigunRate,cpMinigunSpreadMul,cpMinigunHeatStep,cpMinigunMoveMul,cpMinigunCanSlide,cpMinigunCanSprint,cpMinigunWhirFreq,cpMinigunHud};}
 </script>
 <script>
 "use strict";
@@ -1986,6 +2002,7 @@ const MEDKIT={carry:0,channelT:0,fxT:0,hurtAcc:0,used:0};
 const REPULSE={cd:0,used:0,ring:null,ringT:0,hudSec:-1};
 const CLOAK={t:0,cd:0,used:0,hudSec:-1,fxT:0};
 const PARRY={t:0,cd:0,used:0,hudSec:-1,blocked:0,mesh:null,fxT:0};
+const FOCUS={charge:CP_FOCUS.start,t:0,regenDelay:0,used:0,hudPct:-1,fxT:0};
 const MINI={spin:0,heat:0,vent:0,angle:0,whir:null,hudPct:-1,barrelSpin:null,ammoBox:null,ammoBoxHome:null};
 function fireRepulse(){if(!cpRepulseCan(REPULSE.cd,G.state,G.hp)){
     if(REPULSE.cd>0&&(G.state==="fight"||G.state==="buy"))beep(220,.08,"square",.07);return;}
@@ -2078,6 +2095,35 @@ function updateParry(dt){if(PARRY.t>0){PARRY.t-=dt;PARRY.fxT-=dt;
     const sec=Math.ceil(PARRY.cd);
     if(sec!==PARRY.hudSec){PARRY.hudSec=sec;updateHUD();
       if(PARRY.cd<=0)feed("🛡️ Parata pronta (L)");}}}
+function toggleFocus(){if(FOCUS.t>0){endFocus("spento da te");return;}
+  if(!cpFocusCan(FOCUS.charge,FOCUS.t,G.state,G.hp)){
+    if((G.state==="fight"||G.state==="buy")&&FOCUS.charge<CP_FOCUS.minStart){beep(220,.08,"square",.07);
+      feed("⏳ Focus scarico: servono "+CP_FOCUS.minStart+" punti (ne hai "+Math.round(FOCUS.charge)+") — uccidi per caricarlo");}
+    return;}
+  FOCUS.t=1;FOCUS.used++;FOCUS.hudPct=-1;FOCUS.fxT=0;
+  $("focusvin").style.display="block";
+  burst(player.pos.add(new BABYLON.Vector3(0,1.3,0)),[.4,.9,1],34,3,.7,.2,0);
+  beep(1500,.4,"sine",.14,-1150);
+  feed("⏳ FOCUS: il tempo rallenta — nemici al 32%, tu normale. O per spegnere");
+  updateHUD();}
+function endFocus(why){if(FOCUS.t<=0)return;FOCUS.t=0;FOCUS.regenDelay=CP_FOCUS.regenDelay;FOCUS.hudPct=-1;
+  $("focusvin").style.display="none";
+  beep(350,.3,"sine",.12,900);
+  if(why)feed("⏳ Focus finito ("+why+"): carica "+Math.round(FOCUS.charge)+"%");
+  updateHUD();}
+function focusKill(zone,boss,source){const g=cpFocusGain(zone,boss,source);if(g<=0)return;
+  const before=FOCUS.charge;FOCUS.charge=Math.min(CP_FOCUS.max,FOCUS.charge+g);
+  if(before<CP_FOCUS.minStart&&FOCUS.charge>=CP_FOCUS.minStart&&FOCUS.t<=0)feed("⏳ Focus pronto (O): "+Math.round(FOCUS.charge)+"%");
+  updateHUD();}
+function updateFocus(dt){if(G.hp<=0||(G.state!=="fight"&&G.state!=="buy")){if(FOCUS.t>0)endFocus("");return;}
+  FOCUS.regenDelay=Math.max(0,FOCUS.regenDelay-dt);
+  FOCUS.charge=cpFocusStep(FOCUS.charge,FOCUS.t,FOCUS.regenDelay,dt);
+  if(FOCUS.t>0){FOCUS.fxT-=dt;
+    if(FOCUS.fxT<=0){FOCUS.fxT=.16;
+      burst(player.pos.add(new BABYLON.Vector3((Math.random()-.5)*1.6,1.1+Math.random()*.8,(Math.random()-.5)*1.6)),[.4,.9,1],3,.5,.45,.14,.4);}
+    if(FOCUS.charge<=0){endFocus("carica esaurita");return;}}
+  const pct=Math.round(FOCUS.charge);
+  if(pct!==FOCUS.hudPct){FOCUS.hudPct=pct;updateHUD();}}
 function useMedkit(){if(!cpMedkitCanUse(MEDKIT.carry,G.hp,G.maxhp,G.state,MEDKIT.channelT>0)){
     if(MEDKIT.carry>0&&G.hp>=G.maxhp)feed("🩹 Vita già piena: kit risparmiato");return;}
   MEDKIT.carry--;MEDKIT.channelT=CP_MEDKIT.channel;MEDKIT.hurtAcc=0;MEDKIT.fxT=0;
@@ -2119,7 +2165,7 @@ function updateHUD(){$("hp").textContent="❤️ "+Math.max(0,Math.ceil(G.hp));
   $("money").textContent="$"+G.money;
   $("roundinfo").textContent="· Round "+G.round+(G.state==="fight"?" · 👹 "+G.enemies.filter(e=>e.hp>0).length+" nemici":"");
   const gTot=Object.values(G.grenades).reduce((a,b)=>a+b,0);
-  $("weaponname").textContent=CP_WEAPONS[G.weapon].name+" "+cpMasteryHud(masteryKills(G.weapon))+(cpAttachIcons(G.attach)?" "+cpAttachIcons(G.attach):"")+(up("drone")?" · 🛸×"+cpDroneCount(up("drone")):"")+(syn().active.length?" · 🔗"+syn().active.map(x=>x.ico+x.level).join(""):"")+(typeof ALLY!=="undefined"&&ALLY.sol?(ALLY.hp>0?" · 🤝"+Math.ceil(ALLY.hp):" · 🤝💀"):"")+(typeof TURRET!=="undefined"?(TURRET.carry>0?" · 🗼×"+TURRET.carry+" (T)":"")+(TURRET.root&&TURRET.hp>0?" · 🗼"+Math.ceil(TURRET.hp):""):"")+(typeof CLAY!=="undefined"?(CLAY.carry>0?" · 🪤×"+CLAY.carry+" (H)":"")+(CLAY.mines.length?" · 🪤"+CLAY.mines.length+" piazzate":""):"")+(gTot>0?" · "+CP_GRENADES[G.grenadeSel].ico+CP_GRENADES[G.grenadeSel].name+" ×"+G.grenades[G.grenadeSel]+" (G/X)":"")+(cpMedkitHud(MEDKIT.carry,MEDKIT.channelT)?" · "+cpMedkitHud(MEDKIT.carry,MEDKIT.channelT):"")+(DEFIB.owned?" · 🫀 DEFIB":"")+(DEFIB.invulnT>0?" · ✨"+Math.ceil(DEFIB.invulnT)+"s":"")+(player.adrenT>0?" · 💉"+Math.ceil(player.adrenT)+"s":"")+(JET.owned?" · 🚀"+"█".repeat(Math.round(cpJetHud(JET.fuel)/10))+"░".repeat(10-Math.round(cpJetHud(JET.fuel)/10))+" "+cpJetHud(JET.fuel)+"%":"")+(typeof HOOK!=="undefined"?(HOOK.active?" · 🪝 VOLI!":HOOK.cd>0?" · 🪝 "+Math.ceil(HOOK.cd)+"s":" · 🪝 Z"):"")+(ZIP.ride?" · 🛝 VOLI!":ZIP.lift?" · 🛝 SALI…":"")+" · "+cpRepulseHud(REPULSE.cd)+" · "+cpDashHud(player.dashCd)+" · "+cpThermHud(THERM.on,THERM.batt)+" · "+cpCloakHud(CLOAK.t,CLOAK.cd)+" · "+cpParryHud(PARRY.t,PARRY.cd);
+  $("weaponname").textContent=CP_WEAPONS[G.weapon].name+" "+cpMasteryHud(masteryKills(G.weapon))+(cpAttachIcons(G.attach)?" "+cpAttachIcons(G.attach):"")+(up("drone")?" · 🛸×"+cpDroneCount(up("drone")):"")+(syn().active.length?" · 🔗"+syn().active.map(x=>x.ico+x.level).join(""):"")+(typeof ALLY!=="undefined"&&ALLY.sol?(ALLY.hp>0?" · 🤝"+Math.ceil(ALLY.hp):" · 🤝💀"):"")+(typeof TURRET!=="undefined"?(TURRET.carry>0?" · 🗼×"+TURRET.carry+" (T)":"")+(TURRET.root&&TURRET.hp>0?" · 🗼"+Math.ceil(TURRET.hp):""):"")+(typeof CLAY!=="undefined"?(CLAY.carry>0?" · 🪤×"+CLAY.carry+" (H)":"")+(CLAY.mines.length?" · 🪤"+CLAY.mines.length+" piazzate":""):"")+(gTot>0?" · "+CP_GRENADES[G.grenadeSel].ico+CP_GRENADES[G.grenadeSel].name+" ×"+G.grenades[G.grenadeSel]+" (G/X)":"")+(cpMedkitHud(MEDKIT.carry,MEDKIT.channelT)?" · "+cpMedkitHud(MEDKIT.carry,MEDKIT.channelT):"")+(DEFIB.owned?" · 🫀 DEFIB":"")+(DEFIB.invulnT>0?" · ✨"+Math.ceil(DEFIB.invulnT)+"s":"")+(player.adrenT>0?" · 💉"+Math.ceil(player.adrenT)+"s":"")+(JET.owned?" · 🚀"+"█".repeat(Math.round(cpJetHud(JET.fuel)/10))+"░".repeat(10-Math.round(cpJetHud(JET.fuel)/10))+" "+cpJetHud(JET.fuel)+"%":"")+(typeof HOOK!=="undefined"?(HOOK.active?" · 🪝 VOLI!":HOOK.cd>0?" · 🪝 "+Math.ceil(HOOK.cd)+"s":" · 🪝 Z"):"")+(ZIP.ride?" · 🛝 VOLI!":ZIP.lift?" · 🛝 SALI…":"")+" · "+cpRepulseHud(REPULSE.cd)+" · "+cpDashHud(player.dashCd)+" · "+cpThermHud(THERM.on,THERM.batt)+" · "+cpCloakHud(CLOAK.t,CLOAK.cd)+" · "+cpParryHud(PARRY.t,PARRY.cd)+" · "+cpFocusHud(FOCUS.charge,FOCUS.t);
   $("btnUse").textContent=gTot>0?CP_GRENADES[G.grenadeSel].ico:"💣";
   $("ammocount").textContent=(G.ammo[G.weapon]??magSize(G.weapon))+" / "+(G.weapon==="minigun"?(G.reserve&&G.reserve.minigun!==undefined?G.reserve.minigun:CP_MINIGUN.reserve):"∞");
   if(G.weapon==="minigun"){$("weaponname").textContent+=" · "+cpMinigunHud(MINI.spin,MINI.heat);}}
@@ -2552,7 +2598,7 @@ function damageEnemy(e,dmg,zone,point,quiet,source){if(e.hp<=0)return;
     const eliteTxt=e.affix?"ELITE "+e.affix+" eliminato ":"";
     feed((e.kind==="kamikaze"&&zone==="head"?"💣 Kamikaze disinnescato! ":zone==="knife"?"🔪 COLTELLATA ":zone==="head"?"🎯 HEADSHOT ":T.ico+" "+T.name+" eliminato ")+eliteTxt+"+$"+reward+comboKill(source));SFX.kill();
     contractEvent({type:"kill",zone:zone,kind:e.kind,affix:e.affix,boss:!!e.boss,dist:BABYLON.Vector3.Distance(player.pos,e.sol.root.position),slide:player.slideT>0,t:G.time,source:source||"player"});
-    streakKill(source);if(!source||source==="player")masteryKill(zone==="knife"?"knife":G.weapon);maybeDrop(e);
+    streakKill(source);focusKill(zone,!!e.boss,source);if(!source||source==="player")masteryKill(zone==="knife"?"knife":G.weapon);maybeDrop(e);
     if(up("vamp"))G.hp=Math.min(G.maxhp,G.hp+3*up("vamp")+syn().vampHeal);
     burst(e.sol.root.position.add(new BABYLON.Vector3(0,cpEnemyCenterY(e.kind,e.sol.scale),0)),[1,.6,.2],26,3.4,.7,.22);
     if(e.kind==="falco")feed("🦅 Falco abbattuto: precipita, allontanati dal punto di caduta!");
@@ -2631,7 +2677,7 @@ function updateDrops(dt){comboTick(dt);
     G.shield=cpShieldRegen(G.shield,cpShieldMax(up("shield")),G.shieldDelayT,dt);
     if(G.shieldDelayT>0)G.shieldDelayT=Math.max(0,G.shieldDelayT-dt);
     if(Math.ceil(G.shield)!==Math.ceil(before))updateHUD();}if(player.cryoSlowT>0)player.cryoSlowT=Math.max(0,player.cryoSlowT-dt);if(player.empT>0)player.empT=Math.max(0,player.empT-dt);
-  updateMedkit(dt);updateRepulse(dt);updateCloak(dt);updateParry(dt);
+  updateMedkit(dt);updateRepulse(dt);updateCloak(dt);updateParry(dt);updateFocus(dt);
   if(DEFIB.invulnT>0){DEFIB.invulnT-=dt;if(DEFIB.invulnT<=0){DEFIB.invulnT=0;updateHUD();}}
   if(player.adrenT>0){player.adrenT-=dt;
     if(player.adrenT<=0){player.adrenT=0;feed("💉 Adrenalina finita");updateHUD();}}
@@ -4263,7 +4309,7 @@ function updateZip(dt){if(!ZIP.built)return;ZIP.t+=dt;
 // ---------- flow ----------
 function startRun(){achEvent({type:"run"});mpConnect();clearEnemies();const mt=metaTot();Object.assign(G,{state:"buy",round:0,money:mt.money,hp:mt.maxhp,maxhp:mt.maxhp,armor:mt.armor,shield:0,shieldDelayT:0,
     kills:0,lossStreak:0,weapons:{usp:true},weapon:"usp",ammo:{},reserve:{},grenades:{he:0,flash:0,smoke:0,molotov:0,decoy:0,cryo:0,emp:0},grenadeSel:"he",upgrades:{},pacts:{},attach:{}});
-  player.pos.set(0,0,26);player.yaw=0;player.minigunSpin=0;player.minigunHeat=0;player.minigunVent=0;MINI.spin=0;MINI.heat=0;MINI.vent=0;MINI.angle=0;minigunWhirStop();player.slideT=0;player.slideCd=0;player.dashT=0;player.dashCd=0;player.lean=0;player.pitch=0;THERM.on=false;THERM.batt=CP_THERM.maxBatt;$("thermal").style.display="none";buildViewmodel("usp");syncDrones();clearAlly();ALLY.everBought=false;clearTurret();TURRET.carry=0;clearClaymores();CLAY.carry=0;JET.owned=false;JET.fuel=CP_JET.fuelMax;JET.thrusting=false;DEFIB.owned=false;DEFIB.invulnT=0;DEFIB.used=0;MEDKIT.carry=0;MEDKIT.channelT=0;MEDKIT.hurtAcc=0;MEDKIT.used=0;REPULSE.cd=0;REPULSE.used=0;REPULSE.hudSec=-1;CLOAK.t=0;CLOAK.cd=0;CLOAK.used=0;CLOAK.hudSec=-1;$("cloakvin").style.display="none";PARRY.t=0;PARRY.cd=0;PARRY.used=0;PARRY.blocked=0;PARRY.hudSec=-1;if(PARRY.mesh){PARRY.mesh.dispose();PARRY.mesh=null;}if(REPULSE.ring){REPULSE.ring.dispose();REPULSE.ring=null;}
+  player.pos.set(0,0,26);player.yaw=0;player.minigunSpin=0;player.minigunHeat=0;player.minigunVent=0;MINI.spin=0;MINI.heat=0;MINI.vent=0;MINI.angle=0;minigunWhirStop();player.slideT=0;player.slideCd=0;player.dashT=0;player.dashCd=0;player.lean=0;player.pitch=0;THERM.on=false;THERM.batt=CP_THERM.maxBatt;$("thermal").style.display="none";buildViewmodel("usp");syncDrones();clearAlly();ALLY.everBought=false;clearTurret();TURRET.carry=0;clearClaymores();CLAY.carry=0;JET.owned=false;JET.fuel=CP_JET.fuelMax;JET.thrusting=false;DEFIB.owned=false;DEFIB.invulnT=0;DEFIB.used=0;MEDKIT.carry=0;MEDKIT.channelT=0;MEDKIT.hurtAcc=0;MEDKIT.used=0;REPULSE.cd=0;REPULSE.used=0;REPULSE.hudSec=-1;CLOAK.t=0;CLOAK.cd=0;CLOAK.used=0;CLOAK.hudSec=-1;$("cloakvin").style.display="none";PARRY.t=0;PARRY.cd=0;PARRY.used=0;PARRY.blocked=0;PARRY.hudSec=-1;if(PARRY.mesh){PARRY.mesh.dispose();PARRY.mesh=null;}if(REPULSE.ring){REPULSE.ring.dispose();REPULSE.ring=null;}FOCUS.charge=CP_FOCUS.start;FOCUS.t=0;FOCUS.regenDelay=0;FOCUS.used=0;FOCUS.hudPct=-1;$("focusvin").style.display="none";
   MUT.cur=null;MUT.lastId=null;mutatorRender();CONTRACT.cur=null;CONTRACT.streak=0;CONTRACT.done=0;CONTRACT.lastId=null;contractRender();streakResetAll();COMBO.n=0;COMBO.left=0;COMBO.best=0;comboRender();
   $("start").style.display="none";$("gameover").style.display="none";$("hud").style.display="block";
   if(isTouch)$("touch").style.display="block";
@@ -4470,6 +4516,7 @@ addEventListener("keydown",e=>{if(e.code==="AltLeft"||e.code==="AltRight"){e.pre
   if(e.code==="KeyJ")fireRepulse();
   if(e.code==="KeyK")toggleCloak();
   if(e.code==="KeyL")toggleParry();
+  if(e.code==="KeyO"&&!e.repeat)toggleFocus();
   if(e.code==="Digit1")switchWeapon("usp");if(e.code==="Digit2")switchWeapon("deagle");
   if(e.code==="Digit3")switchWeapon("mp5");if(e.code==="Digit4")switchWeapon("nova");
   if(e.code==="Digit5")switchWeapon("p90");if(e.code==="Digit6")switchWeapon("ak");
@@ -4528,6 +4575,7 @@ function bindTouch(){isTouch=true;
   $("btnRepulse").addEventListener("touchstart",e=>{e.preventDefault();fireRepulse();},{passive:false});
   $("btnCloak").addEventListener("touchstart",e=>{e.preventDefault();toggleCloak();},{passive:false});
   $("btnParry").addEventListener("touchstart",e=>{e.preventDefault();toggleParry();},{passive:false});
+  $("btnFocus").addEventListener("touchstart",e=>{e.preventDefault();toggleFocus();},{passive:false});
   $("btnPlant").addEventListener("touchstart",e=>{e.preventDefault();keys["KeyE"]=true;},{passive:false});
   $("btnPlant").addEventListener("touchend",()=>keys["KeyE"]=false);
   $("btnSlide").addEventListener("touchstart",e=>{e.preventDefault();keys["ShiftLeft"]=true;keys["KeyC"]=true;
@@ -5002,7 +5050,7 @@ function drawRadar(){const c=$("radar").getContext("2d");c.clearRect(0,0,104,104
 
 // ---------- main loop ----------
 let last=performance.now();
-engine.runRenderLoop(()=>{const now=performance.now();const rawDt=(now-last)/1000;let dt=Math.min(.05,rawDt);last=now;perfTick(rawDt);if(PAUSED)dt=0;
+engine.runRenderLoop(()=>{const now=performance.now();const rawDt=(now-last)/1000;let dt=Math.min(.05,rawDt);last=now;perfTick(rawDt);if(PAUSED)dt=0;const wdt=dt*cpFocusScale(FOCUS.t);
   G.time+=dt;
   if(G.state==="buy"&&$("pactpanel").style.display!=="block"){G.phaseT-=dt;$("buytimer").textContent="· "+Math.max(0,Math.ceil(G.phaseT))+"s";
     if(G.phaseT<=0)startFight();}
@@ -5029,7 +5077,7 @@ engine.runRenderLoop(()=>{const now=performance.now();const rawDt=(now-last)/100
       burst(player.pos.add(new BABYLON.Vector3(0,.18,0)),[.78,.7,.56],5,1.4,.55,.34,1);}}
   player.crouch=(!!keys["KeyC"]||!!keys["ControlLeft"])&&!sliding&&!dashing;
   const sprint=(keys["ShiftLeft"]||keys["ShiftRight"])&&!sliding&&cpMinigunCanSprint(MINI.spin,G.weapon);
-  const baseSpeed=(player.crouch?2.6:sprint?8.2:5.6)*Math.pow(1.08,up("speed"))*cpPactTotals(G.pacts).speed*syn().speed*metaTot().speed*mut().playerSpeed*cpAdrenSpeed(player.adrenT)*cpCryoSlowMul(0,player.cryoSlowT)*cpMedkitSpeed(MEDKIT.channelT>0)*cpCloakSpeed(CLOAK.t)*cpParrySpeed(PARRY.t)*cpMinigunMoveMul(MINI.spin,G.weapon);
+  const baseSpeed=(player.crouch?2.6:sprint?8.2:5.6)*Math.pow(1.08,up("speed"))*cpPactTotals(G.pacts).speed*syn().speed*metaTot().speed*mut().playerSpeed*cpAdrenSpeed(player.adrenT)*cpCryoSlowMul(0,player.cryoSlowT)*cpMedkitSpeed(MEDKIT.channelT>0)*cpCloakSpeed(CLOAK.t)*cpParrySpeed(PARRY.t)*cpFocusSpeed(FOCUS.t)*cpMinigunMoveMul(MINI.spin,G.weapon);
   let ix=0,iz=0;
   if(playing){if(keys["KeyW"])iz+=1;if(keys["KeyS"])iz-=1;if(keys["KeyA"])ix-=1;if(keys["KeyD"])ix+=1;
     ix+=joyVec.x;iz-=joyVec.y;}
@@ -5077,7 +5125,7 @@ engine.runRenderLoop(()=>{const now=performance.now();const rawDt=(now-last)/100
   camera.rotation.set(player.pitch+(Math.random()-.5)*G.shake*.05*SET.shake,player.yaw+Math.PI+(Math.random()-.5)*G.shake*.05*SET.shake,
     -(player.lean/CP_MOVE.leanMax)*CP_MOVE.leanRoll+(sliding?.16:0)+(JET.thrusting?Math.sin(G.time*31)*.012:0));
   const asp=engine.getAspectRatio(camera),baseFov=cpBaseFov(asp,SET.fov);
-  const targetFov=player.ads?baseFov/CP_WEAPONS[G.weapon].zoom:baseFov+(sliding?.13:0)+(dashing?.16:0)+(G.weapon==="minigun"&&MINI.spin>=1?CP_MINIGUN.fovKick:0);
+  const targetFov=player.ads?baseFov/CP_WEAPONS[G.weapon].zoom:baseFov+(sliding?.13:0)+(dashing?.16:0)+(FOCUS.t>0?.06:0)+(G.weapon==="minigun"&&MINI.spin>=1?CP_MINIGUN.fovKick:0);
   camera.fov+=(targetFov-camera.fov)*Math.min(1,dt*13);
   // minigun Vulcano v73: spin-up/down, calore/vent, suono whir, HUD, canne viewmodel
   if(G.weapon==="minigun"&&playing&&!PAUSED){
@@ -5127,9 +5175,9 @@ engine.runRenderLoop(()=>{const now=performance.now();const rawDt=(now-last)/100
   vm.position.x+=slash*-.16;vm.position.z+=slash*.22;
   if(mouseDown&&CP_WEAPONS[G.weapon].auto&&document.pointerLockElement===canvas)shoot();
   // enemies / projectiles / tracers
-  if(G.state==="fight"){G.enemies.forEach(e=>updateEnemy(e,dt));updateEngMines(dt);}
-  else G.enemies.forEach(e=>{if(e.kind==="falco")animateFalco(e,dt);else animateSoldier(e.sol,dt,0,false);});
-  for(let i=projectiles.length-1;i>=0;i--){const p=projectiles[i];p.t-=dt;
+  if(G.state==="fight"){G.enemies.forEach(e=>updateEnemy(e,wdt));updateEngMines(wdt);}
+  else G.enemies.forEach(e=>{if(e.kind==="falco")animateFalco(e,wdt);else animateSoldier(e.sol,wdt,0,false);});
+  for(let i=projectiles.length-1;i>=0;i--){const p=projectiles[i];const dt=wdt;p.t-=dt;
     if(p.type==="bolt"){const prev=p.m.position.clone();
       p.vel.y-=CP_BOLT.gravity*dt;const step=p.vel.scale(dt),len=step.length();p.dist+=len;
       const dirN=step.clone().normalize();
@@ -5152,10 +5200,10 @@ engine.runRenderLoop(()=>{const now=performance.now();const rawDt=(now-last)/100
     p.m.rotation.x+=dt*9;
     if(p.m.position.y<.12){p.m.position.y=.12;p.vel.y*=-.42;p.vel.x*=.7;p.vel.z*=.7;}
     if(p.t<=0||(p.type==="molotov"&&p.m.position.y<=.16&&p.vel.y<0)){detonate(p);projectiles.splice(i,1);}}
-  updateBurning(dt);updateBleeding(dt);
-  lerpStage(dt);updateWeather(dt);updateMusic();updateZones(dt);updateBomb(dt);updateDrones(dt);updateChest(dt);updateHostage(dt);updatePact(dt);updateShrine(dt);updateAirdrop(dt);updatePortals(dt);updateAlly(dt);updateTurret(dt);updateClaymores(dt);updateStreak(dt);updateDestruct(dt);updateCars(dt);
-  updateFx(dt);updateLaser();updateNadePreview();updateHook(dt);updateDrops(dt);updateZip(dt);updateArty(dt);updateTox(dt);
-  for(let i=tracers.length-1;i>=0;i--){tracers[i].t-=dt;
+  updateBurning(wdt);updateBleeding(wdt);
+  lerpStage(dt);updateWeather(dt);updateMusic();updateZones(wdt);updateBomb(wdt);updateDrones(dt);updateChest(dt);updateHostage(dt);updatePact(dt);updateShrine(dt);updateAirdrop(dt);updatePortals(dt);updateAlly(dt);updateTurret(dt);updateClaymores(dt);updateStreak(dt);updateDestruct(dt);updateCars(dt);
+  updateFx(dt);updateLaser();updateNadePreview();updateHook(dt);updateDrops(dt);updateZip(dt);updateArty(wdt);updateTox(wdt);
+  for(let i=tracers.length-1;i>=0;i--){tracers[i].t-=wdt;
     if(tracers[i].t<=0){tracers[i].m.dispose();tracers.splice(i,1);}}
   if(G.state==="fight"||G.state==="buy")drawRadar();
   mpTick(dt);
