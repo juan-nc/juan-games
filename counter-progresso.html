@@ -133,7 +133,8 @@ summary{cursor:pointer;font-weight:700;color:#fff}
     <p><b>Recoil e wallbang 🧱:</b> ogni arma ha un <b>pattern di rinculo</b> fisso e imparabile (AK sale e serpeggia, P90 quasi fermo, AWP un calcio solo): il primo colpo è preciso, in raffica il mirino si allarga — tira giù il mouse per compensare, o spara a raffiche corte. I proiettili <b>attraversano casse di legno e muretti sottili</b> con danni ridotti (AWP e AK penetrano di più, USP quasi niente): se sai che c'è qualcuno dietro una cassa, sparagli attraverso. Edifici e pavimento no.</p>
     <p><b>Tattiche nemiche 🧠:</b> i soldati ora si <b>accovacciano dietro le coperture</b> (e il cecchino si accovaccia per mirare), hanno <b>caricatori veri</b>: quando li svuotano si fermano a <b>ricaricare</b> con l'arma abbassata — quella è la tua finestra per avanzare o sparare. I <b>rusher</b> da vicino fanno una <b>capriola</b> laterale per schivare: non sprecare il caricatore dove erano un attimo prima.</p>
     <p><b>Grafica ✨:</b> <b>glow</b> su nuclei, lenti, droni e traccianti, <b>lampo di volata</b> che illumina davvero i muri vicini, <b>bossoli</b> che volano e rimbalzano, <b>fori di proiettile</b> che restano su casse e muri e impatti diversi per superficie: schegge dal legno, polvere dal cemento, scintille dal metallo, terra dal suolo. Sul telefono la qualità adattiva spegne il glow da sola se serve.</p>
-    <p><b>Motore:</b> Babylon.js, modelli e animazioni procedurali, ombre dinamiche. Versione 20 del remake.</p>
+    <p><b>Meteo e audio 🌧️:</b> ogni stage ha il suo cielo vivo — <b>polline</b> dorato di giorno, <b>braci</b> al tramonto, <b>lucciole</b> neon di notte e <b>pioggia vera con fulmini e tuoni</b> nella tempesta. Senti i tuoi <b>passi</b> (piano se accovacciato) e quelli dei nemici vicini: ascolta prima di girare l’angolo. Pioggia e vento fanno da sottofondo, e sul telefono le particelle calano da sole se serve.</p>
+    <p><b>Motore:</b> Babylon.js, modelli e animazioni procedurali, ombre dinamiche. Versione 21 del remake.</p>
   </details>
 </div>
 
@@ -349,8 +350,21 @@ const CP_IMPACT={legno:{color:[.72,.55,.34],count:9,speed:2.1,size:.13,decal:.16
 function cpImpactKind(name){const sf=cpSurfaceOf(name);if(sf)return sf;
   if(name==="ground")return"terra";if(name==="barrel")return"metallo";return"generico";}
 function cpImpactFx(name){return CP_IMPACT[cpImpactKind(name)];}
+
+// ---------- meteo + audio v21: particelle per stage, fulmini, passi, ambiente ----------
+const CP_WEATHER=[
+ {kind:"polline",ico:"🌼",rate:26,color:[1,.92,.55],size:.07,life:5,dir:[.35,-.12,.2],gravity:-.06,ambient:.008,ambientFreq:900},
+ {kind:"braci",ico:"🌇",rate:42,color:[1,.52,.18],size:.08,life:3.6,dir:[.5,.55,.25],gravity:.35,ambient:.014,ambientFreq:700},
+ {kind:"lucciole",ico:"✨",rate:34,color:[.45,1,.75],size:.1,life:4.4,dir:[.3,.08,.3],gravity:0,ambient:.01,ambientFreq:1200},
+ {kind:"pioggia",ico:"🌧️",rate:520,color:[.72,.82,1],size:.055,life:1.15,dir:[-2.2,-15,.6],gravity:-6,ambient:.052,ambientFreq:2600}];
+function cpWeatherForStage(i){return CP_WEATHER[Math.max(0,Math.min(CP_WEATHER.length-1,i|0))];}
+function cpWeatherRate(i,tier){return Math.round(cpWeatherForStage(i).rate*CP_PERF[cpPerfClampTier(tier)].particles);}
+function cpLightningDelay(rng){return 4+rng()*7;}
+function cpStepVolume(speed,crouch,dist){const sf=Math.max(0,Math.min(1,(speed||0)/8));
+  const att=1/(1+Math.max(0,dist||0)*.2);
+  return Math.min(.12,.12*sf*(crouch?.32:1)*att);}
 /*ENDPURE*/
-if(typeof module!=="undefined"&&module.exports){module.exports={CP_WEAPONS,CP_UPGRADES,cpKillReward,cpRoundBonus,cpDamage,cpEnemyCount,cpEnemyHp,cpCoins,cpDraftPick,cpEnemyHitScale,cpDamageAngle,CP_ENEMY_TYPES,cpEnemyType,cpShieldDamage,CP_KNIFE,cpPellets,cpFalloff,cpKnifeDamage,CP_BOMB,CP_SITES,cpInSite,cpBombBeep,CP_BOSS,cpBossPhase,cpSlamDamage,CP_DRONE,cpDroneCount,cpDroneDamage,cpDroneInterval,CP_ELITE,cpEliteAffix,cpEliteHp,cpEliteSpeed,cpEliteReward,cpVampHeal,cpExplosiveDamage,CP_CHEST,cpChestReward,CP_STAGES,cpStageForRound,CP_HOSTAGE,cpHostageRound,cpHostageState,CP_PERF,cpPerfScale,cpPerfNextTier,cpParticleCount,cpPerfStartTier,CP_MOVE,cpSlideCanStart,cpSlideSpeedAt,cpLeanTarget,CP_PACT,CP_PACTS,cpPactRound,cpPactOffer,cpPactTotals,CP_SYNERGIES,cpSynergyLevel,cpSynergyTotals,cpSynergyGain,CP_RECOIL,CP_PEN,CP_SURFACE,cpRecoilAt,cpBurstSpread,cpSurfaceOf,cpWallbangFactor,cpWallbangDamage,CP_TACTICS,cpEnemyMag,cpEnemyReload,cpRollCan,cpCrouchWant,CP_FX,cpFxForTier,CP_IMPACT,cpImpactKind,cpImpactFx};}
+if(typeof module!=="undefined"&&module.exports){module.exports={CP_WEAPONS,CP_UPGRADES,cpKillReward,cpRoundBonus,cpDamage,cpEnemyCount,cpEnemyHp,cpCoins,cpDraftPick,cpEnemyHitScale,cpDamageAngle,CP_ENEMY_TYPES,cpEnemyType,cpShieldDamage,CP_KNIFE,cpPellets,cpFalloff,cpKnifeDamage,CP_BOMB,CP_SITES,cpInSite,cpBombBeep,CP_BOSS,cpBossPhase,cpSlamDamage,CP_DRONE,cpDroneCount,cpDroneDamage,cpDroneInterval,CP_ELITE,cpEliteAffix,cpEliteHp,cpEliteSpeed,cpEliteReward,cpVampHeal,cpExplosiveDamage,CP_CHEST,cpChestReward,CP_STAGES,cpStageForRound,CP_HOSTAGE,cpHostageRound,cpHostageState,CP_PERF,cpPerfScale,cpPerfNextTier,cpParticleCount,cpPerfStartTier,CP_MOVE,cpSlideCanStart,cpSlideSpeedAt,cpLeanTarget,CP_PACT,CP_PACTS,cpPactRound,cpPactOffer,cpPactTotals,CP_SYNERGIES,cpSynergyLevel,cpSynergyTotals,cpSynergyGain,CP_RECOIL,CP_PEN,CP_SURFACE,cpRecoilAt,cpBurstSpread,cpSurfaceOf,cpWallbangFactor,cpWallbangDamage,CP_TACTICS,cpEnemyMag,cpEnemyReload,cpRollCan,cpCrouchWant,CP_FX,cpFxForTier,CP_IMPACT,cpImpactKind,cpImpactFx,CP_WEATHER,cpWeatherForStage,cpWeatherRate,cpLightningDelay,cpStepVolume};}
 </script>
 <script>
 "use strict";
@@ -703,6 +717,56 @@ const SFX={shoot(w){const big=w==="awp"||w==="nova"||w==="deagle";noiseBurst(big
   hurt(){beep(140,.16,"sawtooth",.16,-60);},boom(){noiseBurst(.7,.6,420);beep(55,.6,"sine",.4,-25);},
   slide(){noiseBurst(.45,.22,900);},buy(){beep(880,.08,"sine",.12);setTimeout(()=>beep(1320,.1,"sine",.12),80);},
   win(){[523,659,784].forEach((f,i)=>setTimeout(()=>beep(f,.16,"triangle",.15),i*110));}};
+
+
+// ---------- meteo v21: particelle per stage, fulmini, passi, ambiente ----------
+const weatherPS=new BABYLON.ParticleSystem("weather",900,scene);
+weatherPS.particleTexture=flareTex;
+const weatherEmitter=new BABYLON.Vector3(0,7,26);weatherPS.emitter=weatherEmitter;
+weatherPS.minEmitBox=new BABYLON.Vector3(-26,-6,-26);weatherPS.maxEmitBox=new BABYLON.Vector3(26,7,26);
+weatherPS.blendMode=BABYLON.ParticleSystem.BLENDMODE_ADD;weatherPS.start();
+let weatherIdx=-1,weatherTier=-1,lightningT=6,flashT=0,ambientNode=null,prevBobStep=0;
+function configWeather(idx){const w=cpWeatherForStage(idx);weatherIdx=idx;weatherTier=PERF.tier;
+  weatherPS.emitRate=cpWeatherRate(idx,PERF.tier);
+  weatherPS.color1=new BABYLON.Color4(w.color[0],w.color[1],w.color[2],idx===3?.55:.85);
+  weatherPS.color2=new BABYLON.Color4(w.color[0],w.color[1],w.color[2],.35);
+  weatherPS.colorDead=new BABYLON.Color4(w.color[0],w.color[1],w.color[2],0);
+  weatherPS.minSize=w.size*.6;weatherPS.maxSize=w.size;
+  weatherPS.minLifeTime=w.life*.6;weatherPS.maxLifeTime=w.life;
+  weatherPS.direction1=new BABYLON.Vector3(w.dir[0]*.7,w.dir[1],w.dir[2]*.7);
+  weatherPS.direction2=new BABYLON.Vector3(w.dir[0]*1.3,w.dir[1]*1.15,w.dir[2]*1.3);
+  weatherPS.minEmitPower=.8;weatherPS.maxEmitPower=1.25;
+  weatherPS.gravity=new BABYLON.Vector3(0,w.gravity,0);}
+function ensureAmbient(w){if(!AC)return;
+  if(!ambientNode){const len=AC.sampleRate*2,buf=AC.createBuffer(1,len,AC.sampleRate),d=buf.getChannelData(0);
+    let last=0;for(let i=0;i<len;i++){const white=Math.random()*2-1;last=(last+.04*white)/1.04;d[i]=last*3.2;}
+    const src=AC.createBufferSource();src.buffer=buf;src.loop=true;
+    const f=AC.createBiquadFilter();f.type="lowpass";f.frequency.value=w.ambientFreq;
+    const g=AC.createGain();g.gain.value=0;
+    src.connect(f).connect(g).connect(AC.destination);src.start();
+    ambientNode={f,g};}
+  ambientNode.f.frequency.setTargetAtTime(w.ambientFreq,AC.currentTime,.8);
+  ambientNode.g.gain.setTargetAtTime(w.ambient,AC.currentTime,.8);}
+function updateWeather(dt){const idx=Math.max(0,CP_STAGES.indexOf(curStage));
+  if(idx!==weatherIdx||PERF.tier!==weatherTier)configWeather(idx);
+  weatherEmitter.set(player.pos.x,player.pos.y+6,player.pos.z);
+  ensureAmbient(cpWeatherForStage(idx));
+  if(idx===3){lightningT-=dt;
+    if(lightningT<=0){lightningT=cpLightningDelay(Math.random);flashT=.16;
+      setTimeout(()=>{noiseBurst(1.4,.34,240);beep(48,1.1,"sine",.22,-18);},350+Math.random()*700);}}
+  if(flashT>0){flashT-=dt;const k=Math.max(0,flashT/.16);
+    hemi.intensity+=1.5*k*k;sun.intensity+=1.1*k*k;
+    if(Math.random()<.3)flashT=Math.min(.16,flashT+.05);}
+  // passi nemici vicini (solo se si muovono davvero)
+  if(G.state==="fight")G.enemies.forEach(e=>{if(e.hp<=0)return;
+    const pos=e.sol.root.position;
+    if(!e._lp){e._lp=pos.clone();e._stepT=Math.random()*.3;return;}
+    const moved=Math.hypot(pos.x-e._lp.x,pos.z-e._lp.z);e._lp.copyFrom(pos);
+    e._stepT-=dt;
+    if(e._stepT<=0){e._stepT=.4;
+      const dist=BABYLON.Vector3.Distance(player.pos,pos);
+      if(moved>.02&&dist<20){const v=cpStepVolume(5.5,false,dist);
+        if(v>.004)noiseBurst(.07,v,650);}}});}
 
 // ---------- game state ----------
 const G={state:"menu",round:0,money:800,hp:100,maxhp:100,armor:0,kills:0,lossStreak:0,coins:0,
@@ -1684,7 +1748,10 @@ engine.runRenderLoop(()=>{const now=performance.now();const rawDt=(now-last)/100
   if(player.pos.y<=gh){player.pos.y=gh;player.vel.y=0;player.grounded=true;}
   collideXZ(player.pos,.48,player.pos.y);
   const hSpeed=Math.hypot(player.vel.x,player.vel.z);
-  if(player.grounded&&hSpeed>.5)player.bob+=dt*hSpeed*1.55;
+  if(player.grounded&&hSpeed>.5){player.bob+=dt*hSpeed*1.55;
+    const stepIdx=Math.floor(player.bob/Math.PI);
+    if(stepIdx!==prevBobStep){prevBobStep=stepIdx;
+      if(playing&&!sliding)noiseBurst(.08,cpStepVolume(hSpeed,player.crouch,0),player.crouch?500:800);}}
   const targetEye=sliding?CP_MOVE.slideEye:(player.crouch?1.08:1.62);
   player.eye+=(targetEye-player.eye)*Math.min(1,dt*11);
   const leanT=playing&&!sliding?cpLeanTarget(!!keys["KeyQ"],!!keys["KeyF"]):0;
@@ -1726,7 +1793,7 @@ engine.runRenderLoop(()=>{const now=performance.now();const rawDt=(now-last)/100
     p.m.rotation.x+=dt*9;
     if(p.m.position.y<.12){p.m.position.y=.12;p.vel.y*=-.42;p.vel.x*=.7;p.vel.z*=.7;}
     if(p.t<=0||(p.type==="molotov"&&p.m.position.y<=.16&&p.vel.y<0)){detonate(p);projectiles.splice(i,1);}}
-  lerpStage(dt);updateZones(dt);updateBomb(dt);updateDrones(dt);updateChest(dt);updateHostage(dt);updatePact(dt);
+  lerpStage(dt);updateWeather(dt);updateZones(dt);updateBomb(dt);updateDrones(dt);updateChest(dt);updateHostage(dt);updatePact(dt);
   updateFx(dt);
   for(let i=tracers.length-1;i>=0;i--){tracers[i].t-=dt;
     if(tracers[i].t<=0){tracers[i].m.dispose();tracers.splice(i,1);}}
