@@ -67,6 +67,14 @@ summary{cursor:pointer;font-weight:700;color:#fff}
 .mpbox button{background:#1a2742;color:#cfe3ff;border:1px solid #456;border-radius:10px;padding:10px 14px;font-size:14px;font-weight:700;cursor:pointer}
 #mpstatus{color:#7ee787;font-size:13px;font-weight:700;min-height:16px}
 #btnPause{left:16px;top:150px;width:54px;height:54px;font-size:22px;background:rgba(30,40,70,.55)}
+#btnScore{left:16px;top:216px;width:54px;height:54px;font-size:22px;background:rgba(30,40,70,.55)}
+#scoreboard{position:fixed;left:50%;top:12%;transform:translateX(-50%);z-index:55;display:none;background:rgba(8,14,26,.92);border:1px solid #ffd23f;border-radius:16px;color:#eaf2ff;padding:14px 18px;min-width:min(420px,88vw);box-shadow:0 12px 40px rgba(0,0,0,.5)}
+#scoreboard h3{margin:0 0 2px;text-align:center;color:#ffd23f}
+#scoreroom{text-align:center;color:#7ee787;font-size:13px;font-weight:700;margin-bottom:8px}
+.scorerow{display:flex;justify-content:space-between;gap:12px;padding:6px 8px;border-radius:8px;font-weight:700}
+.scorerow.me{background:rgba(255,210,63,.18);color:#ffd23f}
+.scorerow .sub{color:#9fc3ff;font-weight:400;font-size:13px}
+.scorehint{text-align:center;color:#8fa8c8;font-size:12px;margin-top:8px}
 .setrow{display:flex;align-items:center;gap:10px;margin:12px 2px;color:#eaf2ff;font-weight:700;font-size:15px}
 .setrow label{flex:0 0 168px;text-align:left}.setrow input[type=range]{flex:1;accent-color:#ffd23f;height:28px}
 .setrow .sv{flex:0 0 52px;text-align:right;color:#ffd23f}.setrow input[type=checkbox]{width:24px;height:24px;accent-color:#ffd23f}
@@ -93,6 +101,8 @@ summary{cursor:pointer;font-weight:700;color:#fff}
   <div id="ammo"><div id="weaponname">USP</div><span id="ammocount">12 / ∞</span></div>
 </div>
 
+<div id="scoreboard"><h3>🏆 Classifica PvP</h3><div id="scoreroom"></div><div id="scorerows"></div><div class="scorehint">Tab o 🏆 per chiudere · kill/death solo PvP, bot esclusi</div></div>
+
 <div id="touch">
   <div id="joy"><div id="joynub"></div></div>
   <button class="tbtn" id="btnFire">FUOCO</button>
@@ -111,6 +121,7 @@ summary{cursor:pointer;font-weight:700;color:#fff}
   <button class="tbtn" id="btnClay">🪤</button>
   <button class="tbtn" id="btnHook">🪝</button>
   <button class="tbtn" id="btnPause">⏸</button>
+  <button class="tbtn" id="btnScore">🏆</button>
 </div>
 
 <div class="panel" id="pausepanel" style="z-index:60;width:min(520px,94vw)">
@@ -167,7 +178,7 @@ summary{cursor:pointer;font-weight:700;color:#fff}
     <p><b>Armi:</b> USP gratis, Desert Eagle $700, Nova a pompa $1050 (8 pallini, forte da vicino), MP5 $1200, P90 $2350 (50 colpi), AK-47 $2700, RPG-7 $3200 (🚀 razzo vero con scia: esplode ad area, occhio a non spararti addosso), Lanciafiamme $2400 (🔥 cono di fuoco 13m: chi prende fuoco brucia 3s e spara più piano; occhio, il kamikaze si accende e scoppia), AWP $4750 (tasto destro / ADS per il mirino), Kevlar+elmo $1000, granata HE $300, flashbang $200, smoke $300 (blocca la vista dei nemici), molotov $400 (zona di fuoco), decoy $200 (📻 spara a vuoto: i nemici lo attaccano al posto tuo, il boss non ci casca), crio $350 (❄️ congela i nemici sul posto e lascia ghiaccio che rallenta). Tasti 1-9 e 0 per cambiare arma (sul telefono bottone 🔀), V coltello (kill $1500), G lancia la granata selezionata, X la cambia.</p>
     <p><b>Roguelike:</b> a fine round scegli 1 upgrade su 3 (danno, velocità, vita, ricarica, vampirismo, <b>drone familiare</b> 🛸 che ti orbita sopra la testa e spara da solo ai nemici in vista, fino a 3). Si impilano. <b>Sinergie 🔗:</b> coppie di upgrade sbloccano bonus extra (livello = il più basso dei due, max 3): 🌧️ Pioggia di piombo (danni+caricatori), 🔭 Cecchino nato (danni+critico), 🩸 Sanguisuga (vampirismo+vita), 🧱 Muro vivente (armatura+vita), 🌪️ Tempesta (velocità+ricarica), 🐝 Sciame (drone+caricatori). La carta del draft te le segnala in verde prima di scegliere. Alla morte guadagni Progresso Coins in base ai round superati.</p>
     <p><b>Siti A/B:</b> le zone segnate in arena sono i punti caldi: i nemici avanzano da lì e cercano coperture. I barili rossi esplodono.</p>
-    <p><b>Multiplayer:</b> scrivi nome e stanza (o apri il link invito di un amico): vi vedete come soldati animati con nome sopra la testa, puntini azzurri sul radar, e potete spararvi (PvP). I bot e i round restano personali: ognuno combatte la sua run nella stessa arena.</p>
+    <p><b>Multiplayer:</b> scrivi nome e stanza (o apri il link invito di un amico): vi vedete come soldati animati con nome sopra la testa, puntini azzurri sul radar, e potete spararvi (PvP). I bot e i round restano personali: ognuno combatte la sua run nella stessa arena. Premi <b>Tab</b> (o 🏆 su touch) per la <b>classifica PvP</b>: kill, death e K/D sincronizzati tra i giocatori della stanza, con vita, round e arma di ognuno.</p>
     <p><b>Elite ✨:</b> dal round 3, circa 1 nemico su 5 è un ELITE viola (punto viola sul radar) con un affisso: <b>corazzato</b> (+80% vita, grigio-blu), <b>veloce</b> (+45% velocità, strisce gialle), <b>vampirico</b> (si cura colpindoti, nucleo rosso) o <b>esplosivo</b> (barilotto rosso: uccidilo e allontanati, esplode dopo ~0,6s). Elite = reward doppia.</p>
     <p><b>Scrigno 🎁:</b> ogni round c'è 1 scrigno luminoso (punto oro sul radar): avvicinati e premi <b>E</b> (o 🧨) per aprirlo — soldi, vita piena, granata gratis o un upgrade extra. Vale 1 volta per round, anche durante la buy.</p>
     <p><b>Ostaggio 🙋:</b> ogni 3 round (dal 3) un civile in arancione aspetta a mani in alto vicino ad A o B (punto bianco sul radar): avvicinati e premi <b>E</b> (o 🧨) per liberarlo, poi scortalo fino all'anello verde a sud (punto verde sul radar): <b>+$800</b> e +30 vita. Se finisci il round prima, niente ricompensa ma nessuna penalità.</p>
@@ -203,7 +214,7 @@ summary{cursor:pointer;font-weight:700;color:#fff}
     <p><b>Jetpack 🚀:</b> nel buy costa <b>$2000</b> e resta tuo per tutta la run. Salta e <b>tieni premuto Spazio</b> (sul telefono tieni premuto ⬆) per volare: le fiamme ti spingono in alto e in aria ti muovi meglio, perfetto per salire sui tetti, scavalcare le coperture e piombare sui nemici. Il <b>carburante</b> (🚀 in HUD) dura ~3 secondi di spinta piena e si ricarica da solo a terra (piano anche in aria, dopo una breve pausa); a una certa altezza il motore taglia, e se finisce il carburante in alto… cadi. Atterraggi duri = nuvola di polvere, niente danni, ma sei scoperto: occhio ai cecchini, in volo sei un bersaglio facile.</p>
     <p><b>Granata Crio ❄️:</b> nel buy costa <b>$350</b> (G per lanciarla, X per cambiarla). Esplode in una nuvola gelata: i nemici nel raggio restano <b>congelati sul posto</b> fino a ~2,6 secondi (il boss molto meno, è grosso) — non si muovono e non sparano, è il momento per le headshot. Poi restano <b>rallentati</b> per qualche secondo, e a terra rimane una <b>zona di ghiaccio con cristalli</b> per 5 secondi: chi ci sta dentro (nemici o tu!) si muove a meno di metà velocità. Occhio a non congelarti da solo, e al kamikaze: congelato non esplode finché non si scongela.</p>
     <p><b>Fucile Tesla ⚡:</b> nel buy costa <b>$2600</b> (si seleziona ciclando le armi con <b>🔀</b> sul telefono, i tasti numerici sono finiti): spara un <b>fulmine vero</b> che colpisce il nemico mirato entro 26 metri e poi <b>salta da solo</b> al nemico più vicino, fino a <b>5 nemici</b> in catena — ogni salto fa un po' meno danno, ma tutti restano <b>storditi</b> quasi mezzo secondo (il boss molto meno) con scintille azzurre addosso. Le coperture bloccano il primo fulmine e anche i salti: se i nemici sono sparpagliati o dietro i muri, la catena si spezza. Perfetto contro rusher in gruppo, kamikaze (stordito = miccia ferma) e Fantasma (lo stordimento lo rivela). 8 cariche, poi ricarica.</p>
-    <p><b>Motore:</b> Babylon.js, modelli e animazioni procedurali, ombre dinamiche. Versione 50 del remake.</p>
+    <p><b>Motore:</b> Babylon.js, modelli e animazioni procedurali, ombre dinamiche. Versione 51 del remake.</p>
   </details>
 </div>
 
@@ -854,6 +865,13 @@ function cpJetFuel(fuel,dt,thrusting,grounded,delayT){let f=Math.max(0,Math.min(
   return Math.max(0,Math.min(CP_JET.fuelMax,f));}
 function cpJetVy(vy,dt){return Math.min(CP_JET.maxRise,(vy||0)+CP_JET.thrust*Math.max(0,dt||0));}
 function cpJetHud(fuel){return Math.max(0,Math.min(100,Math.round((fuel||0)/CP_JET.fuelMax*100)));}
+// ---------- classifica PvP multiplayer v51 ----------
+function cpPvpClean(n){n=Math.floor(Number(n));return isFinite(n)&&n>0?Math.min(n,9999):0;}
+function cpPvpKd(k,d){k=cpPvpClean(k);d=cpPvpClean(d);return d===0?k:Math.round(k/d*100)/100;}
+function cpScoreboardRows(self,remotes){const rows=[{name:self.name,k:cpPvpClean(self.k),d:cpPvpClean(self.d),hp:self.hp,round:self.round||0,weapon:self.weapon||"",me:true}];
+  (remotes||[]).forEach(r=>rows.push({name:r.name,k:cpPvpClean(r.k),d:cpPvpClean(r.d),hp:r.hp,round:r.round||0,weapon:r.weapon||"",me:false}));
+  return rows.sort((a,b)=>b.k-a.k||a.d-b.d||String(a.name).localeCompare(String(b.name)));}
+function cpScoreboardText(row,rank){return (rank===0&&row.k>0?"👑 ":"")+(rank+1)+". "+row.name+" — ⚔️ "+row.k+" · 💀 "+row.d+" · K/D "+cpPvpKd(row.k,row.d);}
 /*ENDPURE*/
 if(typeof module!=="undefined"&&module.exports){module.exports={CP_WEAPONS,CP_UPGRADES,cpKillReward,cpRoundBonus,cpDamage,cpEnemyCount,cpEnemyHp,cpCoins,cpDraftPick,cpEnemyHitScale,cpDamageAngle,CP_ENEMY_TYPES,cpEnemyType,cpShieldDamage,CP_KNIFE,cpPellets,cpFalloff,cpKnifeDamage,CP_BOMB,CP_SITES,cpInSite,cpBombBeep,CP_BOSS,cpBossPhase,cpSlamDamage,CP_BOSS2,cpBossKind,cpBarrageDamage,cpBarrageHit,cpVentDamage,CP_DRONE,cpDroneCount,cpDroneDamage,cpDroneInterval,CP_ELITE,cpEliteAffix,cpEliteHp,cpEliteSpeed,cpEliteReward,cpVampHeal,cpExplosiveDamage,CP_CHEST,cpChestReward,CP_STAGES,cpStageForRound,CP_HOSTAGE,cpHostageRound,cpHostageState,CP_PERF,cpPerfScale,cpPerfNextTier,cpParticleCount,cpPerfStartTier,CP_MOVE,cpSlideCanStart,cpSlideSpeedAt,cpLeanTarget,CP_PACT,CP_PACTS,cpPactRound,cpPactOffer,cpPactTotals,CP_SYNERGIES,cpSynergyLevel,cpSynergyTotals,cpSynergyGain,CP_RECOIL,CP_PEN,CP_SURFACE,cpRecoilAt,cpBurstSpread,cpSurfaceOf,cpWallbangFactor,cpWallbangDamage,CP_TACTICS,cpEnemyMag,cpEnemyReload,cpRollCan,cpCrouchWant,CP_FX,cpFxForTier,CP_IMPACT,cpImpactKind,cpImpactFx,CP_WEATHER,cpWeatherForStage,cpWeatherRate,cpLightningDelay,cpStepVolume,CP_ENADE,cpEnemyNadeCan,cpEnemyNadeType,cpEnemyNadeCount,cpEnemyNadeDamage,cpEnemyNadeFlight,cpFlashStrength,CP_MEDIC,cpMedicHealRate,cpMedicPick,cpMedicCanHeal,CP_CONTRACTS,cpContractDef,cpContractPool,cpContractNeed,cpContractReward,cpContractPick,cpContractNew,cpContractApply,cpContractStreakBonus,cpContractText,CP_ROCKET,cpRocketDamage,cpRocketSelfDamage,cpWeaponOrder,cpNextWeapon,CP_FLAME,cpFlameDamage,cpFlameInCone,cpBurnDamage,CP_FALCO,cpFalcoCount,cpFalcoRadial,cpFalcoCrashDamage,cpFalcoCrashEnemyDamage,cpEnemyCenterY,CP_HOOK,cpHookCanFire,cpHookTargetOk,cpHookVelocity,cpHookArrived,cpHookRelease,CP_MUTATORS,CP_MUT_NEUTRAL,cpMutatorFull,cpMutatorForRound,cpMutatorText,cpMutatorHp,cpMutatorSpeed,cpMutatorReward,cpMutatorJump,CP_BOLT,cpBoltDamage,cpBoltBleed,cpBoltZone,cpBoltDrop,CP_SETTINGS,cpClampSetting,cpSettingsClean,cpLookDelta,cpBaseFov,cpCanPause,CP_JET,cpJetCanUse,cpJetFuel,cpJetVy,cpJetHud,CP_CRYO,cpCryoFreeze,cpCryoDamage,cpCryoSlowMul,CP_GHOST,cpGhostCount,cpGhostAlpha,cpGhostSpeedMul,cpGhostRadar};}
 </script>
@@ -3379,7 +3397,7 @@ $("setInvert").addEventListener("change",e=>{SET.invert=e.target.checked;saveSet
 
 // ---------- input ----------
 const keys={};let mouseDown=false,isTouch=false;
-addEventListener("keydown",e=>{if(e.code==="KeyP"||e.code==="Escape"){togglePause();return;}if(PAUSED)return;keys[e.code]=true;
+addEventListener("keydown",e=>{if(e.code==="Tab"){e.preventDefault();toggleScoreboard();return;}if(e.code==="KeyP"||e.code==="Escape"){togglePause();return;}if(PAUSED)return;keys[e.code]=true;
   if(e.code==="KeyB"&&G.state==="buy"){$("buypanel").style.display=$("buypanel").style.display==="block"?"none":"block";renderShop();}
   if(e.code==="Enter"&&G.state==="buy")startFight();
   if(e.code==="KeyR")reload();if(e.code==="KeyG")throwGrenade();if(e.code==="KeyX")cycleGrenade();
@@ -3430,6 +3448,7 @@ function bindTouch(){isTouch=true;
   $("btnJump").addEventListener("touchend",()=>keys["Space"]=false);
   $("btnJump").addEventListener("touchcancel",()=>keys["Space"]=false);
   $("btnPause").addEventListener("touchstart",e=>{e.preventDefault();openPause(false);},{passive:false});
+  $("btnScore").addEventListener("touchstart",e=>{e.preventDefault();toggleScoreboard();},{passive:false});
   $("btnReload").addEventListener("touchstart",e=>{e.preventDefault();reload();},{passive:false});
   $("btnUse").addEventListener("touchstart",e=>{e.preventDefault();throwGrenade();},{passive:false});
   $("btnKnife").addEventListener("touchstart",e=>{e.preventDefault();knifeAttack();},{passive:false});
@@ -3730,7 +3749,7 @@ function updateEnemy(e,dt){const sol=e.sol;
 
 
 // ---------- multiplayer MQTT (presenza + PvP, bot personali) ----------
-const MP={id:Math.random().toString(36).slice(2,10),client:null,room:"",name:"Soldato",remotes:{},fire:0,pubT:0,connected:false};
+const MP={id:Math.random().toString(36).slice(2,10),client:null,room:"",name:"Soldato",remotes:{},fire:0,pubT:0,connected:false,pvpKills:0,pvpDeaths:0,deadCounted:false,scoreOpen:false};
 (function mpPrefill(){const q=new URLSearchParams(location.search);
   $("mpname").value=cpNameClean(q.get("name")||localStorage.getItem("cp-name")||"")==="Soldato"?"":cpNameClean(q.get("name")||localStorage.getItem("cp-name")||"");
   $("mproom").value=cpRoomSlug(q.get("room")||localStorage.getItem("cp-room")||"progresso");
@@ -3750,7 +3769,7 @@ function mpNameTag(name){const t=new BABYLON.DynamicTexture("tag"+name,{width:25
   pl.material=m;pl.billboardMode=BABYLON.Mesh.BILLBOARDMODE_ALL;pl.isPickable=false;pl.position.y=2.3;return pl;}
 function mpEnsureRemote(id,name){let r=MP.remotes[id];if(r)return r;
   const sol=makeSoldier("friend",false,"grunt");
-  r={id,name:name||"Soldato",sol,target:new BABYLON.Vector3(0,0,20),yaw:0,hp:100,last:performance.now(),fire:-1,speed:0,dead:false,crouch:false};
+  r={id,name:name||"Soldato",sol,target:new BABYLON.Vector3(0,0,20),yaw:0,hp:100,last:performance.now(),fire:-1,speed:0,dead:false,crouch:false,pk:0,pd:0,round:0,weapon:""};
   sol.meshes.forEach(m=>{m.metadata={remote:r,zone:m.name==="head"||m.name==="lens"?"head":(m.name==="thigh"||m.name==="shin"||m.name==="boot"?"leg":"body")};});
   const tag=mpNameTag(r.name);tag.parent=sol.root;
   sol.root.position.copyFrom(r.target);
@@ -3759,7 +3778,7 @@ function mpOnState(o){if(!o||o.id===MP.id||typeof o.x!=="number")return;
   const r=mpEnsureRemote(o.id,cpNameClean(o.name));const now=performance.now();
   const dtm=Math.max(.05,(now-r.last)/1000);r.last=now;
   r.speed=Math.min(9,Math.hypot(o.x-r.target.x,o.z-r.target.z)/dtm);
-  r.target.set(o.x,o.y||0,o.z);r.yaw=o.yaw||0;r.crouch=!!o.crouch;r.lean=typeof o.lean==="number"?o.lean:0;r.slide=!!o.slide;
+  r.target.set(o.x,o.y||0,o.z);r.yaw=o.yaw||0;r.pk=cpPvpClean(o.pk);r.pd=cpPvpClean(o.pd);r.round=o.round|0;r.weapon=typeof o.weapon==="string"?o.weapon:"";if(MP.scoreOpen)renderScoreboard();r.crouch=!!o.crouch;r.lean=typeof o.lean==="number"?o.lean:0;r.slide=!!o.slide;
   const wasDead=r.dead;r.hp=(typeof o.hp==="number"?o.hp:100);r.dead=r.hp<=0;
   if(r.dead&&!wasDead){r.sol.anim.dead=.001;feed("💀 "+r.name+" è caduto");}
   if(!r.dead&&wasDead){r.sol.anim.dead=0;r.sol.anim.rag=null;r.sol.root.rotation.set(0,0,0);r.sol.root.position.copyFrom(r.target);feed("♻️ "+r.name+" è tornato in arena");}
@@ -3779,18 +3798,24 @@ function mpHit(r,dmg,zone,point){if(r.hp<=0)return;
   if(MP.client&&MP.connected)MP.client.publish(cpMpTopic(MP.room,"hit",r.id),
     JSON.stringify({from:MP.id,fromName:MP.name,dmg:dmg,zone:zone,weapon:G.weapon,x:player.pos.x,z:player.pos.z}));
   feed((zone==="knife"?"🔪 Hai colpito ":zone==="head"?"🎯 Headshot su ":"💥 Hai colpito ")+r.name+" (-"+dmg+")");}
-function mpOnHit(o){if(!o||o.from===MP.id||typeof o.dmg!=="number")return;
+function mpOnHit(o){if(!o||o.from===MP.id)return;
+  if(o.credit){MP.pvpKills++;feed("⚔️ Kill PvP su "+cpNameClean(o.fromName)+" ("+MP.pvpKills+" totali)");if(MP.scoreOpen)renderScoreboard();return;}
+  if(typeof o.dmg!=="number")return;
   if(PAUSED||(G.state!=="fight"&&G.state!=="buy"))return;
   feed("🩸 "+cpNameClean(o.fromName)+" ti ha colpito (-"+o.dmg+")");
   hurtPlayer(o.dmg,new BABYLON.Vector3(o.x||0,0,o.z||0));
-  if(G.hp<=0)feed("💀 "+cpNameClean(o.fromName)+" ti ha eliminato");}
+  if(G.hp<=0&&!MP.deadCounted){MP.deadCounted=true;MP.pvpDeaths++;
+    feed("💀 "+cpNameClean(o.fromName)+" ti ha eliminato");
+    if(MP.client&&MP.connected)MP.client.publish(cpMpTopic(MP.room,"hit",o.from),
+      JSON.stringify({from:MP.id,fromName:MP.name,credit:true}));
+    if(MP.scoreOpen)renderScoreboard();}}
 function mpConnect(){MP.name=cpNameClean($("mpname").value);const room=cpRoomSlug($("mproom").value);
   try{localStorage.setItem("cp-name",MP.name);localStorage.setItem("cp-room",room);}catch(e){}
   if(typeof mqtt==="undefined"){mpStatus("⚠️ Multiplayer non disponibile (libreria MQTT non caricata) — gioco singolo ok");return;}
   if(MP.client&&MP.room===room){if(MP.connected)mpStatus("👥 Connesso alla stanza «"+room+"» come "+MP.name);return;}
   Object.values(MP.remotes).forEach(r=>r.sol.root.dispose());MP.remotes={};
   if(MP.client)try{MP.client.end(true);}catch(e){}
-  MP.room=room;MP.connected=false;mpStatus("👥 Connessione alla stanza «"+room+"»…");
+  MP.room=room;MP.connected=false;MP.pvpKills=0;MP.pvpDeaths=0;MP.deadCounted=false;mpStatus("👥 Connessione alla stanza «"+room+"»…");
   const c=mqtt.connect("wss://broker.hivemq.com:8884/mqtt",{clientId:"cp-"+MP.id,keepalive:30,reconnectPeriod:3000,connectTimeout:8000});
   MP.client=c;
   c.on("connect",()=>{MP.connected=true;
@@ -3801,7 +3826,7 @@ function mpConnect(){MP.name=cpNameClean($("mpname").value);const room=cpRoomSlu
     if(topic.indexOf("/hit/")>=0)mpOnHit(o);else mpOnState(o);});
   c.on("offline",()=>{MP.connected=false;mpStatus("⚠️ Multiplayer offline — riprovo da solo, il gioco continua");});
   c.on("error",()=>{MP.connected=false;});}
-function mpTick(dt){const now=performance.now();
+function mpTick(dt){const now=performance.now();if(G.hp>0)MP.deadCounted=false;
   Object.values(MP.remotes).forEach(r=>{
     if(now-r.last>5000){feed("👋 "+r.name+" ha lasciato l'arena");r.sol.root.dispose();delete MP.remotes[r.id];return;}
     const k=Math.min(1,dt*10);
@@ -3819,7 +3844,14 @@ function mpTick(dt){const now=performance.now();
   MP.client.publish(cpMpTopic(MP.room,"state",MP.id),JSON.stringify({
     id:MP.id,name:MP.name,x:+player.pos.x.toFixed(2),y:+player.pos.y.toFixed(2),z:+player.pos.z.toFixed(2),
     yaw:+player.yaw.toFixed(3),pitch:+player.pitch.toFixed(3),hp:Math.ceil(G.hp),
-    weapon:G.weapon,state:G.state,crouch:player.crouch,lean:+player.lean.toFixed(3),slide:player.slideT>0,fire:MP.fire}));}
+    weapon:G.weapon,state:G.state,crouch:player.crouch,lean:+player.lean.toFixed(3),slide:player.slideT>0,fire:MP.fire,pk:MP.pvpKills,pd:MP.pvpDeaths,round:G.round}));}
+
+function renderScoreboard(){const rows=cpScoreboardRows(
+    {name:MP.name,k:MP.pvpKills,d:MP.pvpDeaths,hp:Math.ceil(G.hp),round:G.round,weapon:G.weapon},
+    Object.values(MP.remotes).map(r=>({name:r.name,k:r.pk,d:r.pd,hp:Math.ceil(r.hp),round:r.round,weapon:r.weapon})));
+  $("scoreroom").textContent=MP.connected?"Stanza «"+MP.room+"» · "+rows.length+" giocatori":(MP.room?"Stanza «"+MP.room+"» (offline)":"Non sei in una stanza: entra dal menu");
+  $("scorerows").innerHTML=rows.map((row,i)=>'<div class="scorerow'+(row.me?" me":"")+'"><span>'+cpScoreboardText(row,i)+(row.me?" (tu)":"")+'</span><span class="sub">'+(row.hp>0?"❤️ "+row.hp:"💀")+(row.round?" · round "+row.round:"")+(CP_WEAPONS[row.weapon]?" · "+CP_WEAPONS[row.weapon].name:"")+"</span></div>").join("");}
+function toggleScoreboard(){MP.scoreOpen=!MP.scoreOpen;$("scoreboard").style.display=MP.scoreOpen?"block":"none";if(MP.scoreOpen)renderScoreboard();}
 
 // ---------- radar ----------
 function drawRadar(){const c=$("radar").getContext("2d");c.clearRect(0,0,104,104);
