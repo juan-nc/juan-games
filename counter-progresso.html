@@ -174,7 +174,8 @@ summary{cursor:pointer;font-weight:700;color:#fff}
     <p><b>Coperture distruttibili 📦🧱:</b> le <b>casse di legno</b> e i <b>muretti di cemento</b> hanno punti vita: a furia di colpi si scuriscono, si inclinano e alla fine <b>crollano in detriti</b>, aprendo la linea di tiro (la cassa impilata sopra cade a terra). Le esplosioni — HE, RPG, barili, kamikaze — le spazzano via in fretta, il coltello le scheggia da vicino. I muretti reggono molto più delle casse. A ogni round l'arena torna intera. Se un nemico si nasconde dietro una cassa, non devi più girarci intorno: <b>distruggila</b>.</p>
     <p><b>Rampino 🪝:</b> premi <b>Z</b> (o 🪝 su touch) mirando un <b>muro, un tetto, una cassa o un'auto entro 34 metri</b>: il gancio si pianta con una corda arancio e ti <b>tira in volo</b> verso quel punto — sali sui tetti bassi e sulle casse impilate, scavalca le coperture, piomba addosso ai nemici o scappa dal boss. Mentre voli puoi sparare; premi <b>Spazio</b> (o di nuovo Z) per <b>staccarti con un boost</b> in avanti e in alto, atterrando dove vuoi tu. Ricarica <b>4,5 secondi</b> (l'icona 🪝 in HUD dice quando è pronto); se miri il cielo o troppo vicino, il gancio va a vuoto e riprovi quasi subito. Attenzione: in aria sei un bersaglio facile per cecchini e Falco.</p>
     <p><b>Mutatori 🌀:</b> dal <b>round 2</b> ogni round ha una <b>regola speciale</b> scritta in alto in azzurro (e annunciata nel feed), mai uguale due round di fila: 🌙 gravità lunare, ⚡ nemici velocissimi ma fragili, 🧱 corazzati lenti e duri, 🤑 kill pagate quasi il doppio, 💎 nemici di vetro che picchiano forte, 🏃 maratona (sei velocissimo), 🧛 sete di sangue (+vita a kill), 💥 cannone di vetro (danni enormi, fragilità vera). Sul boss gli effetti su vita/velocità valgono metà. Adatta armi e posizione al mutatore: è lì apposta.</p>
-    <p><b>Motore:</b> Babylon.js, modelli e animazioni procedurali, ombre dinamiche. Versione 42 del remake.</p>
+    <p><b>Drop 🎁:</b> i nemici uccisi lasciano spesso qualcosa <b>a terra</b> dove cadono (anello luminoso + punto colorato sul radar): <b>🩹 medkit</b> (+vita, il medico lo lascia quasi sempre), <b>🛡️ piastra</b> (+armatura, dallo scudato), <b>💣 granata</b> casuale, <b>💰 bottino</b> in soldi, <b>💉 adrenalina</b> (+35% velocità per 8s, dai rusher). <b>Passaci sopra</b> per raccoglierlo — niente tasti, anche sul telefono. Il boss lascia <b>sempre</b> un drop, gli elite spesso. Spariscono dopo 25 secondi (lampeggiano prima): se sei a vita piena il medkit resta lì ad aspettarti invece di sprecarsi. Vale la pena deviare sotto il fuoco? A volte sì.</p>
+    <p><b>Motore:</b> Babylon.js, modelli e animazioni procedurali, ombre dinamiche. Versione 43 del remake.</p>
   </details>
 </div>
 
@@ -737,6 +738,29 @@ function cpMutatorHp(base,m,boss){const f=cpMutatorFull(m).enemyHp;return Math.r
 function cpMutatorSpeed(base,m,boss){const f=cpMutatorFull(m).enemySpeed;return base*(boss?1+(f-1)*.5:f);}
 function cpMutatorReward(base,m){return Math.round(base*cpMutatorFull(m).reward);}
 function cpMutatorJump(m){return cpMutatorFull(m).gravity<1?7.4:6.4;}
+const CP_DROPS={life:25,maxActive:8,pickupDist:1.8,armDelay:.3,adrenTime:8,adrenSpeed:1.35,
+ defs:{medkit:{ico:"🩹",name:"Medkit",color:"#2eff7a",rgb:[.18,1,.48],weight:30},
+ armor:{ico:"🛡️",name:"Piastra armatura",color:"#4da3ff",rgb:[.3,.64,1],weight:22},
+ grenade:{ico:"💣",name:"Granata",color:"#ffb020",rgb:[1,.69,.13],weight:18},
+ money:{ico:"💰",name:"Bottino",color:"#ffd23f",rgb:[1,.82,.25],weight:18},
+ adrenaline:{ico:"💉",name:"Adrenalina",color:"#ff7a1a",rgb:[1,.48,.1],weight:12}}};
+function cpDropChance(kind,boss,affix){if(boss)return 1;if(affix)return .55;
+ if(kind==="medic")return .5;if(kind==="falco")return .5;if(kind==="shield")return .4;
+ if(kind==="kamikaze")return .12;return .28;}
+function cpDropPick(rng,kind,boss){if(boss)return rng()<.5?"medkit":"money";
+ const w={};let tot=0;for(const k in CP_DROPS.defs){w[k]=CP_DROPS.defs[k].weight;}
+ if(kind==="medic")w.medkit*=3;if(kind==="shield")w.armor*=3;
+ if(kind==="sniper")w.money*=2;if(kind==="rusher")w.adrenaline*=2.5;
+ for(const k in w)tot+=w[k];let r=rng()*tot;
+ for(const k in w){r-=w[k];if(r<=0)return k;}return "medkit";}
+function cpDropAmount(type,round){round=Math.max(1,round||1);
+ if(type==="medkit")return Math.min(55,30+round*2);
+ if(type==="armor")return Math.min(80,40+round*3);
+ if(type==="money")return 200+round*25;
+ if(type==="adrenaline")return CP_DROPS.adrenTime;return 1;}
+function cpDropCanPickup(state,dist,age){return (state==="fight"||state==="buy")&&dist<=CP_DROPS.pickupDist&&(age||0)>=CP_DROPS.armDelay;}
+function cpDropExpired(age){return (age||0)>=CP_DROPS.life;}
+function cpAdrenSpeed(tLeft){return (tLeft||0)>0?CP_DROPS.adrenSpeed:1;}
 /*ENDPURE*/
 if(typeof module!=="undefined"&&module.exports){module.exports={CP_WEAPONS,CP_UPGRADES,cpKillReward,cpRoundBonus,cpDamage,cpEnemyCount,cpEnemyHp,cpCoins,cpDraftPick,cpEnemyHitScale,cpDamageAngle,CP_ENEMY_TYPES,cpEnemyType,cpShieldDamage,CP_KNIFE,cpPellets,cpFalloff,cpKnifeDamage,CP_BOMB,CP_SITES,cpInSite,cpBombBeep,CP_BOSS,cpBossPhase,cpSlamDamage,CP_DRONE,cpDroneCount,cpDroneDamage,cpDroneInterval,CP_ELITE,cpEliteAffix,cpEliteHp,cpEliteSpeed,cpEliteReward,cpVampHeal,cpExplosiveDamage,CP_CHEST,cpChestReward,CP_STAGES,cpStageForRound,CP_HOSTAGE,cpHostageRound,cpHostageState,CP_PERF,cpPerfScale,cpPerfNextTier,cpParticleCount,cpPerfStartTier,CP_MOVE,cpSlideCanStart,cpSlideSpeedAt,cpLeanTarget,CP_PACT,CP_PACTS,cpPactRound,cpPactOffer,cpPactTotals,CP_SYNERGIES,cpSynergyLevel,cpSynergyTotals,cpSynergyGain,CP_RECOIL,CP_PEN,CP_SURFACE,cpRecoilAt,cpBurstSpread,cpSurfaceOf,cpWallbangFactor,cpWallbangDamage,CP_TACTICS,cpEnemyMag,cpEnemyReload,cpRollCan,cpCrouchWant,CP_FX,cpFxForTier,CP_IMPACT,cpImpactKind,cpImpactFx,CP_WEATHER,cpWeatherForStage,cpWeatherRate,cpLightningDelay,cpStepVolume,CP_ENADE,cpEnemyNadeCan,cpEnemyNadeType,cpEnemyNadeCount,cpEnemyNadeDamage,cpEnemyNadeFlight,cpFlashStrength,CP_MEDIC,cpMedicHealRate,cpMedicPick,cpMedicCanHeal,CP_CONTRACTS,cpContractDef,cpContractPool,cpContractNeed,cpContractReward,cpContractPick,cpContractNew,cpContractApply,cpContractStreakBonus,cpContractText,CP_ROCKET,cpRocketDamage,cpRocketSelfDamage,cpWeaponOrder,cpNextWeapon,CP_FLAME,cpFlameDamage,cpFlameInCone,cpBurnDamage,CP_FALCO,cpFalcoCount,cpFalcoRadial,cpFalcoCrashDamage,cpFalcoCrashEnemyDamage,cpEnemyCenterY,CP_HOOK,cpHookCanFire,cpHookTargetOk,cpHookVelocity,cpHookArrived,cpHookRelease,CP_MUTATORS,CP_MUT_NEUTRAL,cpMutatorFull,cpMutatorForRound,cpMutatorText,cpMutatorHp,cpMutatorSpeed,cpMutatorReward,cpMutatorJump};}
 </script>
@@ -1375,7 +1399,7 @@ function renderMetaShop(){
       grid.appendChild(b);});});}
 renderMetaShop();
 const player={pos:new BABYLON.Vector3(0,0,26),vel:new BABYLON.Vector3(),yaw:0,pitch:0,
-  grounded:true,crouch:false,eye:1.62,bob:0,lastShot:0,burst:0,lastBurstT:0,bloom:0,reloading:0,ads:false,switchT:0,slideT:0,slideCd:0,slideDir:new BABYLON.Vector3(0,0,-1),lean:0,dustT:0};
+  grounded:true,crouch:false,eye:1.62,bob:0,lastShot:0,burst:0,lastBurstT:0,bloom:0,reloading:0,ads:false,switchT:0,slideT:0,slideCd:0,slideDir:new BABYLON.Vector3(0,0,-1),lean:0,dustT:0,adrenT:0};
 function up(id){return G.upgrades[id]||0;}
 function syn(){return cpSynergyTotals(G.upgrades);}
 function magSize(w){return cpAttachMag(w,G.attach,up("mag"));}
@@ -1394,7 +1418,7 @@ function updateHUD(){$("hp").textContent="❤️ "+Math.max(0,Math.ceil(G.hp));
   $("money").textContent="$"+G.money;
   $("roundinfo").textContent="· Round "+G.round+(G.state==="fight"?" · 👹 "+G.enemies.filter(e=>e.hp>0).length+" nemici":"");
   const gTot=Object.values(G.grenades).reduce((a,b)=>a+b,0);
-  $("weaponname").textContent=CP_WEAPONS[G.weapon].name+(cpAttachIcons(G.attach)?" "+cpAttachIcons(G.attach):"")+(up("drone")?" · 🛸×"+cpDroneCount(up("drone")):"")+(syn().active.length?" · 🔗"+syn().active.map(x=>x.ico+x.level).join(""):"")+(typeof ALLY!=="undefined"&&ALLY.sol?(ALLY.hp>0?" · 🤝"+Math.ceil(ALLY.hp):" · 🤝💀"):"")+(typeof TURRET!=="undefined"?(TURRET.carry>0?" · 🗼×"+TURRET.carry+" (T)":"")+(TURRET.root&&TURRET.hp>0?" · 🗼"+Math.ceil(TURRET.hp):""):"")+(typeof CLAY!=="undefined"?(CLAY.carry>0?" · 🪤×"+CLAY.carry+" (H)":"")+(CLAY.mines.length?" · 🪤"+CLAY.mines.length+" piazzate":""):"")+(gTot>0?" · "+CP_GRENADES[G.grenadeSel].ico+CP_GRENADES[G.grenadeSel].name+" ×"+G.grenades[G.grenadeSel]+" (G/X)":"")+(typeof HOOK!=="undefined"?(HOOK.active?" · 🪝 VOLI!":HOOK.cd>0?" · 🪝 "+Math.ceil(HOOK.cd)+"s":" · 🪝 Z"):"");
+  $("weaponname").textContent=CP_WEAPONS[G.weapon].name+(cpAttachIcons(G.attach)?" "+cpAttachIcons(G.attach):"")+(up("drone")?" · 🛸×"+cpDroneCount(up("drone")):"")+(syn().active.length?" · 🔗"+syn().active.map(x=>x.ico+x.level).join(""):"")+(typeof ALLY!=="undefined"&&ALLY.sol?(ALLY.hp>0?" · 🤝"+Math.ceil(ALLY.hp):" · 🤝💀"):"")+(typeof TURRET!=="undefined"?(TURRET.carry>0?" · 🗼×"+TURRET.carry+" (T)":"")+(TURRET.root&&TURRET.hp>0?" · 🗼"+Math.ceil(TURRET.hp):""):"")+(typeof CLAY!=="undefined"?(CLAY.carry>0?" · 🪤×"+CLAY.carry+" (H)":"")+(CLAY.mines.length?" · 🪤"+CLAY.mines.length+" piazzate":""):"")+(gTot>0?" · "+CP_GRENADES[G.grenadeSel].ico+CP_GRENADES[G.grenadeSel].name+" ×"+G.grenades[G.grenadeSel]+" (G/X)":"")+(player.adrenT>0?" · 💉"+Math.ceil(player.adrenT)+"s":"")+(typeof HOOK!=="undefined"?(HOOK.active?" · 🪝 VOLI!":HOOK.cd>0?" · 🪝 "+Math.ceil(HOOK.cd)+"s":" · 🪝 Z"):"");
   $("btnUse").textContent=gTot>0?CP_GRENADES[G.grenadeSel].ico:"💣";
   $("ammocount").textContent=(G.ammo[G.weapon]??magSize(G.weapon))+" / ∞";}
 // ---------- contratti v30: chip HUD, premio immediato, streak ----------
@@ -1706,7 +1730,7 @@ function damageEnemy(e,dmg,zone,point,quiet,source){if(e.hp<=0)return;
     const eliteTxt=e.affix?"ELITE "+e.affix+" eliminato ":"";
     feed((e.kind==="kamikaze"&&zone==="head"?"💣 Kamikaze disinnescato! ":zone==="knife"?"🔪 COLTELLATA ":zone==="head"?"🎯 HEADSHOT ":T.ico+" "+T.name+" eliminato ")+eliteTxt+"+$"+reward);SFX.kill();
     contractEvent({type:"kill",zone:zone,kind:e.kind,affix:e.affix,boss:!!e.boss,dist:BABYLON.Vector3.Distance(player.pos,e.sol.root.position),slide:player.slideT>0,t:G.time,source:source||"player"});
-    streakKill(source);
+    streakKill(source);maybeDrop(e);
     if(up("vamp"))G.hp=Math.min(G.maxhp,G.hp+3*up("vamp")+syn().vampHeal);
     burst(e.sol.root.position.add(new BABYLON.Vector3(0,cpEnemyCenterY(e.kind,e.sol.scale),0)),[1,.6,.2],26,3.4,.7,.22);
     if(e.kind==="falco")feed("🦅 Falco abbattuto: precipita, allontanati dal punto di caduta!");
@@ -1730,6 +1754,69 @@ function damageEnemy(e,dmg,zone,point,quiet,source){if(e.hp<=0)return;
     if(e.boss){$("bossbar").style.display="none";feed("👹 BOSS ELIMINATO +$1000");G.money+=1000;}
     updateHUD();checkRoundEnd();}}
 
+
+// ---------- drop dai nemici v43 ----------
+const DROPS=[];
+function clearDrops(){DROPS.forEach(d=>d.root.dispose());DROPS.length=0;}
+function dropBox(parent,w,h,d,x,y,z,m){const q=BABYLON.MeshBuilder.CreateBox("droppart",{width:w,height:h,depth:d},scene);
+  q.parent=parent;q.position.set(x,y,z);q.material=m;q.isPickable=false;return q;}
+function spawnDrop(type,x,z){while(DROPS.length>=CP_DROPS.maxActive){DROPS[0].root.dispose();DROPS.shift();}
+  const def=CP_DROPS.defs[type],root=new BABYLON.TransformNode("drop",scene);
+  const gy=groundHeight({x:x,z:z});root.position.set(x,gy,z);
+  const ring=BABYLON.MeshBuilder.CreateTorus("dropring",{diameter:1.15,thickness:.055,tessellation:28},scene);
+  ring.parent=root;ring.position.y=.07;ring.rotation.x=Math.PI/2;ring.isPickable=false;
+  ring.material=mat("dropRing_"+type,def.rgb[0],def.rgb[1],def.rgb[2],{emissive:def.rgb});
+  const item=new BABYLON.TransformNode("dropitem",scene);item.parent=root;item.position.y=.58;
+  const glow=mat("dropGlow_"+type,def.rgb[0],def.rgb[1],def.rgb[2],{emissive:def.rgb});
+  if(type==="medkit"){const white=mat("dropWhite",.92,.94,.96),red=mat("dropRed",.85,.12,.12,{emissive:[.5,.05,.05]});
+    dropBox(item,.62,.44,.2,0,0,0,white);dropBox(item,.4,.13,.06,0,0,.12,red);dropBox(item,.13,.4,.06,0,0,.12,red);
+    dropBox(item,.34,.07,.07,0,.27,0,red);}
+  else if(type==="armor"){const blue=mat("dropArmor",.16,.32,.62),plate=mat("dropPlate",.55,.68,.85,{emissive:[.08,.16,.35]});
+    dropBox(item,.56,.68,.22,0,0,0,blue);dropBox(item,.44,.5,.07,0,.02,.14,plate);
+    dropBox(item,.44,.09,.07,0,.2,.15,glow);dropBox(item,.16,.16,.24,-.36,.3,0,blue);dropBox(item,.16,.16,.24,.36,.3,0,blue);}
+  else if(type==="grenade"){const green=mat("dropNade",.22,.42,.18),dark=mat("dropDark",.1,.1,.11);
+    const body=BABYLON.MeshBuilder.CreateSphere("dropnade",{diameter:.42,segments:12},scene);
+    body.parent=item;body.material=green;body.isPickable=false;
+    dropBox(item,.16,.18,.16,0,.28,0,dark);dropBox(item,.3,.05,.05,.14,.38,0,glow);}
+  else if(type==="money"){const gold=mat("dropGold",.95,.72,.15,{emissive:[.45,.3,.04]}),bill=mat("dropBill",.25,.65,.32);
+    [.0,.13,.26].forEach((y,i)=>{const c=BABYLON.MeshBuilder.CreateCylinder("dropcoin",{diameter:.52,height:.1,tessellation:18},scene);
+      c.parent=item;c.position.set(i?.07:-.05,y-.14,i?-.04:.05);c.material=gold;c.isPickable=false;});
+    const b=dropBox(item,.66,.06,.34,0,.28,0,bill);b.rotation.y=.5;}
+  else{const orange=mat("dropSyringe",.95,.45,.1,{emissive:[.5,.2,.03]}),steel=mat("dropSteel",.8,.85,.9);
+    const tube=BABYLON.MeshBuilder.CreateCylinder("dropsyr",{diameter:.2,height:.62,tessellation:12},scene);
+    tube.parent=item;tube.rotation.z=.7;tube.material=orange;tube.isPickable=false;
+    const needle=dropBox(item,.035,.42,.035,.3,-.28,0,steel);needle.rotation.z=.7;
+    dropBox(item,.3,.06,.06,-.24,.26,0,glow).rotation.z=.7;}
+  const d={type:type,root:root,item:item,ring:ring,age:0,phase:Math.random()*6.28,x:x,z:z,y:gy};
+  DROPS.push(d);return d;}
+function maybeDrop(e){if(Math.random()>cpDropChance(e.kind,e.boss,e.affix))return;
+  const type=cpDropPick(Math.random,e.kind,e.boss),pos=e.sol.root.position;
+  spawnDrop(type,Math.max(-35,Math.min(35,pos.x)),Math.max(-35,Math.min(35,pos.z)));
+  const def=CP_DROPS.defs[type];
+  feed(def.ico+" "+def.name+" a terra dove è caduto — passaci sopra per raccoglierlo (punto sul radar)");}
+function applyDrop(d){const amt=cpDropAmount(d.type,G.round);let txt="";
+  if(d.type==="medkit"){G.hp=Math.min(G.maxhp,G.hp+amt);txt="🩹 Medkit: +"+amt+" vita ❤️";}
+  else if(d.type==="armor"){G.armor+=amt;txt="🛡️ Piastra: +"+amt+" armatura";}
+  else if(d.type==="money"){G.money+=amt;txt="💰 Bottino: +$"+amt;}
+  else if(d.type==="adrenaline"){player.adrenT=amt;txt="💉 ADRENALINA: +35% velocità per "+amt+"s — corri!";}
+  else{const keys=Object.keys(CP_GRENADES),g=keys[Math.floor(Math.random()*keys.length)];
+    G.grenades[g]++;G.grenadeSel=g;txt="💣 Granata raccolta: "+CP_GRENADES[g].ico+" "+CP_GRENADES[g].name+" (G per lanciarla)";}
+  feed(txt);beep(760,.1,"sine",.16,380);setTimeout(()=>beep(1140,.12,"sine",.14,300),80);
+  burst(d.root.position.add(new BABYLON.Vector3(0,.6,0)),CP_DROPS.defs[d.type].rgb,18,2.4,.55,.2,.6);
+  updateHUD();}
+function updateDrops(dt){if(player.adrenT>0){player.adrenT-=dt;
+    if(player.adrenT<=0){player.adrenT=0;feed("💉 Adrenalina finita");updateHUD();}}
+  for(let i=DROPS.length-1;i>=0;i--){const d=DROPS[i];d.age+=dt;
+    if(cpDropExpired(d.age)){burst(d.root.position.add(new BABYLON.Vector3(0,.4,0)),[.6,.6,.6],8,1.4,.4,.16,.4);
+      d.root.dispose();DROPS.splice(i,1);continue;}
+    d.item.rotation.y+=dt*2.6;d.item.position.y=.58+Math.sin(G.time*3.2+d.phase)*.1;
+    const left=CP_DROPS.life-d.age,blink=left<5&&Math.sin(G.time*12)>0;
+    d.item.setEnabled(!blink);
+    const rs=1+Math.sin(G.time*4+d.phase)*.09;d.ring.scaling.set(rs,rs,1);
+    const dist=Math.hypot(player.pos.x-d.x,player.pos.z-d.z);
+    if(cpDropCanPickup(G.state,dist,d.age)&&Math.abs(player.pos.y-d.y)<2.4){
+      if(d.type==="medkit"&&G.hp>=G.maxhp)continue; // non sprecarlo da sano: resta lì
+      applyDrop(d);d.root.dispose();DROPS.splice(i,1);}}}
 
 // ---------- claymore direzionale v34 ----------
 const CLAY={carry:0,mines:[]};
@@ -2889,7 +2976,7 @@ function startRun(){mpConnect();clearEnemies();const mt=metaTot();Object.assign(
   $("start").style.display="none";$("gameover").style.display="none";$("hud").style.display="block";
   if(isTouch)$("touch").style.display="block";
   nextRound();}
-function nextRound(){G.round++;const stg=applyStage(G.round,true);resetDestructibles();resetCars();clearEnemies();clearZones();resetBomb();clearChest(true);clearHostage();clearPact();clearShrine();clearAirdrop();clearShrine();clearAirdrop();syncDrones();G.state="buy";G.phaseT=12;
+function nextRound(){G.round++;const stg=applyStage(G.round,true);resetDestructibles();resetCars();clearEnemies();clearZones();resetBomb();clearChest(true);clearHostage();clearPact();clearShrine();clearAirdrop();clearDrops();player.adrenT=0;syncDrones();G.state="buy";G.phaseT=12;
   spawnChest();spawnPact();spawnShrine();spawnPortals();
   player.pos.set(0,0,26);player.yaw=0;player.slideT=0;player.slideCd=0;player.lean=0;player.pitch=0;
   if(ALLY.sol&&ALLY.hp>0){ALLY.maxhp=Math.max(ALLY.maxhp,cpAllyHp(G.round));
@@ -3410,6 +3497,7 @@ function drawRadar(){const c=$("radar").getContext("2d");c.clearRect(0,0,104,104
   CLAY.mines.forEach(m=>plot(m.root.position.x,m.root.position.z,m.armed?(Math.sin(G.time*9)>0?"#ff4040":"#2eff7a"):"#8a9a7a",4.2));
   projectiles.forEach(p=>{if(p.enemy)plot(p.m.position.x,p.m.position.z,
     Math.sin(G.time*14)>0?(p.type==="he"?"#ff2020":"#ffffff"):"#ffb020",4.2);});
+  DROPS.forEach(d=>plot(d.x,d.z,Math.sin(G.time*9+d.phase)>0?CP_DROPS.defs[d.type].color:"#ffffff",4.2));
   zones.forEach(z=>{if(z.type==="decoy"&&z.hp>0)plot(z.pos.x,z.pos.z,Math.sin(G.time*12)>0?"#37e6ff":"#ffffff",4.6);});
   if(HOSTAGE.sol){plot(CP_HOSTAGE.extract.x,CP_HOSTAGE.extract.z,"#2eff7a",4.4);
     plot(HOSTAGE.sol.root.position.x,HOSTAGE.sol.root.position.z,Math.sin(G.time*9)>0?"#ffffff":"#37e6ff",4.8);}
@@ -3436,7 +3524,7 @@ engine.runRenderLoop(()=>{const now=performance.now();const rawDt=(now-last)/100
       burst(player.pos.add(new BABYLON.Vector3(0,.18,0)),[.78,.7,.56],5,1.4,.55,.34,1);}}
   player.crouch=(!!keys["KeyC"]||!!keys["ControlLeft"])&&!sliding;
   const sprint=(keys["ShiftLeft"]||keys["ShiftRight"])&&!sliding;
-  const baseSpeed=(player.crouch?2.6:sprint?8.2:5.6)*Math.pow(1.08,up("speed"))*cpPactTotals(G.pacts).speed*syn().speed*metaTot().speed*mut().playerSpeed;
+  const baseSpeed=(player.crouch?2.6:sprint?8.2:5.6)*Math.pow(1.08,up("speed"))*cpPactTotals(G.pacts).speed*syn().speed*metaTot().speed*mut().playerSpeed*cpAdrenSpeed(player.adrenT);
   let ix=0,iz=0;
   if(playing){if(keys["KeyW"])iz+=1;if(keys["KeyS"])iz-=1;if(keys["KeyA"])ix-=1;if(keys["KeyD"])ix+=1;
     ix+=joyVec.x;iz-=joyVec.y;}
@@ -3511,7 +3599,7 @@ engine.runRenderLoop(()=>{const now=performance.now();const rawDt=(now-last)/100
     if(p.t<=0||(p.type==="molotov"&&p.m.position.y<=.16&&p.vel.y<0)){detonate(p);projectiles.splice(i,1);}}
   updateBurning(dt);
   lerpStage(dt);updateWeather(dt);updateZones(dt);updateBomb(dt);updateDrones(dt);updateChest(dt);updateHostage(dt);updatePact(dt);updateShrine(dt);updateAirdrop(dt);updatePortals(dt);updateAlly(dt);updateTurret(dt);updateClaymores(dt);updateStreak(dt);updateDestruct(dt);updateCars(dt);
-  updateFx(dt);updateLaser();updateHook(dt);
+  updateFx(dt);updateLaser();updateHook(dt);updateDrops(dt);
   for(let i=tracers.length-1;i>=0;i--){tracers[i].t-=dt;
     if(tracers[i].t<=0){tracers[i].m.dispose();tracers.splice(i,1);}}
   if(G.state==="fight"||G.state==="buy")drawRadar();
