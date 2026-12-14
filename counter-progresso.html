@@ -121,7 +121,7 @@ summary{cursor:pointer;font-weight:700;color:#fff}
     <summary>📖 Come si gioca / enciclopedia</summary>
     <p><b>Round:</b> ogni round inizia con una fase buy (12 secondi, o premi B). Poi arrivano i soldati nemici: eliminali tutti per vincere il round, <b>oppure pianta la bomba</b> in un sito A/B (tieni premuto E, o 🧨 su touch, 3 secondi, +$300) e difendila 35 secondi: se esplode vinci (+$600), ma un nemico correrà a disinnescarla — uccidilo prima che finisca (6 secondi). Ogni 5 round c'è un <b>boss</b> gigante con barra vita: da vicino carica uno <b>SLAM</b> (cerchio rosso a terra: salta o allontanati!) e sotto il 35% di vita va in <b>enrage</b> — più veloce, raffiche più fitte e chiama 2 rusher. Ogni 5 round cambia lo <b>stage</b>: giorno, tramonto, notte neon, tempesta.</p>
     <p><b>Economia CS:</b> parti con $800. Kill +$300, headshot $450, coltello (V, da vicino) $1500. Vittoria round +$1400, sconfitta (morte) fine run; se sopravvivi ma il tempo scade, bonus sconfitta crescente $900→$2100.</p>
-    <p><b>Armi:</b> USP gratis, Desert Eagle $700, Nova a pompa $1050 (8 pallini, forte da vicino), MP5 $1200, P90 $2350 (50 colpi), AK-47 $2700, AWP $4750 (tasto destro / ADS per il mirino), Kevlar+elmo $1000, granata HE $300, flashbang $200, smoke $300 (blocca la vista dei nemici), molotov $400 (zona di fuoco). Tasti 1-7 per cambiare arma, V coltello (kill $1500), G lancia la granata selezionata, X la cambia.</p>
+    <p><b>Armi:</b> USP gratis, Desert Eagle $700, Nova a pompa $1050 (8 pallini, forte da vicino), MP5 $1200, P90 $2350 (50 colpi), AK-47 $2700, AWP $4750 (tasto destro / ADS per il mirino), Kevlar+elmo $1000, granata HE $300, flashbang $200, smoke $300 (blocca la vista dei nemici), molotov $400 (zona di fuoco), decoy $200 (📻 spara a vuoto: i nemici lo attaccano al posto tuo, il boss non ci casca). Tasti 1-7 per cambiare arma, V coltello (kill $1500), G lancia la granata selezionata, X la cambia.</p>
     <p><b>Roguelike:</b> a fine round scegli 1 upgrade su 3 (danno, velocità, vita, ricarica, vampirismo, <b>drone familiare</b> 🛸 che ti orbita sopra la testa e spara da solo ai nemici in vista, fino a 3). Si impilano. <b>Sinergie 🔗:</b> coppie di upgrade sbloccano bonus extra (livello = il più basso dei due, max 3): 🌧️ Pioggia di piombo (danni+caricatori), 🔭 Cecchino nato (danni+critico), 🩸 Sanguisuga (vampirismo+vita), 🧱 Muro vivente (armatura+vita), 🌪️ Tempesta (velocità+ricarica), 🐝 Sciame (drone+caricatori). La carta del draft te le segnala in verde prima di scegliere. Alla morte guadagni Progresso Coins in base ai round superati.</p>
     <p><b>Siti A/B:</b> le zone segnate in arena sono i punti caldi: i nemici avanzano da lì e cercano coperture. I barili rossi esplodono.</p>
     <p><b>Multiplayer:</b> scrivi nome e stanza (o apri il link invito di un amico): vi vedete come soldati animati con nome sopra la testa, puntini azzurri sul radar, e potete spararvi (PvP). I bot e i round restano personali: ognuno combatte la sua run nella stessa arena.</p>
@@ -133,7 +133,7 @@ summary{cursor:pointer;font-weight:700;color:#fff}
     <p><b>Recoil e wallbang 🧱:</b> ogni arma ha un <b>pattern di rinculo</b> fisso e imparabile (AK sale e serpeggia, P90 quasi fermo, AWP un calcio solo): il primo colpo è preciso, in raffica il mirino si allarga — tira giù il mouse per compensare, o spara a raffiche corte. I proiettili <b>attraversano casse di legno e muretti sottili</b> con danni ridotti (AWP e AK penetrano di più, USP quasi niente): se sai che c'è qualcuno dietro una cassa, sparagli attraverso. Edifici e pavimento no.</p>
     <p><b>Tattiche nemiche 🧠:</b> i soldati ora si <b>accovacciano dietro le coperture</b> (e il cecchino si accovaccia per mirare), hanno <b>caricatori veri</b>: quando li svuotano si fermano a <b>ricaricare</b> con l'arma abbassata — quella è la tua finestra per avanzare o sparare. I <b>rusher</b> da vicino fanno una <b>capriola</b> laterale per schivare: non sprecare il caricatore dove erano un attimo prima.</p>
     <p><b>Grafica ✨:</b> <b>glow</b> su nuclei, lenti, droni e traccianti, <b>lampo di volata</b> che illumina davvero i muri vicini, <b>bossoli</b> che volano e rimbalzano, <b>fori di proiettile</b> che restano su casse e muri e impatti diversi per superficie: schegge dal legno, polvere dal cemento, scintille dal metallo, terra dal suolo. Sul telefono la qualità adattiva spegne il glow da sola se serve.</p>
-    <p><b>Motore:</b> Babylon.js, modelli e animazioni procedurali, ombre dinamiche. Versione 19 del remake.</p>
+    <p><b>Motore:</b> Babylon.js, modelli e animazioni procedurali, ombre dinamiche. Versione 20 del remake.</p>
   </details>
 </div>
 
@@ -175,7 +175,14 @@ const CP_UPGRADES=[
 ];
 const CP_GRENADES={he:{name:"HE",ico:"💣",price:300},flash:{name:"Flash",ico:"✨",price:200},
   smoke:{name:"Smoke",ico:"🌫️",price:300,radius:5.5,duration:12},
-  molotov:{name:"Molotov",ico:"🔥",price:400,radius:4.2,duration:7,dps:30}};
+  molotov:{name:"Molotov",ico:"🔥",price:400,radius:4.2,duration:7,dps:30},
+  decoy:{name:"Decoy",ico:"📻",price:200,radius:26,duration:11,hp:70}};
+function cpDecoyFools(kind,distDecoy,distPlayer,seesPlayer){
+  if(kind==="boss")return false;
+  if(distDecoy>CP_GRENADES.decoy.radius)return false;
+  if(!seesPlayer)return true;
+  return distDecoy<distPlayer*.75;}
+function cpDecoyHit(hp,dmg){return Math.max(0,hp-Math.max(1,Math.round(dmg==null?8:dmg)));}
 function cpSmokeBlocks(ax,az,bx,bz,sx,sz,r){const dx=bx-ax,dz=bz-az;const len2=dx*dx+dz*dz;
   let t=len2?((sx-ax)*dx+(sz-az)*dz)/len2:0;t=Math.max(0,Math.min(1,t));
   const px=ax+t*dx-sx,pz=az+t*dz-sz;return px*px+pz*pz<r*r;}
@@ -699,7 +706,7 @@ const SFX={shoot(w){const big=w==="awp"||w==="nova"||w==="deagle";noiseBurst(big
 
 // ---------- game state ----------
 const G={state:"menu",round:0,money:800,hp:100,maxhp:100,armor:0,kills:0,lossStreak:0,coins:0,
-  weapons:{usp:true},weapon:"usp",ammo:{},grenades:{he:0,flash:0,smoke:0,molotov:0},grenadeSel:"he",
+  weapons:{usp:true},weapon:"usp",ammo:{},grenades:{he:0,flash:0,smoke:0,molotov:0,decoy:0},grenadeSel:"he",
   upgrades:{},pacts:{},phaseT:0,enemies:[],time:0,shake:0};
 let meta={coins:0,best:0};try{meta=JSON.parse(localStorage.getItem("cp-meta")||"{}");meta.coins=meta.coins||0;meta.best=meta.best||0;}catch(e){}
 $("meta").textContent="🪙 Progresso Coins: "+meta.coins+(meta.best?" · 🏆 Round record: "+meta.best:"");
@@ -950,9 +957,9 @@ function reload(){const w=G.weapon;if(player.reloading>0||(G.ammo[w]??magSize(w)
 function switchWeapon(w){if(!G.weapons[w]||G.weapon===w)return;G.weapon=w;player.switchT=.35;player.reloading=0;
   buildViewmodel(w);beep(620,.05,"square",.06);updateHUD();}
 const projectiles=[],zones=[];
-const GRENADE_ORDER=["he","flash","smoke","molotov"];
+const GRENADE_ORDER=["he","flash","smoke","molotov","decoy"];
 function cycleGrenade(){const i=GRENADE_ORDER.indexOf(G.grenadeSel);
-  for(let k=1;k<=4;k++){const t=GRENADE_ORDER[(i+k)%4];
+  for(let k=1;k<=GRENADE_ORDER.length;k++){const t=GRENADE_ORDER[(i+k)%GRENADE_ORDER.length];
     if(G.grenades[t]>0){G.grenadeSel=t;feed(CP_GRENADES[t].ico+" "+CP_GRENADES[t].name+" ×"+G.grenades[t]);break;}}
   updateHUD();}
 function smokeBlocksVision(from,to){return zones.some(z=>z.type==="smoke"&&z.t>0&&
@@ -975,6 +982,20 @@ function spawnMolotov(pos){const meshes=[];
   light.diffuse=new BABYLON.Color3(1,.5,.15);light.intensity=1.6;light.range=13;
   zones.push({type:"molotov",pos:pos.clone(),t:CP_GRENADES.molotov.duration,tick:0,meshes,light});
   SFX.boom();feed("🔥 Molotov! Zona di fuoco");}
+function spawnDecoy(pos){pos.y=0;const meshes=[];
+  const body=BABYLON.MeshBuilder.CreateCylinder("decoy",{height:.34,diameter:.42,tessellation:12},scene);
+  body.material=mat("decoyBody",.16,.2,.24);body.position.set(pos.x,.18,pos.z);body.isPickable=false;meshes.push(body);
+  const cone=BABYLON.MeshBuilder.CreateCylinder("decoyCone",{height:.3,diameterTop:.44,diameterBottom:.12,tessellation:12},scene);
+  cone.material=mat("decoyCone",.85,.55,.1,{emissive:[.45,.22,.02]});cone.position.set(pos.x,.5,pos.z);
+  cone.isPickable=false;meshes.push(cone);
+  const led=BABYLON.MeshBuilder.CreateSphere("decoyLed",{diameter:.13,segments:8},scene);
+  led.material=mat("decoyLed",.1,.9,.95,{emissive:[0,.85,.9]});led.position.set(pos.x,.72,pos.z);
+  led.isPickable=false;meshes.push(led);
+  const light=new BABYLON.PointLight("decoyLight",new BABYLON.Vector3(pos.x,.8,pos.z),scene);
+  light.diffuse=new BABYLON.Color3(.2,.9,1);light.intensity=.7;light.range=7;
+  zones.push({type:"decoy",pos:pos.clone(),t:CP_GRENADES.decoy.duration,hp:CP_GRENADES.decoy.hp,
+    shotT:.3,burstLeft:0,led,meshes,light});
+  feed("📻 Decoy attivo: i nemici sparano a lui, tu flankali!");}
 function updateZones(dt){for(let i=zones.length-1;i>=0;i--){const z=zones[i];z.t-=dt;
     if(z.type==="smoke"){const grow=Math.min(1,(CP_GRENADES.smoke.duration-z.t)/1.2);
       const fade=z.t<2?Math.max(.05,z.t/2):1;
@@ -990,12 +1011,26 @@ function updateZones(dt){for(let i=zones.length-1;i>=0;i--){const z=zones[i];z.t
         const pd=BABYLON.Vector3.Distance(player.pos,z.pos);
         const pdmg=cpMolotovDamage(pd,R,CP_GRENADES.molotov.dps,.5);
         if(pdmg>0)hurtPlayer(pdmg,z.pos);}}
+    if(z.type==="decoy"){if(z.hp<=0&&!z.deadFeed){z.deadFeed=true;z.t=0;
+        burst(z.pos.add(new BABYLON.Vector3(0,.4,0)),[1,.6,.15],26,4,.6,.4,-2);
+        feed("📻 Decoy distrutto dai nemici!");}
+      const pulse=.8+.45*Math.sin(G.time*14);z.led.scaling.set(pulse,pulse,pulse);
+      z.light.intensity=.45+.4*Math.abs(Math.sin(G.time*7));
+      z.shotT-=dt;
+      if(z.shotT<=0&&z.hp>0){if(z.burstLeft<=0){z.burstLeft=3+Math.floor(Math.random()*4);z.shotT=.55+Math.random()*.7;}
+        else{z.burstLeft--;z.shotT=.15;
+          const mp=z.pos.add(new BABYLON.Vector3(0,.62,0));
+          const ang=Math.random()*Math.PI*2;
+          tracer(mp,mp.add(new BABYLON.Vector3(Math.cos(ang)*9,1.2+Math.random()*2,Math.sin(ang)*9)),[1,.8,.35]);
+          burst(mp,[1,.72,.3],5,1.4,.14,.3,0);
+          const pd=BABYLON.Vector3.Distance(player.pos,z.pos);
+          noiseBurst(.09,Math.max(.015,.11*(1-pd/65)),1500);}}}
     if(z.t<=0){z.meshes.forEach(m=>m.dispose());if(z.light)z.light.dispose();zones.splice(i,1);}}}
 function throwGrenade(){let type=G.grenades[G.grenadeSel]>0?G.grenadeSel:
     GRENADE_ORDER.find(t=>G.grenades[t]>0);
   if(!type||G.state!=="fight")return;G.grenadeSel=type;G.grenades[type]--;
   const m=BABYLON.MeshBuilder.CreateSphere("nade",{diameter:.22,segments:10},scene);
-  const cols={he:[.25,.4,.2],flash:[.7,.7,.75],smoke:[.45,.5,.55],molotov:[.75,.35,.1]};
+  const cols={he:[.25,.4,.2],flash:[.7,.7,.75],smoke:[.45,.5,.55],molotov:[.75,.35,.1],decoy:[.15,.75,.8]};
   m.material=mat("nade_"+type,cols[type][0],cols[type][1],cols[type][2]);
   m.position=camera.position.clone();
   const dir=camera.getForwardRay(1).direction;
@@ -1012,6 +1047,7 @@ function detonate(p){const pos=p.m.position.clone();p.m.dispose();
     barrels.forEach(b=>{if(!b.metadata.dead&&BABYLON.Vector3.Distance(b.position,pos)<7)setTimeout(()=>explodeBarrel(b),120);});
   }else if(p.type==="smoke"){spawnSmoke(pos);
   }else if(p.type==="molotov"){spawnMolotov(pos);
+  }else if(p.type==="decoy"){spawnDecoy(pos);
   }else{burst(pos,[1,1,1],40,5,.5,.6,0);beep(2400,.4,"sine",.15,-1600);
     G.enemies.forEach(e=>{if(e.hp>0&&BABYLON.Vector3.Distance(e.sol.root.position,pos)<16)e.blindT=3.2;});
     const pd=BABYLON.Vector3.Distance(player.pos,pos);
@@ -1256,7 +1292,7 @@ function updatePact(dt){if(!PACT.root)return;PACT.t+=dt;
 
 // ---------- flow ----------
 function startRun(){mpConnect();clearEnemies();Object.assign(G,{state:"buy",round:0,money:800,hp:100,maxhp:100,armor:0,
-    kills:0,lossStreak:0,weapons:{usp:true},weapon:"usp",ammo:{},grenades:{he:0,flash:0,smoke:0,molotov:0},grenadeSel:"he",upgrades:{},pacts:{}});
+    kills:0,lossStreak:0,weapons:{usp:true},weapon:"usp",ammo:{},grenades:{he:0,flash:0,smoke:0,molotov:0,decoy:0},grenadeSel:"he",upgrades:{},pacts:{}});
   player.pos.set(0,0,26);player.yaw=0;player.slideT=0;player.slideCd=0;player.lean=0;player.pitch=0;buildViewmodel("usp");syncDrones();
   $("start").style.display="none";$("gameover").style.display="none";$("hud").style.display="block";
   if(isTouch)$("touch").style.display="block";
@@ -1314,7 +1350,8 @@ const SHOP=[{id:"deagle",label:"🦅 Desert Eagle",desc:"Pistola pesante: 53 dan
   {id:"he",label:"💣 Granata HE",desc:"Esplosiva, tasto G",price:300},
   {id:"flash",label:"✨ Flashbang",desc:"Acceca i nemici, tasto G",price:200},
   {id:"smoke",label:"🌫️ Smoke",desc:"Muro di fumo: i nemici non vedono, G lancia, X cambia",price:300},
-  {id:"molotov",label:"🔥 Molotov",desc:"Zona di fuoco che brucia e allontana, G lancia, X cambia",price:400}];
+  {id:"molotov",label:"🔥 Molotov",desc:"Zona di fuoco che brucia e allontana, G lancia, X cambia",price:400},
+  {id:"decoy",label:"📻 Decoy",desc:"Spara a vuoto per 11s: i nemici attaccano lui (boss immune), G lancia, X cambia",price:200}];
 function openBuy(){renderShop();$("buypanel").style.display="block";
   if(document.pointerLockElement)document.exitPointerLock();}
 function closeBuy(){$("buypanel").style.display="none";}
@@ -1398,10 +1435,20 @@ if("ontouchstart" in window)bindTouch();
 function updateEnemy(e,dt){const sol=e.sol;
   if(e.hp<=0){animateSoldier(sol,dt,0,false);return;}
   const toPlayer=player.pos.subtract(sol.root.position);toPlayer.y=0;
-  const dist=toPlayer.length();const dir=toPlayer.normalize();
+  let dist=toPlayer.length();let dir=toPlayer.normalize();
   const eye=sol.root.position.add(new BABYLON.Vector3(0,1.55*sol.scale,0));
-  const pEye=player.pos.add(new BABYLON.Vector3(0,player.eye,0));
-  const sees=dist<55&&losClear(eye,pEye)&&!(e.blindT>0)&&!smokeBlocksVision(eye,pEye);
+  let pEye=player.pos.add(new BABYLON.Vector3(0,player.eye,0));
+  let sees=dist<55&&losClear(eye,pEye)&&!(e.blindT>0)&&!smokeBlocksVision(eye,pEye);
+  const defusing=BOMB.planted&&BOMB.defuser===e&&BOMB.mesh;
+  const decoyZone=(!defusing&&G.state==="fight")?zones.find(z=>z.type==="decoy"&&z.hp>0&&
+    cpDecoyFools(e.kind,BABYLON.Vector3.Distance(sol.root.position,z.pos),dist,sees)):null;
+  e.fooled=!!decoyZone;
+  if(decoyZone){const toD=decoyZone.pos.subtract(sol.root.position);toD.y=0;
+    dist=toD.length();dir=dist>.01?toD.normalize():dir;
+    pEye=decoyZone.pos.add(new BABYLON.Vector3(0,.5,0));
+    sees=dist<55&&losClear(eye,pEye)&&!(e.blindT>0)&&!smokeBlocksVision(eye,pEye);
+    if(!e.fooledFeed){e.fooledFeed=true;feed("📻 "+CP_ENEMY_TYPES[e.kind||"grunt"].name+" abbocca al decoy!");}}
+  else e.fooledFeed=false;
   if(e.blindT>0)e.blindT-=dt;
   if(e.boss&&G.state==="fight"){
     sol.root.rotation.y=Math.atan2(dir.x,dir.z);
@@ -1477,7 +1524,8 @@ function updateEnemy(e,dt){const sol=e.sol;
         const hitPoint=pEye.add(new BABYLON.Vector3((Math.random()-.5)*2*spread,(Math.random()-.5)*1.4*spread,(Math.random()-.5)*2*spread));
         tracer(mw,hitPoint,e.kind==="sniper"?[1,.15,.4]:[1,.45,.3]);burst(mw,[1,.7,.3],4,1,.12,.26,0);
         const hitChance=Math.max(.04,.42+T.hit-dist*.007-(player.crouch?.12:0)-(Math.abs(joyVec.x)+Math.abs(joyVec.y)>.2?.06:0))*cpEnemyHitScale(G.round);
-        if(Math.random()<hitChance)hurtPlayer(Math.round((e.boss?13:(G.round<=1?6:8+Math.floor(G.round*.7)))*T.dmg),sol.root.position,e.affix);}}}
+        if(decoyZone){if(Math.random()<hitChance+.25)decoyZone.hp=cpDecoyHit(decoyZone.hp,9*T.dmg);}
+        else if(Math.random()<hitChance)hurtPlayer(Math.round((e.boss?13:(G.round<=1?6:8+Math.floor(G.round*.7)))*T.dmg),sol.root.position,e.affix);}}}
   animateSoldier(sol,dt,speedNow,sees);
 }
 
@@ -1591,6 +1639,7 @@ function drawRadar(){const c=$("radar").getContext("2d");c.clearRect(0,0,104,104
   G.enemies.forEach(e=>{if(e.hp>0&&e.affix)plot(e.sol.root.position.x,e.sol.root.position.z,"#c77dff",e.boss?5.6:4.4);});
   Object.values(MP.remotes).forEach(r=>{if(r.hp>0)plot(r.sol.root.position.x,r.sol.root.position.z,"#4dd8ff",4);});
   drones.forEach(d=>plot(d.root.position.x,d.root.position.z,"#37e6ff",2.6));
+  zones.forEach(z=>{if(z.type==="decoy"&&z.hp>0)plot(z.pos.x,z.pos.z,Math.sin(G.time*12)>0?"#37e6ff":"#ffffff",4.6);});
   if(HOSTAGE.sol){plot(CP_HOSTAGE.extract.x,CP_HOSTAGE.extract.z,"#2eff7a",4.4);
     plot(HOSTAGE.sol.root.position.x,HOSTAGE.sol.root.position.z,Math.sin(G.time*9)>0?"#ffffff":"#37e6ff",4.8);}
   c.fillStyle="#fff";c.beginPath();c.moveTo(52,44);c.lineTo(47,58);c.lineTo(57,58);c.closePath();c.fill();}
