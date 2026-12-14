@@ -132,7 +132,8 @@ summary{cursor:pointer;font-weight:700;color:#fff}
     <p><b>Altare del Patto ⚖️:</b> ai round 2, 6, 10… durante la buy appare un altare (punto viola-bianco sul radar, a sud-est dello spawn): chiudi il buy (B), avvicinati e premi <b>E</b> (o 🧨) per scegliere tra un <b>patto del diavolo</b> 😈 e uno <b>dell'angelo</b> 👼 — entrambi danno un bonus forte ma con un prezzo permanente (vita, velocità, danni o soldi). Puoi anche lasciar stare. Il timer buy si ferma mentre scegli.</p>
     <p><b>Recoil e wallbang 🧱:</b> ogni arma ha un <b>pattern di rinculo</b> fisso e imparabile (AK sale e serpeggia, P90 quasi fermo, AWP un calcio solo): il primo colpo è preciso, in raffica il mirino si allarga — tira giù il mouse per compensare, o spara a raffiche corte. I proiettili <b>attraversano casse di legno e muretti sottili</b> con danni ridotti (AWP e AK penetrano di più, USP quasi niente): se sai che c'è qualcuno dietro una cassa, sparagli attraverso. Edifici e pavimento no.</p>
     <p><b>Tattiche nemiche 🧠:</b> i soldati ora si <b>accovacciano dietro le coperture</b> (e il cecchino si accovaccia per mirare), hanno <b>caricatori veri</b>: quando li svuotano si fermano a <b>ricaricare</b> con l'arma abbassata — quella è la tua finestra per avanzare o sparare. I <b>rusher</b> da vicino fanno una <b>capriola</b> laterale per schivare: non sprecare il caricatore dove erano un attimo prima.</p>
-    <p><b>Motore:</b> Babylon.js, modelli e animazioni procedurali, ombre dinamiche. Versione 18 del remake.</p>
+    <p><b>Grafica ✨:</b> <b>glow</b> su nuclei, lenti, droni e traccianti, <b>lampo di volata</b> che illumina davvero i muri vicini, <b>bossoli</b> che volano e rimbalzano, <b>fori di proiettile</b> che restano su casse e muri e impatti diversi per superficie: schegge dal legno, polvere dal cemento, scintille dal metallo, terra dal suolo. Sul telefono la qualità adattiva spegne il glow da sola se serve.</p>
+    <p><b>Motore:</b> Babylon.js, modelli e animazioni procedurali, ombre dinamiche. Versione 19 del remake.</p>
   </details>
 </div>
 
@@ -329,8 +330,20 @@ function cpSurfaceOf(name){if(name==="crate")return"legno";if(name&&name.indexOf
 function cpWallbangFactor(w,surface){const sf=CP_SURFACE[surface];if(!sf)return 0;
   const f=(CP_PEN[w]||0)*sf.factor;return f<.12?0:f;}
 function cpWallbangDamage(dmg,w,surface){return Math.round(dmg*cpWallbangFactor(w,surface));}
+// ---------- FX grafici v19: glow, fori, bossoli, impatti per superficie ----------
+const CP_FX=[{glow:true,decals:90,casings:26},{glow:true,decals:55,casings:16},{glow:false,decals:28,casings:8},{glow:false,decals:12,casings:0}];
+function cpFxForTier(tier){return CP_FX[Math.max(0,Math.min(CP_FX.length-1,Math.round(tier)||0))];}
+const CP_IMPACT={legno:{color:[.72,.55,.34],count:9,speed:2.1,size:.13,decal:.16},
+  muro:{color:[.78,.78,.76],count:8,speed:1.7,size:.15,decal:.14},
+  edificio:{color:[.66,.64,.6],count:8,speed:1.6,size:.15,decal:.14},
+  terra:{color:[.55,.47,.36],count:10,speed:1.9,size:.16,decal:.2},
+  metallo:{color:[1,.72,.25],count:11,speed:3.2,size:.1,decal:.09},
+  generico:{color:[.85,.8,.7],count:7,speed:1.8,size:.14,decal:.13}};
+function cpImpactKind(name){const sf=cpSurfaceOf(name);if(sf)return sf;
+  if(name==="ground")return"terra";if(name==="barrel")return"metallo";return"generico";}
+function cpImpactFx(name){return CP_IMPACT[cpImpactKind(name)];}
 /*ENDPURE*/
-if(typeof module!=="undefined"&&module.exports){module.exports={CP_WEAPONS,CP_UPGRADES,cpKillReward,cpRoundBonus,cpDamage,cpEnemyCount,cpEnemyHp,cpCoins,cpDraftPick,cpEnemyHitScale,cpDamageAngle,CP_ENEMY_TYPES,cpEnemyType,cpShieldDamage,CP_KNIFE,cpPellets,cpFalloff,cpKnifeDamage,CP_BOMB,CP_SITES,cpInSite,cpBombBeep,CP_BOSS,cpBossPhase,cpSlamDamage,CP_DRONE,cpDroneCount,cpDroneDamage,cpDroneInterval,CP_ELITE,cpEliteAffix,cpEliteHp,cpEliteSpeed,cpEliteReward,cpVampHeal,cpExplosiveDamage,CP_CHEST,cpChestReward,CP_STAGES,cpStageForRound,CP_HOSTAGE,cpHostageRound,cpHostageState,CP_PERF,cpPerfScale,cpPerfNextTier,cpParticleCount,cpPerfStartTier,CP_MOVE,cpSlideCanStart,cpSlideSpeedAt,cpLeanTarget,CP_PACT,CP_PACTS,cpPactRound,cpPactOffer,cpPactTotals,CP_SYNERGIES,cpSynergyLevel,cpSynergyTotals,cpSynergyGain,CP_RECOIL,CP_PEN,CP_SURFACE,cpRecoilAt,cpBurstSpread,cpSurfaceOf,cpWallbangFactor,cpWallbangDamage,CP_TACTICS,cpEnemyMag,cpEnemyReload,cpRollCan,cpCrouchWant};}
+if(typeof module!=="undefined"&&module.exports){module.exports={CP_WEAPONS,CP_UPGRADES,cpKillReward,cpRoundBonus,cpDamage,cpEnemyCount,cpEnemyHp,cpCoins,cpDraftPick,cpEnemyHitScale,cpDamageAngle,CP_ENEMY_TYPES,cpEnemyType,cpShieldDamage,CP_KNIFE,cpPellets,cpFalloff,cpKnifeDamage,CP_BOMB,CP_SITES,cpInSite,cpBombBeep,CP_BOSS,cpBossPhase,cpSlamDamage,CP_DRONE,cpDroneCount,cpDroneDamage,cpDroneInterval,CP_ELITE,cpEliteAffix,cpEliteHp,cpEliteSpeed,cpEliteReward,cpVampHeal,cpExplosiveDamage,CP_CHEST,cpChestReward,CP_STAGES,cpStageForRound,CP_HOSTAGE,cpHostageRound,cpHostageState,CP_PERF,cpPerfScale,cpPerfNextTier,cpParticleCount,cpPerfStartTier,CP_MOVE,cpSlideCanStart,cpSlideSpeedAt,cpLeanTarget,CP_PACT,CP_PACTS,cpPactRound,cpPactOffer,cpPactTotals,CP_SYNERGIES,cpSynergyLevel,cpSynergyTotals,cpSynergyGain,CP_RECOIL,CP_PEN,CP_SURFACE,cpRecoilAt,cpBurstSpread,cpSurfaceOf,cpWallbangFactor,cpWallbangDamage,CP_TACTICS,cpEnemyMag,cpEnemyReload,cpRollCan,cpCrouchWant,CP_FX,cpFxForTier,CP_IMPACT,cpImpactKind,cpImpactFx};}
 </script>
 <script>
 "use strict";
@@ -349,11 +362,12 @@ const sun=new BABYLON.DirectionalLight("sun",new BABYLON.Vector3(-.55,-1,-.35),s
 sun.position=new BABYLON.Vector3(40,60,25);sun.intensity=1.35;
 const shadows=new BABYLON.ShadowGenerator(2048,sun);
 shadows.useBlurExponentialShadowMap=true;shadows.blurKernel=24;shadows.darkness=.55;
+const glow=new BABYLON.GlowLayer("glow",scene,{blurKernelSize:32});glow.intensity=.55;
 // prestazioni adattive: risoluzione/particelle/ombre scalano sugli FPS reali (telefono)
 const PERF={tier:cpPerfStartTier(window.devicePixelRatio||1,"ontouchstart" in window),ema:60,timer:0,cool:3,shown:-1};
 function applyPerf(){const q=CP_PERF[PERF.tier];
   engine.setHardwareScalingLevel(cpPerfScale(PERF.tier,window.devicePixelRatio||1));
-  shadows.blurKernel=q.blur;sun.shadowEnabled=q.shadows;}
+  shadows.blurKernel=q.blur;sun.shadowEnabled=q.shadows;glow.isEnabled=cpFxForTier(PERF.tier).glow;}
 function perfTick(rawDt){if(rawDt<=0||rawDt>.25)return;
   PERF.ema+=(1/rawDt-PERF.ema)*.04;PERF.timer+=rawDt;PERF.cool-=rawDt;
   if(PERF.timer>=2){PERF.timer=0;const fps=Math.round(PERF.ema);
@@ -626,6 +640,41 @@ function tracer(from,to,color){const len=BABYLON.Vector3.Distance(from,to);if(le
   m.lookAt(to);m.rotation.x+=Math.PI/2;
   m.material=mat("tracer"+color,color[0],color[1],color[2],{emissive:color});
   m.isPickable=false;tracers.push({m,t:.07});}
+// ---------- FX v19: luce muzzle, bossoli, fori di proiettile ----------
+const muzzleLight=new BABYLON.PointLight("muzzleLight",new BABYLON.Vector3(0,-10,0),scene);
+muzzleLight.diffuse=new BABYLON.Color3(1,.72,.35);muzzleLight.intensity=0;muzzleLight.range=10;
+const casings=[],decals=[];
+function ejectCasing(){if(casings.length>=cpFxForTier(PERF.tier).casings)return;
+  const m=BABYLON.MeshBuilder.CreateCylinder("casing",{height:.055,diameter:.02,tessellation:6},scene);
+  m.material=mat("brass",.85,.62,.22,{emissive:[.18,.1,.02]});m.isPickable=false;
+  const origin=new BABYLON.Vector3();vm.computeWorldMatrix(true);
+  BABYLON.Vector3.TransformCoordinatesToRef(new BABYLON.Vector3(.09,.06,.15),vm.getWorldMatrix(),origin);
+  m.position.copyFrom(origin);
+  const right=new BABYLON.Vector3(Math.cos(player.yaw),0,-Math.sin(player.yaw));
+  const fwd=new BABYLON.Vector3(-Math.sin(player.yaw),0,-Math.cos(player.yaw));
+  const vel=right.scale(1.5+Math.random()*.8).add(fwd.scale(-.3)).add(new BABYLON.Vector3(0,1.7+Math.random()*.7,0));
+  casings.push({m,vel,spin:new BABYLON.Vector3(Math.random()*22-11,Math.random()*22-11,Math.random()*22-11),t:1.7,bounced:false});}
+function addDecal(point,normal,size){const cap=cpFxForTier(PERF.tier).decals;if(cap<=0)return;
+  while(decals.length>=cap)decals.shift().dispose();
+  const d=BABYLON.MeshBuilder.CreateDisc("decal",{radius:size*(0.8+Math.random()*.5),tessellation:10},scene);
+  const dm=mat("decalMat",.05,.045,.04,{alpha:.62});dm.disableLighting=true;
+  d.material=dm;d.isPickable=false;
+  d.position.copyFrom(point.add(normal.scale(.02)));
+  d.lookAt(point.add(normal));d.rotate(BABYLON.Axis.Z,Math.random()*Math.PI*2,BABYLON.Space.LOCAL);
+  decals.push(d);}
+function impactFx(hit){const fx=cpImpactFx(hit.pickedMesh.name);
+  burst(hit.pickedPoint,fx.color,fx.count,fx.speed,.45,fx.size);
+  if(cpImpactKind(hit.pickedMesh.name)==="metallo")burst(hit.pickedPoint,[1,.9,.55],5,2.4,.25,.07);
+  try{const n=hit.getNormal(true);if(n)addDecal(hit.pickedPoint,n,fx.decal);}catch(e){}}
+function updateFx(dt){if(muzzleLight.intensity>0)muzzleLight.intensity=Math.max(0,muzzleLight.intensity-dt*26);
+  for(let i=casings.length-1;i>=0;i--){const c=casings[i];c.t-=dt;
+    c.vel.y-=9.8*dt;c.m.position.addInPlace(c.vel.scale(dt));
+    c.m.rotation.x+=c.spin.x*dt;c.m.rotation.y+=c.spin.y*dt;c.m.rotation.z+=c.spin.z*dt;
+    if(c.m.position.y<.035){c.m.position.y=.035;
+      if(!c.bounced&&Math.abs(c.vel.y)>1){c.bounced=true;c.vel.y*=-.38;c.vel.x*=.55;c.vel.z*=.55;
+        c.spin.scaleInPlace(.4);if(Math.random()<.5)beep(2600+Math.random()*900,.03,"sine",.018);}
+      else{c.vel.set(0,0,0);c.spin.set(0,0,0);c.m.rotation.x=Math.PI/2;}}
+    if(c.t<=0){c.m.dispose();casings.splice(i,1);}}}
 let AC=null;
 function audio(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)();}catch(e){}}if(AC&&AC.state==="suspended")AC.resume();return AC;}
 function beep(freq,dur,type,vol,slide){const ac=audio();if(!ac)return;const o=ac.createOscillator(),g=ac.createGain();
@@ -845,6 +894,8 @@ function shoot(){if(G.state!=="fight"&&G.state!=="buy")return;
   const muzzleWorld=new BABYLON.Vector3();vm.computeWorldMatrix(true);
   BABYLON.Vector3.TransformCoordinatesToRef(new BABYLON.Vector3(0,.03,.8),vm.getWorldMatrix(),muzzleWorld);
   burst(muzzleWorld,[1,.75,.3],5,1.2,.14,.3,0);
+  muzzleLight.position.copyFrom(muzzleWorld);muzzleLight.intensity=(G.weapon==="awp"||G.weapon==="nova")?3.4:2.1;
+  ejectCasing();
   for(let pi=0;pi<cpPellets(G.weapon);pi++){
     const dir=camera.getForwardRay(1).direction.clone();
     dir.x+=(Math.random()-.5)*2*spread;dir.y+=(Math.random()-.5)*2*spread;dir.z+=(Math.random()-.5)*2*spread;
@@ -864,7 +915,7 @@ function shoot(){if(G.state!=="fight"&&G.state!=="buy")return;
         if(h.pickedMesh.metadata.hp<=0)explodeBarrel(h.pickedMesh);return true;}
       return false;};
     if(hit&&hit.hit){if(!applyHit(hit,1)){
-      burst(hit.pickedPoint,[.85,.8,.7],7,1.8,.4,.14);
+      impactFx(hit);
       const surf=cpSurfaceOf(hit.pickedMesh.name),factor=cpWallbangFactor(G.weapon,surf);
       if(factor>0){const origin=hit.pickedPoint.add(dir.scale(.15));
         const ray2=new BABYLON.Ray(origin,dir,CP_SURFACE[surf].depth);
@@ -1627,6 +1678,7 @@ engine.runRenderLoop(()=>{const now=performance.now();const rawDt=(now-last)/100
     if(p.m.position.y<.12){p.m.position.y=.12;p.vel.y*=-.42;p.vel.x*=.7;p.vel.z*=.7;}
     if(p.t<=0||(p.type==="molotov"&&p.m.position.y<=.16&&p.vel.y<0)){detonate(p);projectiles.splice(i,1);}}
   lerpStage(dt);updateZones(dt);updateBomb(dt);updateDrones(dt);updateChest(dt);updateHostage(dt);updatePact(dt);
+  updateFx(dt);
   for(let i=tracers.length-1;i>=0;i--){tracers[i].t-=dt;
     if(tracers[i].t<=0){tracers[i].m.dispose();tracers.splice(i,1);}}
   if(G.state==="fight"||G.state==="buy")drawRadar();
