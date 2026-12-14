@@ -28,6 +28,7 @@ summary{cursor:pointer;font-weight:700;color:#fff}
 #weaponname{font-size:clamp(12px,2vw,16px);color:#cfe3ff;font-weight:700}
 #radar{position:absolute;top:52px;left:12px;width:104px;height:104px;border-radius:50%;background:rgba(4,20,10,.55);border:1px solid rgba(126,231,135,.55)}
 #feed{position:absolute;top:52px;right:12px;text-align:right;font-size:13px;font-weight:700;text-shadow:0 2px 6px #000;color:#ffe9a8}
+#interact{position:absolute;left:50%;bottom:18%;transform:translateX(-50%);background:rgba(5,8,16,.72);border:1px solid #ffd23f;color:#ffe9a8;border-radius:999px;padding:7px 18px;font-size:clamp(14px,2.4vw,19px);font-weight:800;display:none;white-space:nowrap;text-shadow:0 2px 6px #000}
 #cross{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:22px;color:rgba(255,255,255,.92);text-shadow:0 0 6px #000}
 #hitmarker{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(45deg);font-size:30px;color:#ffd23f;opacity:0;font-weight:900}
 #dmgdir{position:absolute;left:50%;top:50%;width:150px;height:150px;margin:-75px 0 0 -75px;opacity:0;transition:opacity .25s;pointer-events:none}
@@ -66,6 +67,7 @@ summary{cursor:pointer;font-weight:700;color:#fff}
   <div id="bossbar"><span id="bossname">👹 BOSS</span><div class="track"><div id="bossfill"></div></div></div>
   <canvas id="radar" width="104" height="104"></canvas>
   <div id="feed"></div>
+  <div id="interact"></div>
   <div id="cross">+</div><div id="hitmarker">+</div>
   <div id="stats"><span class="hp" id="hp">❤️ 100</span> <span class="armor" id="armor"></span><br><span class="money" id="money">$800</span> <span id="roundinfo"></span></div>
   <div id="ammo"><div id="weaponname">USP</div><span id="ammocount">12 / ∞</span></div>
@@ -111,7 +113,9 @@ summary{cursor:pointer;font-weight:700;color:#fff}
     <p><b>Roguelike:</b> a fine round scegli 1 upgrade su 3 (danno, velocità, vita, ricarica, vampirismo, <b>drone familiare</b> 🛸 che ti orbita sopra la testa e spara da solo ai nemici in vista, fino a 3). Si impilano. Alla morte guadagni Progresso Coins in base ai round superati.</p>
     <p><b>Siti A/B:</b> le zone segnate in arena sono i punti caldi: i nemici avanzano da lì e cercano coperture. I barili rossi esplodono.</p>
     <p><b>Multiplayer:</b> scrivi nome e stanza (o apri il link invito di un amico): vi vedete come soldati animati con nome sopra la testa, puntini azzurri sul radar, e potete spararvi (PvP). I bot e i round restano personali: ognuno combatte la sua run nella stessa arena.</p>
-    <p><b>Motore:</b> Babylon.js, modelli e animazioni procedurali, ombre dinamiche. Versione 9 del remake.</p>
+    <p><b>Elite ✨:</b> dal round 3, circa 1 nemico su 5 è un ELITE viola (punto viola sul radar) con un affisso: <b>corazzato</b> (+80% vita, grigio-blu), <b>veloce</b> (+45% velocità, strisce gialle), <b>vampirico</b> (si cura colpindoti, nucleo rosso) o <b>esplosivo</b> (barilotto rosso: uccidilo e allontanati, esplode dopo ~0,6s). Elite = reward doppia.</p>
+    <p><b>Scrigno 🎁:</b> ogni round c'è 1 scrigno luminoso (punto oro sul radar): avvicinati e premi <b>E</b> (o 🧨) per aprirlo — soldi, vita piena, granata gratis o un upgrade extra. Vale 1 volta per round, anche durante la buy.</p>
+    <p><b>Motore:</b> Babylon.js, modelli e animazioni procedurali, ombre dinamiche. Versione 10 del remake.</p>
   </details>
 </div>
 
@@ -198,8 +202,33 @@ const CP_DRONE={max:3,baseDmg:9,dmgPerLevel:4,interval:.95,range:34};
 function cpDroneCount(level){return Math.max(0,Math.min(CP_DRONE.max,level||0));}
 function cpDroneDamage(level){return level<=0?0:CP_DRONE.baseDmg+CP_DRONE.dmgPerLevel*(level-1);}
 function cpDroneInterval(level){return Math.max(.55,CP_DRONE.interval-.14*Math.max(0,(level||1)-1));}
+const CP_ELITE={chance:.18,minRound:3,from:3,
+  affixes:["corazzato","veloce","vampirico","esplosivo"],
+  armoredHp:1.8,fastSpeed:1.45,vampHeal:.5,explosiveDmg:45,explosiveRange:6,explosiveDelay:.6};
+function cpEliteAffix(round,boss,rng){
+  if(boss||round<CP_ELITE.minRound)return null;
+  if(rng()>=CP_ELITE.chance)return null;
+  return CP_ELITE.affixes[Math.floor(rng()*CP_ELITE.affixes.length)]||"corazzato";}
+function cpEliteHp(base,affix){return Math.round(base*(affix==="corazzato"?CP_ELITE.armoredHp:1));}
+function cpEliteSpeed(speed,affix){return speed*(affix==="veloce"?CP_ELITE.fastSpeed:1);}
+function cpEliteReward(base,zone,affix){
+  let r=base;
+  if(affix==="corazzato"||affix==="veloce"||affix==="vampirico"||affix==="esplosivo")r*=2;
+  if(zone==="knife")return CP_KNIFE.reward;
+  return r;}
+function cpVampHeal(dmg,affix){return affix==="vampirico"&&dmg>0?dmg*CP_ELITE.vampHeal:0;}
+function cpExplosiveDamage(dist){
+  if(dist>=CP_ELITE.explosiveRange)return 0;
+  return Math.round(CP_ELITE.explosiveDmg*(1-dist/CP_ELITE.explosiveRange));}
+const CP_CHEST={interactRange:3.2,moneyMin:400,moneyMax:900};
+function cpChestReward(rng){
+  const r=rng();
+  if(r<.4)return {type:"money",amount:CP_CHEST.moneyMin+Math.floor(rng()*(CP_CHEST.moneyMax-CP_CHEST.moneyMin+1))};
+  if(r<.6)return {type:"heal"};
+  if(r<.8)return {type:"grenade",grenade:"he"};
+  return {type:"upgrade"};}
 /*ENDPURE*/
-if(typeof module!=="undefined"&&module.exports){module.exports={CP_WEAPONS,CP_UPGRADES,cpKillReward,cpRoundBonus,cpDamage,cpEnemyCount,cpEnemyHp,cpCoins,cpDraftPick,cpEnemyHitScale,cpDamageAngle,CP_ENEMY_TYPES,cpEnemyType,cpShieldDamage,CP_KNIFE,cpPellets,cpFalloff,cpKnifeDamage,CP_BOMB,CP_SITES,cpInSite,cpBombBeep,CP_BOSS,cpBossPhase,cpSlamDamage,CP_DRONE,cpDroneCount,cpDroneDamage,cpDroneInterval};}
+if(typeof module!=="undefined"&&module.exports){module.exports={CP_WEAPONS,CP_UPGRADES,cpKillReward,cpRoundBonus,cpDamage,cpEnemyCount,cpEnemyHp,cpCoins,cpDraftPick,cpEnemyHitScale,cpDamageAngle,CP_ENEMY_TYPES,cpEnemyType,cpShieldDamage,CP_KNIFE,cpPellets,cpFalloff,cpKnifeDamage,CP_BOMB,CP_SITES,cpInSite,cpBombBeep,CP_BOSS,cpBossPhase,cpSlamDamage,CP_DRONE,cpDroneCount,cpDroneDamage,cpDroneInterval,CP_ELITE,cpEliteAffix,cpEliteHp,cpEliteSpeed,cpEliteReward,cpVampHeal,cpExplosiveDamage,CP_CHEST,cpChestReward};}
 </script>
 <script>
 "use strict";
@@ -307,10 +336,10 @@ for(let i=0;i<14;i++){const cl=new BABYLON.TransformNode("cloud",scene);
 // ---------- soldier factory (articulated, animated) ----------
 function part(parent,w,h,d,x,y,z,material,name){const m=BABYLON.MeshBuilder.CreateBox(name||"part",{width:w,height:h,depth:d},scene);
   m.parent=parent;m.position.set(x,y,z);m.material=material;m.receiveShadows=true;shadows.addShadowCaster(m);return m;}
-function makeSoldier(team,boss,kind){
+function makeSoldier(team,boss,kind,affix){
   kind=kind||(boss?"boss":"grunt");
   const s=boss?1.55:(kind==="shield"?1.14:(kind==="rusher"?.95:1));
-  const uniform=kind==="sniper"?mat("uniS",.16,.2,.34):kind==="rusher"?mat("uniR",.5,.24,.12):kind==="shield"?mat("uniSh",.3,.3,.34):team==="enemy"?mat("uniE",.32,.36,.24):mat("uniF",.2,.3,.45);
+  const uniform=affix==="corazzato"?mat("uniEliteArm",.42,.5,.62):kind==="sniper"?mat("uniS",.16,.2,.34):kind==="rusher"?mat("uniR",.5,.24,.12):kind==="shield"?mat("uniSh",.3,.3,.34):team==="enemy"?mat("uniE",.32,.36,.24):mat("uniF",.2,.3,.45);
   const vest=kind==="shield"?mat("vestSh",.42,.44,.48):team==="enemy"?mat("vestE",.16,.17,.14):mat("vestF",.1,.14,.22);
   const skin=mat("skin",.85,.62,.45),dark=mat("dark",.08,.08,.1);
   const accent=boss?mat("bossAcc",.85,.15,.1,{emissive:[.5,.05,.02]}):kind==="rusher"?mat("accR",1,.5,.05,{emissive:[.45,.18,0]}):kind==="sniper"?mat("accS",.55,.25,1,{emissive:[.25,.08,.5]}):kind==="shield"?mat("accSh",1,.78,.1,{emissive:[.4,.28,0]}):(team==="enemy"?mat("accE",.8,.45,.1):mat("accF",.2,.6,1));
@@ -339,6 +368,18 @@ function makeSoldier(team,boss,kind){
     part(torso,.3,.3,.1,0,.34,.24,mat("bossCore",1,.35,.1,{emissive:[1,.25,.05]}),"core");
     part(torso,.34,.2,.5,-.48,.58,0,accent,"bigpad");part(torso,.34,.2,.5,.48,.58,0,accent,"bigpad");
     part(torso,.66,.18,.46,0,-.08,0,accent,"bossbelt");}
+  if(affix==="corazzato"){const plate=mat("elitePlate",.68,.74,.84,{emissive:[.12,.18,.3]});
+    part(torso,.64,.2,.4,0,.56,0,plate,"elitepad");part(torso,.22,.34,.3,-.33,.42,0,plate,"elitepad");
+    part(torso,.22,.34,.3,.33,.42,0,plate,"elitepad");part(torso,.6,.36,.06,0,.3,-.31,plate,"eliteback");
+    part(headG,.46,.14,.46,0,.47,0,plate,"elitepad");}
+  if(affix==="veloce"){const stripe=mat("eliteStripe",1,.85,.08,{emissive:[.95,.75,.05]});
+    part(torso,.6,.09,.38,0,.5,0,stripe,"elitestripe");part(torso,.6,.09,.38,0,-.02,0,stripe,"elitestripe");
+    part(hips,.5,.08,.34,0,-.08,0,stripe,"elitestripe");}
+  if(affix==="vampirico"){part(torso,.24,.24,.08,0,.32,.24,mat("eliteVampCore",1,.08,.08,{emissive:[.95,.06,.06]}),"elitecore");
+    part(headG,.1,.08,.05,-.1,.22,.2,mat("eliteVampEye",1,.12,.12,{emissive:[1,.08,.08]}),"eliteeye");
+    part(headG,.1,.08,.05,.1,.22,.2,mat("eliteVampEye",1,.12,.12,{emissive:[1,.08,.08]}),"eliteeye");}
+  if(affix==="esplosivo"){part(torso,.3,.42,.22,0,.32,-.4,mat("eliteTank",.78,.18,.12,{emissive:[.28,.03,.01]}),"elitetank");
+    part(torso,.32,.12,.24,0,.58,-.4,mat("barrel",.78,.2,.14),"elitetank");}
   function arm(side){const sh=new BABYLON.TransformNode("sh",scene);sh.parent=torso;
     sh.position.set(.36*side,.52,0);
     part(sh,.17,.42,.19,0,-.18,0,uniform,"upperarm");
@@ -503,14 +544,19 @@ buildViewmodel("usp");
 const spawnPts=[[-22,-22],[22,-22],[0,-30],[-30,-8],[30,-8],[-14,-26],[14,-26],[0,-18]];
 const coverPts=[[-6,-8],[7,-4],[0,6],[-14,2],[14,4],[-18,-14],[18,-16],[0,-12],[-12,14],[13,-2],[4,-18],[10,20]];
 function spawnEnemy(i,boss){const kind=cpEnemyType(G.round,i,boss);const T=CP_ENEMY_TYPES[kind];
-  const sol=makeSoldier("enemy",boss,kind);
+  const affix=cpEliteAffix(G.round,boss,Math.random);
+  const sol=makeSoldier("enemy",boss,kind,affix);
   const sp=boss?[0,-28]:spawnPts[i%spawnPts.length];
   sol.root.position.set(sp[0]+(Math.random()-.5)*4,0,sp[1]+(Math.random()-.5)*4);
-  const e={sol,kind,hp:cpEnemyHp(G.round,boss,kind),maxhp:cpEnemyHp(G.round,boss,kind),boss:!!boss,
-    speed:(boss?2.1:2.6+Math.random()*.9+Math.min(1.2,G.round*.06))*T.speed,shootT:(boss?2:kind==="sniper"?3.4:2.2+Math.random()*1.8)+(G.round<=1?1.8:0),
+  const baseHp=cpEnemyHp(G.round,boss,kind),hp=cpEliteHp(baseHp,affix);
+  const baseSpeed=(boss?2.1:2.6+Math.random()*.9+Math.min(1.2,G.round*.06))*T.speed;
+  const e={sol,kind,affix:affix||null,hp,maxhp:hp,boss:!!boss,
+    speed:cpEliteSpeed(baseSpeed,affix),shootT:(boss?2:kind==="sniper"?3.4:2.2+Math.random()*1.8)+(G.round<=1?1.8:0),
     burst:0,strafe:Math.random()<.5?-1:1,strafeT:0,cover:null,coverT:0,vel:new BABYLON.Vector3(),slamT:4.5,slamState:0,slamP:0,slamRing:null,enraged:false};
   sol.meshes.forEach(m=>{m.metadata={enemy:e,zone:m.name==="head"||m.name==="lens"?"head":(m.name==="shield"||m.name==="shieldstripe"||m.name==="shieldslit"?"shield":(m.name==="thigh"||m.name==="shin"||m.name==="boot"?"leg":"body"))};});
-  G.enemies.push(e);return e;}
+  G.enemies.push(e);
+  if(affix){feed("✨ ELITE "+affix+" in arrivo (−"+T.name+")!");beep(1320,.12,"sine",.12,240);}
+  return e;}
 function clearEnemies(){G.enemies.forEach(e=>e.sol.root.dispose());G.enemies=[];}
 function collideXZ(pos,r,feetY){for(const c of colliders){
     if(feetY>=c.top-.35)continue;
@@ -542,11 +588,21 @@ function damageEnemy(e,dmg,zone,point){if(e.hp<=0)return;
   if(e.boss)$("bossfill").style.width=Math.max(0,e.hp/e.maxhp*100)+"%";
   if(e.hp<=0){e.sol.anim.dead=.001;e.sol.anim.deadDir=zone==="head"?-1:(Math.random()<.5?-1:1);if(e.slamRing){e.slamRing.dispose();e.slamRing=null;}G.kills++;
     const T=CP_ENEMY_TYPES[e.kind||"grunt"];
-    const reward=(zone==="knife"?CP_KNIFE.reward:(zone==="head"?450:T.reward));G.money+=reward;
-    feed((zone==="knife"?"🔪 COLTELLATA ":zone==="head"?"🎯 HEADSHOT ":T.ico+" "+T.name+" eliminato ")+"+$"+reward);SFX.kill();
+    const baseReward=zone==="head"?450:T.reward;
+    const reward=cpEliteReward(baseReward,zone,e.affix);G.money+=reward;
+    const eliteTxt=e.affix?"ELITE "+e.affix+" eliminato ":"";
+    feed((zone==="knife"?"🔪 COLTELLATA ":zone==="head"?"🎯 HEADSHOT ":T.ico+" "+T.name+" eliminato ")+eliteTxt+"+$"+reward);SFX.kill();
     if(up("vamp"))G.hp=Math.min(G.maxhp,G.hp+3*up("vamp"));
     burst(e.sol.root.position.add(new BABYLON.Vector3(0,1.2,0)),[1,.6,.2],26,3.4,.7,.22);
-    setTimeout(()=>{e.sol.root.dispose();},2600);
+    if(e.affix==="esplosivo"&&!e.burstPending){e.burstPending=true;
+      feed("💣 ELITE esplosivo! Allontanati!");
+      setTimeout(()=>burst(e.sol.root.position.add(new BABYLON.Vector3(0,.45,-.3)),[1,.2,.1],10,2,.45,.35,0),110);
+      setTimeout(()=>beep(1560,.14,"square",.2,-700),300);
+      setTimeout(()=>{if(!e.sol.root.isDisposed()){const p=e.sol.root.position.clone();SFX.boom();G.shake=Math.min(.6,G.shake+.35);
+        burst(p.add(new BABYLON.Vector3(0,1,0)),[1,.5,.15],50,6.5,.7,.45,-2);
+        const pd=BABYLON.Vector3.Distance(player.pos,e.sol.root.position);
+        const dmg=cpExplosiveDamage(pd);if(dmg>0)hurtPlayer(dmg,e.sol.root.position);}},CP_ELITE.explosiveDelay*1000);}
+    setTimeout(()=>{if(!e.sol.root.isDisposed())e.sol.root.dispose();},2600);
     if(e.boss){$("bossbar").style.display="none";feed("👹 BOSS ELIMINATO +$1000");G.money+=1000;}
     updateHUD();checkRoundEnd();}}
 
@@ -604,12 +660,15 @@ function explodeBarrel(b){if(b.metadata.dead)return;b.metadata.dead=true;
   const pd=BABYLON.Vector3.Distance(player.pos,p);if(pd<6)hurtPlayer(Math.round(55*(1-pd/6)),p);
   barrels.forEach(o=>{if(o!==b&&!o.metadata.dead&&BABYLON.Vector3.Distance(o.position,p)<6)
     setTimeout(()=>explodeBarrel(o),140);});}
-function hurtPlayer(dmg,from){if((G.state!=="fight"&&G.state!=="buy")||G.hp<=0)return;
+function hurtPlayer(dmg,from,affix){if((G.state!=="fight"&&G.state!=="buy")||G.hp<=0)return;
   if(from){const dd=$("dmgdir");dd.style.transform="rotate("+cpDamageAngle(player.yaw,from.x-player.pos.x,from.z-player.pos.z)+"deg)";
     dd.style.opacity=1;clearTimeout(dd._t);dd._t=setTimeout(()=>dd.style.opacity=0,700);}
   dmg*=Math.pow(.9,up("armor"));
   if(G.armor>0){const absorbed=Math.min(G.armor,dmg*.55);G.armor-=absorbed;dmg-=absorbed;}
   G.hp-=dmg;G.shake=Math.min(.5,G.shake+.18);SFX.hurt();
+  const heal=cpVampHeal(dmg,affix);
+  if(heal>0&&from&&from!==CHEST.pos){const hitE=G.enemies.find(en=>en.affix==="vampirico"&&en.hp>0&&en.sol.root.position===from);
+    if(hitE){hitE.hp=Math.min(hitE.maxhp,hitE.hp+heal);burst(from.add(new BABYLON.Vector3(0,1.3,0)),[1,.15,.15],6,1.4,.35,.2,1);}}
   $("dmgvin").style.opacity=.9;setTimeout(()=>$("dmgvin").style.opacity=G.hp<35?.45:0,160);
   updateHUD();if(G.hp<=0)gameOver();}
 function shoot(){if(G.state!=="fight"&&G.state!=="buy")return;
@@ -736,6 +795,70 @@ function detonate(p){const pos=p.m.position.clone();p.m.dispose();
     if(pd<14){$("flashvin").style.opacity=Math.max(0,1-pd/14);
       setTimeout(()=>$("flashvin").style.opacity=0,900);}}}
 
+// ---------- scrigno roguelike ----------
+const CHEST={root:null,lidPivot:null,light:null,pos:new BABYLON.Vector3(),active:false,opening:false,t:0,baseY:0,spawnedRound:0,fxT:0};
+function randomChestPos(){for(let k=0;k<40;k++){const x=-30+Math.random()*60,z=-30+Math.random()*60;
+    if(Math.hypot(x,z-26)<6||Math.hypot(x-(-22),z-(-22))<5||Math.hypot(x-22,z-(-22))<5)continue;
+    if(colliders.some(c=>x>c.minX-1&&x<c.maxX+1&&z>c.minZ-1&&z<c.maxZ+1&&c.top>1.4))continue;
+    return {x,z};}
+  return {x:0,z:8};}
+function spawnChest(){clearChest(false);
+  const p=randomChestPos();const root=new BABYLON.TransformNode("chest",scene);
+  root.position.set(p.x,0,p.z);root.rotation.y=Math.random()*Math.PI*2;
+  const wood=mat("chestWood",.45,.3,.16),trim=mat("chestTrim",.95,.75,.22,{emissive:[.55,.4,.08]});
+  const base=BABYLON.MeshBuilder.CreateBox("chestBase",{width:1.15,height:.62,depth:.8},scene);
+  base.parent=root;base.position.y=.31;base.material=wood;shadows.addShadowCaster(base);
+  const glow=BABYLON.MeshBuilder.CreateBox("chestGlow",{width:1.16,height:.1,depth:.81},scene);
+  glow.parent=root;glow.position.y=.66;glow.material=trim;glow.isPickable=false;
+  const pivot=new BABYLON.TransformNode("chestLidPivot",scene);pivot.parent=root;pivot.position.set(0,.62,-.4);
+  const lid=BABYLON.MeshBuilder.CreateBox("chestLid",{width:1.15,height:.34,depth:.8},scene);
+  lid.parent=pivot;lid.position.set(0,.17,.4);lid.material=wood;shadows.addShadowCaster(lid);
+  const band=BABYLON.MeshBuilder.CreateBox("chestBand",{width:1.17,height:.36,depth:.1},scene);
+  band.parent=pivot;band.position.set(0,.17,.4);band.material=trim;band.isPickable=false;
+  const lock=BABYLON.MeshBuilder.CreateBox("chestLock",{width:.24,height:.3,depth:.08},scene);
+  lock.parent=root;lock.position.set(0,.62,.44);lock.material=trim;lock.isPickable=false;
+  const light=new BABYLON.PointLight("chestLight",new BABYLON.Vector3(p.x,2.2,p.z),scene);
+  light.diffuse=new BABYLON.Color3(1,.78,.3);light.intensity=1.5;light.range=10;
+  Object.assign(CHEST,{root,lidPivot:pivot,light,pos:new BABYLON.Vector3(p.x,0,p.z),active:true,opening:false,t:0,baseY:0,spawnedRound:G.round,fxT:0});
+  feed("🎁 Uno scrigno misterioso è apparso in arena — punto oro sul radar!");
+  beep(880,.14,"sine",.1,220);}
+function clearChest(hideHint){if(CHEST.root)CHEST.root.dispose();if(CHEST.light)CHEST.light.dispose();
+  Object.assign(CHEST,{root:null,lidPivot:null,light:null,active:false,opening:false,t:0,fxT:0});
+  if(hideHint!==false)$("interact").style.display="none";}
+function applyUpgrade(u){G.upgrades[u.id]=up(u.id)+1;
+  if(u.id==="hp"){G.maxhp+=25;G.hp=Math.min(G.maxhp,G.hp+25);}
+  if(u.id==="armor")G.armor+=40;
+  if(u.id==="drone"){syncDrones();feed("🛸 Drone familiare attivo ×"+cpDroneCount(up("drone"))+" — spara da solo ai nemici in vista");}
+  feed(u.ico+" "+u.name+" lv."+up(u.id));}
+function openChest(){if(!CHEST.active||CHEST.opening||G.state==="draft"||G.state==="over")return;
+  if(BABYLON.Vector3.Distance(player.pos,CHEST.pos)>CP_CHEST.interactRange)return;
+  CHEST.opening=true;CHEST.t=0;$("interact").style.display="none";SFX.buy();
+  const r=cpChestReward(Math.random);
+  if(r.type==="money"){G.money+=r.amount;feed("🎁 Scrigno: +$"+r.amount+"!");}
+  else if(r.type==="heal"){G.hp=G.maxhp;feed("🎁 Scrigno: vita piena! ❤️");}
+  else if(r.type==="grenade"){G.grenades[r.grenade]++;G.grenadeSel=r.grenade;feed("🎁 Scrigno: granata "+CP_GRENADES[r.grenade].name+" gratis "+CP_GRENADES[r.grenade].ico);}
+  else{const owned=CP_UPGRADES.filter(u=>up(u.id)>0);
+    const pool=owned.length?owned:CP_UPGRADES;
+    const u=pool[Math.floor(Math.random()*pool.length)];applyUpgrade(u);feed(u.ico+" Scrigno: "+u.name+" gratis!");}
+  burst(CHEST.pos.add(new BABYLON.Vector3(0,1,0)),[1,.82,.25],42,4.5,.85,.28,1.5);
+  updateHUD();}
+function updateChest(dt){if(!CHEST.root)return;
+  if(!CHEST.opening){CHEST.t+=dt;CHEST.root.rotation.y+=dt*.55;
+    CHEST.root.position.y=.18+Math.sin(CHEST.t*2.2)*.14;
+    if(CHEST.light){CHEST.light.intensity=1.35+Math.sin(CHEST.t*3)*.35;
+      CHEST.light.position.set(CHEST.root.position.x,2.2+CHEST.root.position.y,CHEST.root.position.z);}
+    CHEST.fxT-=dt;if(CHEST.fxT<=0){CHEST.fxT=.45;
+      burst(CHEST.pos.add(new BABYLON.Vector3(0,1.1+CHEST.root.position.y,0)),[1,.85,.3],2,1.1,.4,.2,.6);}
+    const near=BABYLON.Vector3.Distance(player.pos,CHEST.pos)<=CP_CHEST.interactRange&&(G.state==="fight"||G.state==="buy");
+    const el=$("interact");
+    if(near){el.style.display="block";el.textContent=(isTouch?"🧨":"E")+" Apri lo scrigno 🎁";
+      if(keys["KeyE"])openChest();}
+    else el.style.display="none";}
+  else{CHEST.t+=dt;const p=Math.min(1,CHEST.t/.55);
+    if(CHEST.lidPivot)CHEST.lidPivot.rotation.x=-p*1.85*(0.4+0.6*(1-Math.pow(1-p,2)));
+    if(CHEST.light)CHEST.light.intensity=Math.max(0,2-p*1.4);
+    if(p>=1){CHEST.active=false;setTimeout(()=>clearChest(true),1100);CHEST.opening=false;}}}
+
 // ---------- bomba A/B: pianta, difendi, disinnesco nemico ----------
 const BOMB={planted:false,done:false,site:null,t:0,plantP:0,defuseP:0,defuser:null,mesh:null,led:null,light:null,beepT:0};
 function resetBomb(){if(BOMB.mesh)BOMB.mesh.dispose();if(BOMB.light)BOMB.light.dispose();
@@ -799,7 +922,8 @@ function startRun(){mpConnect();clearEnemies();Object.assign(G,{state:"buy",roun
   $("start").style.display="none";$("gameover").style.display="none";$("hud").style.display="block";
   if(isTouch)$("touch").style.display="block";
   nextRound();}
-function nextRound(){G.round++;clearEnemies();clearZones();resetBomb();syncDrones();G.state="buy";G.phaseT=12;
+function nextRound(){G.round++;clearEnemies();clearZones();resetBomb();clearChest(true);syncDrones();G.state="buy";G.phaseT=12;
+  spawnChest();
   player.pos.set(0,0,26);player.yaw=0;player.pitch=0;
   G.hp=Math.min(G.maxhp,G.hp+20);
   objective("Round "+G.round+" — compra armi (B), poi elimina i nemici o pianta la bomba in A/B");
@@ -825,11 +949,8 @@ function checkRoundEnd(){if(G.state!=="fight")return;
     $("draftgrid").innerHTML="";
     picks.forEach(u=>{const b=document.createElement("button");b.className="card";
       b.innerHTML="<div class='ico'>"+u.ico+"</div><b>"+u.name+"</b><small>"+u.desc+(up(u.id)?"<br>Livello attuale: "+up(u.id):"")+"</small>";
-      b.onclick=()=>{G.upgrades[u.id]=up(u.id)+1;
-        if(u.id==="hp"){G.maxhp+=25;G.hp=Math.min(G.maxhp,G.hp+25);}
-        if(u.id==="armor")G.armor+=40;
-        if(u.id==="drone"){syncDrones();feed("🛸 Drone familiare attivo ×"+cpDroneCount(up("drone"))+" — spara da solo ai nemici in vista");}
-        $("draftpanel").style.display="none";feed(u.ico+" "+u.name+" lv."+up(u.id));
+      b.onclick=()=>{applyUpgrade(u);
+        $("draftpanel").style.display="none";
         nextRound();};
       $("draftgrid").appendChild(b);});
     $("draftpanel").style.display="block";updateHUD();}}
@@ -837,6 +958,7 @@ function gameOver(){G.state="over";SFX.boom();
   const coins=cpCoins(G.round-1,G.kills);meta.coins+=coins;meta.best=Math.max(meta.best,G.round);
   try{localStorage.setItem("cp-meta",JSON.stringify(meta));}catch(e){}
   if(document.pointerLockElement)document.exitPointerLock();
+  clearChest(true);
   $("buypanel").style.display="none";$("draftpanel").style.display="none";$("touch").style.display="none";$("hud").style.display="none";$("bossbar").style.display="none";
   $("gosummary").innerHTML="Sei caduto al round <b>"+G.round+"</b> con <b>"+G.kills+"</b> kill.<br>🪙 +"+coins+" Progresso Coins (totale "+meta.coins+") · 🏆 Record: round "+meta.best;
   $("gameover").style.display="flex";}
@@ -1000,7 +1122,7 @@ function updateEnemy(e,dt){const sol=e.sol;
         const hitPoint=pEye.add(new BABYLON.Vector3((Math.random()-.5)*2*spread,(Math.random()-.5)*1.4*spread,(Math.random()-.5)*2*spread));
         tracer(mw,hitPoint,e.kind==="sniper"?[1,.15,.4]:[1,.45,.3]);burst(mw,[1,.7,.3],4,1,.12,.26,0);
         const hitChance=Math.max(.04,.42+T.hit-dist*.007-(player.crouch?.12:0)-(Math.abs(joyVec.x)+Math.abs(joyVec.y)>.2?.06:0))*cpEnemyHitScale(G.round);
-        if(Math.random()<hitChance)hurtPlayer(Math.round((e.boss?13:(G.round<=1?6:8+Math.floor(G.round*.7)))*T.dmg),sol.root.position);}}}
+        if(Math.random()<hitChance)hurtPlayer(Math.round((e.boss?13:(G.round<=1?6:8+Math.floor(G.round*.7)))*T.dmg),sol.root.position,e.affix);}}}
   animateSoldier(sol,dt,speedNow,sees);
 }
 
@@ -1109,6 +1231,8 @@ function drawRadar(){const c=$("radar").getContext("2d");c.clearRect(0,0,104,104
   plot(-22,-22,"#ffa028",4);plot(22,-22,"#4da3ff",4);
   if(BOMB.planted&&BOMB.mesh)plot(BOMB.mesh.position.x,BOMB.mesh.position.z,Math.sin(G.time*10)>0?"#ff2020":"#ffffff",4.6);
   G.enemies.forEach(e=>{if(e.hp>0)plot(e.sol.root.position.x,e.sol.root.position.z,CP_ENEMY_TYPES[e.kind||"grunt"].color,e.boss?5:e.kind==="shield"?4.4:3.4);});
+  if(CHEST.active&&CHEST.root)plot(CHEST.pos.x,CHEST.pos.z,Math.sin(G.time*8)>0?"#ffd23f":"#fff3b0",4.6);
+  G.enemies.forEach(e=>{if(e.hp>0&&e.affix)plot(e.sol.root.position.x,e.sol.root.position.z,"#c77dff",e.boss?5.6:4.4);});
   Object.values(MP.remotes).forEach(r=>{if(r.hp>0)plot(r.sol.root.position.x,r.sol.root.position.z,"#4dd8ff",4);});
   drones.forEach(d=>plot(d.root.position.x,d.root.position.z,"#37e6ff",2.6));
   c.fillStyle="#fff";c.beginPath();c.moveTo(52,44);c.lineTo(47,58);c.lineTo(57,58);c.closePath();c.fill();}
@@ -1173,7 +1297,7 @@ engine.runRenderLoop(()=>{const now=performance.now();let dt=Math.min(.05,(now-l
     p.m.rotation.x+=dt*9;
     if(p.m.position.y<.12){p.m.position.y=.12;p.vel.y*=-.42;p.vel.x*=.7;p.vel.z*=.7;}
     if(p.t<=0||(p.type==="molotov"&&p.m.position.y<=.16&&p.vel.y<0)){detonate(p);projectiles.splice(i,1);}}
-  updateZones(dt);updateBomb(dt);updateDrones(dt);
+  updateZones(dt);updateBomb(dt);updateDrones(dt);updateChest(dt);
   for(let i=tracers.length-1;i>=0;i--){tracers[i].t-=dt;
     if(tracers[i].t<=0){tracers[i].m.dispose();tracers.splice(i,1);}}
   if(G.state==="fight"||G.state==="buy")drawRadar();
