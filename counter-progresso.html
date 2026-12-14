@@ -115,6 +115,7 @@ summary{cursor:pointer;font-weight:700;color:#fff}
     <p><b>Multiplayer:</b> scrivi nome e stanza (o apri il link invito di un amico): vi vedete come soldati animati con nome sopra la testa, puntini azzurri sul radar, e potete spararvi (PvP). I bot e i round restano personali: ognuno combatte la sua run nella stessa arena.</p>
     <p><b>Elite ✨:</b> dal round 3, circa 1 nemico su 5 è un ELITE viola (punto viola sul radar) con un affisso: <b>corazzato</b> (+80% vita, grigio-blu), <b>veloce</b> (+45% velocità, strisce gialle), <b>vampirico</b> (si cura colpindoti, nucleo rosso) o <b>esplosivo</b> (barilotto rosso: uccidilo e allontanati, esplode dopo ~0,6s). Elite = reward doppia.</p>
     <p><b>Scrigno 🎁:</b> ogni round c'è 1 scrigno luminoso (punto oro sul radar): avvicinati e premi <b>E</b> (o 🧨) per aprirlo — soldi, vita piena, granata gratis o un upgrade extra. Vale 1 volta per round, anche durante la buy.</p>
+    <p><b>Ostaggio 🙋:</b> ogni 3 round (dal 3) un civile in arancione aspetta a mani in alto vicino ad A o B (punto bianco sul radar): avvicinati e premi <b>E</b> (o 🧨) per liberarlo, poi scortalo fino all'anello verde a sud (punto verde sul radar): <b>+$800</b> e +30 vita. Se finisci il round prima, niente ricompensa ma nessuna penalità.</p>
     <p><b>Motore:</b> Babylon.js, modelli e animazioni procedurali, ombre dinamiche. Versione 10 del remake.</p>
   </details>
 </div>
@@ -233,8 +234,14 @@ const CP_STAGES=[
  {name:"Notte neon",ico:"🌃",sky:[.05,.08,.2],fog:[.1,.14,.3],fogStart:38,fogEnd:105,sun:.42,sunCol:[.55,.7,1],hemi:.46,hemiCol:[.6,.72,1],ground:[.08,.1,.18],cloud:[.25,.32,.55],cloudA:.55},
  {name:"Tempesta grigia",ico:"⛈️",sky:[.42,.47,.54],fog:[.5,.55,.62],fogStart:32,fogEnd:92,sun:.68,sunCol:[.85,.9,1],hemi:.58,hemiCol:[.85,.9,1],ground:[.22,.24,.26],cloud:[.45,.48,.55],cloudA:.92}];
 function cpStageForRound(round){return CP_STAGES[Math.floor(Math.max(0,round-1)/5)%CP_STAGES.length];}
+const CP_HOSTAGE={fromRound:3,every:3,reward:800,heal:30,interactRange:3.4,followDist:3.1,speed:5.4,extract:{x:0,z:30},extractRadius:4.6};
+function cpHostageRound(round){return round>=CP_HOSTAGE.fromRound&&round%CP_HOSTAGE.every===0;}
+function cpHostageState(following,distPlayer,distExtract){
+  if(following&&distExtract<=CP_HOSTAGE.extractRadius)return"rescued";
+  if(following)return distPlayer>CP_HOSTAGE.followDist?"follow":"wait-near";
+  return distPlayer<=CP_HOSTAGE.interactRange?"can-free":"waiting";}
 /*ENDPURE*/
-if(typeof module!=="undefined"&&module.exports){module.exports={CP_WEAPONS,CP_UPGRADES,cpKillReward,cpRoundBonus,cpDamage,cpEnemyCount,cpEnemyHp,cpCoins,cpDraftPick,cpEnemyHitScale,cpDamageAngle,CP_ENEMY_TYPES,cpEnemyType,cpShieldDamage,CP_KNIFE,cpPellets,cpFalloff,cpKnifeDamage,CP_BOMB,CP_SITES,cpInSite,cpBombBeep,CP_BOSS,cpBossPhase,cpSlamDamage,CP_DRONE,cpDroneCount,cpDroneDamage,cpDroneInterval,CP_ELITE,cpEliteAffix,cpEliteHp,cpEliteSpeed,cpEliteReward,cpVampHeal,cpExplosiveDamage,CP_CHEST,cpChestReward,CP_STAGES,cpStageForRound};}
+if(typeof module!=="undefined"&&module.exports){module.exports={CP_WEAPONS,CP_UPGRADES,cpKillReward,cpRoundBonus,cpDamage,cpEnemyCount,cpEnemyHp,cpCoins,cpDraftPick,cpEnemyHitScale,cpDamageAngle,CP_ENEMY_TYPES,cpEnemyType,cpShieldDamage,CP_KNIFE,cpPellets,cpFalloff,cpKnifeDamage,CP_BOMB,CP_SITES,cpInSite,cpBombBeep,CP_BOSS,cpBossPhase,cpSlamDamage,CP_DRONE,cpDroneCount,cpDroneDamage,cpDroneInterval,CP_ELITE,cpEliteAffix,cpEliteHp,cpEliteSpeed,cpEliteReward,cpVampHeal,cpExplosiveDamage,CP_CHEST,cpChestReward,CP_STAGES,cpStageForRound,CP_HOSTAGE,cpHostageRound,cpHostageState};}
 </script>
 <script>
 "use strict";
@@ -367,10 +374,10 @@ function part(parent,w,h,d,x,y,z,material,name){const m=BABYLON.MeshBuilder.Crea
 function makeSoldier(team,boss,kind,affix){
   kind=kind||(boss?"boss":"grunt");
   const s=boss?1.55:(kind==="shield"?1.14:(kind==="rusher"?.95:1));
-  const uniform=affix==="corazzato"?mat("uniEliteArm",.42,.5,.62):kind==="sniper"?mat("uniS",.16,.2,.34):kind==="rusher"?mat("uniR",.5,.24,.12):kind==="shield"?mat("uniSh",.3,.3,.34):team==="enemy"?mat("uniE",.32,.36,.24):mat("uniF",.2,.3,.45);
-  const vest=kind==="shield"?mat("vestSh",.42,.44,.48):team==="enemy"?mat("vestE",.16,.17,.14):mat("vestF",.1,.14,.22);
+  const uniform=affix==="corazzato"?mat("uniEliteArm",.42,.5,.62):kind==="sniper"?mat("uniS",.16,.2,.34):kind==="rusher"?mat("uniR",.5,.24,.12):kind==="shield"?mat("uniSh",.3,.3,.34):kind==="hostage"?mat("uniH",.95,.5,.08):team==="enemy"?mat("uniE",.32,.36,.24):mat("uniF",.2,.3,.45);
+  const vest=kind==="shield"?mat("vestSh",.42,.44,.48):kind==="hostage"?mat("vestH",.98,.78,.1,{emissive:[.35,.22,0]}):team==="enemy"?mat("vestE",.16,.17,.14):mat("vestF",.1,.14,.22);
   const skin=mat("skin",.85,.62,.45),dark=mat("dark",.08,.08,.1);
-  const accent=boss?mat("bossAcc",.85,.15,.1,{emissive:[.5,.05,.02]}):kind==="rusher"?mat("accR",1,.5,.05,{emissive:[.45,.18,0]}):kind==="sniper"?mat("accS",.55,.25,1,{emissive:[.25,.08,.5]}):kind==="shield"?mat("accSh",1,.78,.1,{emissive:[.4,.28,0]}):(team==="enemy"?mat("accE",.8,.45,.1):mat("accF",.2,.6,1));
+  const accent=boss?mat("bossAcc",.85,.15,.1,{emissive:[.5,.05,.02]}):kind==="rusher"?mat("accR",1,.5,.05,{emissive:[.45,.18,0]}):kind==="sniper"?mat("accS",.55,.25,1,{emissive:[.25,.08,.5]}):kind==="shield"?mat("accSh",1,.78,.1,{emissive:[.4,.28,0]}):kind==="hostage"?mat("accH",.1,.9,.85,{emissive:[.05,.7,.65]}):(team==="enemy"?mat("accE",.8,.45,.1):mat("accF",.2,.6,1));
   const root=new BABYLON.TransformNode("soldier",scene);root.scaling.setAll(s);
   const hips=new BABYLON.TransformNode("hips",scene);hips.parent=root;hips.position.y=.98;
   part(hips,.46,.3,.3,0,0,0,uniform,"pelvis");
@@ -433,9 +440,12 @@ function makeSoldier(team,boss,kind,affix){
   part(gun,.06,.2,.09,0,-.14,.12,dark,"mag");
   part(gun,.06,.09,.22,0,.1,.1,dark,"sight");
   const muzzle=new BABYLON.TransformNode("muzzle",scene);muzzle.parent=gun;muzzle.position.set(0,.03,kind==="sniper"?1.25:.78);
+  if(kind==="hostage"){part(headG,.4,.14,.4,0,.42,0,accent,"cap");
+    part(headG,.4,.05,.24,0,.36,.28,accent,"capbrim");}
   const meshes=[];root.getChildMeshes().forEach(m=>meshes.push(m));
+  if(kind==="hostage")meshes.forEach(m=>{if(["helmet","brim","visor","backpack","gunbody","barrel","mag","sight","pad"].includes(m.name))m.isVisible=false;});
   return{root,hips,torso,headG,head,armL,armR,legL,legR,gun,muzzle,meshes,scale:s,
-    anim:{phase:Math.random()*6,state:"idle",t:0,dead:0,recoil:0,reload:0,hit:0,slam:0,deadDir:1}};
+    anim:{phase:Math.random()*6,state:"idle",t:0,dead:0,recoil:0,reload:0,hit:0,slam:0,deadDir:1,handsUp:false}};
 }
 function animateSoldier(sol,dt,speed,aiming){
   const a=sol.anim;a.t+=dt;
@@ -467,6 +477,12 @@ function animateSoldier(sol,dt,speed,aiming){
     sol.armR.sh.rotation.x=moving?sw*.55-.5:-.45;sol.armR.el.rotation.x=-.7;
     sol.headG.rotation.x=0;sol.gun.rotation.x=.25;
   }
+  if(a.handsUp){const wob=Math.sin(a.t*3.2)*.14;
+    sol.armL.sh.rotation.x=-2.95+wob;sol.armR.sh.rotation.x=-2.95-wob;
+    sol.armL.el.rotation.x=-.25;sol.armR.el.rotation.x=-.25;
+    sol.armL.sh.rotation.z=.35;sol.armR.sh.rotation.z=-.35;
+    sol.headG.rotation.x=-.18;sol.torso.rotation.x=.02;}
+  else{sol.armL.sh.rotation.z=0;sol.armR.sh.rotation.z=0;}
   a.hit=Math.max(0,(a.hit||0)-dt*5);
   if(a.hit>0){sol.torso.rotation.x-=a.hit*.38;sol.headG.rotation.x-=a.hit*.45;
     sol.armL.sh.rotation.x-=a.hit*.7;sol.armR.sh.rotation.x+=a.hit*.4;}
@@ -887,6 +903,56 @@ function updateChest(dt){if(!CHEST.root)return;
     if(CHEST.light)CHEST.light.intensity=Math.max(0,2-p*1.4);
     if(p>=1){CHEST.active=false;setTimeout(()=>clearChest(true),1100);CHEST.opening=false;}}}
 
+
+// ---------- ostaggio da salvare ----------
+const HOSTAGE={sol:null,ring:null,light:null,following:false,rescued:false,t:0};
+function clearHostage(){if(HOSTAGE.sol)HOSTAGE.sol.root.dispose();
+  if(HOSTAGE.ring)HOSTAGE.ring.dispose();if(HOSTAGE.light)HOSTAGE.light.dispose();
+  Object.assign(HOSTAGE,{sol:null,ring:null,light:null,following:false,rescued:false,t:0});}
+function spawnHostage(){clearHostage();if(!cpHostageRound(G.round))return;
+  const site=Math.random()<.5?CP_SITES.A:CP_SITES.B;
+  const sol=makeSoldier("friend",false,"hostage");
+  sol.root.position.set(site.x+(Math.random()-.5)*3,0,site.z+3.5);
+  sol.root.rotation.y=Math.PI;sol.anim.handsUp=true;
+  const ring=BABYLON.MeshBuilder.CreateTorus("extractring",{diameter:CP_HOSTAGE.extractRadius*2,thickness:.3,tessellation:44},scene);
+  ring.position.set(CP_HOSTAGE.extract.x,.18,CP_HOSTAGE.extract.z);ring.rotation.x=Math.PI/2;
+  ring.material=mat("extractMat",.15,.95,.4,{emissive:[.05,.75,.25]});
+  const light=new BABYLON.PointLight("hostageLight",sol.root.position.add(new BABYLON.Vector3(0,2.6,0)),scene);
+  light.diffuse=new BABYLON.Color3(1,.85,.5);light.intensity=1.1;light.range=11;
+  Object.assign(HOSTAGE,{sol,ring,light,following:false,rescued:false,t:0});
+  feed("🙋 OSTAGGIO vicino al sito "+(site===CP_SITES.A?"A":"B")+" — liberalo con E e scortalo all'anello verde a sud (+$"+CP_HOSTAGE.reward+")!");}
+function rescueHostage(){HOSTAGE.rescued=true;G.money+=CP_HOSTAGE.reward;
+  G.hp=Math.min(G.maxhp,G.hp+CP_HOSTAGE.heal);SFX.win();
+  burst(HOSTAGE.sol.root.position.add(new BABYLON.Vector3(0,1.6,0)),[.3,1,.5],46,5,.9,.3,1);
+  feed("✅ Ostaggio salvato! +$"+CP_HOSTAGE.reward+" e +"+CP_HOSTAGE.heal+" vita");
+  objective("Ostaggio al sicuro ✅ — elimina i nemici rimasti ("+G.enemies.filter(e=>e.hp>0).length+")");
+  clearHostage();updateHUD();}
+function updateHostage(dt){if(!HOSTAGE.sol)return;HOSTAGE.t+=dt;
+  const pos=HOSTAGE.sol.root.position;
+  const distPlayer=Math.hypot(player.pos.x-pos.x,player.pos.z-pos.z);
+  const distExtract=Math.hypot(CP_HOSTAGE.extract.x-pos.x,CP_HOSTAGE.extract.z-pos.z);
+  const st=cpHostageState(HOSTAGE.following,distPlayer,distExtract);
+  if(st==="rescued"&&G.state==="fight"){rescueHostage();return;}
+  if(HOSTAGE.light){HOSTAGE.light.position.set(pos.x,2.6+Math.sin(HOSTAGE.t*4)*.25,pos.z);
+    HOSTAGE.light.intensity=HOSTAGE.following?.7:1.1+Math.sin(HOSTAGE.t*5)*.35;}
+  if(HOSTAGE.ring)HOSTAGE.ring.scaling.setAll(1+Math.sin(HOSTAGE.t*3.4)*.045);
+  let speed=0;
+  if(st==="follow"&&G.state==="fight"){
+    const dx=player.pos.x-pos.x,dz=player.pos.z-pos.z,d=Math.hypot(dx,dz)||1;
+    speed=Math.min(CP_HOSTAGE.speed*(d>9?1.35:1),Math.max(2.4,d*1.15));
+    pos.x+=dx/d*speed*dt;pos.z+=dz/d*speed*dt;collideXZ(pos,.45,0);
+    HOSTAGE.sol.root.rotation.y=Math.atan2(dx,dz);}
+  else if(HOSTAGE.following){HOSTAGE.sol.root.rotation.y=Math.atan2(player.pos.x-pos.x,player.pos.z-pos.z);}
+  HOSTAGE.sol.anim.handsUp=!HOSTAGE.following;
+  animateSoldier(HOSTAGE.sol,dt,speed,false);
+  if(st==="can-free"&&G.state==="fight"){const el=$("interact");
+    el.style.display="block";el.textContent=(isTouch?"🧨":"E")+" Libera l'ostaggio 🙋";
+    if(keys["KeyE"]){HOSTAGE.following=true;SFX.buy();el.style.display="none";
+      feed("🙋 Ostaggio libero — ti segue! Portalo all'anello verde a sud");
+      objective("Scorta l'ostaggio all'anello verde a sud (punto verde sul radar) — non perderlo!");}}
+  else if(HOSTAGE.following&&G.state==="fight"&&distPlayer>13&&Math.floor(HOSTAGE.t*2)!==Math.floor((HOSTAGE.t-dt)*2))
+    feed("⚠️ L'ostaggio è rimasto indietro!");}
+
 // ---------- bomba A/B: pianta, difendi, disinnesco nemico ----------
 const BOMB={planted:false,done:false,site:null,t:0,plantP:0,defuseP:0,defuser:null,mesh:null,led:null,light:null,beepT:0};
 function resetBomb(){if(BOMB.mesh)BOMB.mesh.dispose();if(BOMB.light)BOMB.light.dispose();
@@ -950,7 +1016,7 @@ function startRun(){mpConnect();clearEnemies();Object.assign(G,{state:"buy",roun
   $("start").style.display="none";$("gameover").style.display="none";$("hud").style.display="block";
   if(isTouch)$("touch").style.display="block";
   nextRound();}
-function nextRound(){G.round++;const stg=applyStage(G.round,true);clearEnemies();clearZones();resetBomb();clearChest(true);syncDrones();G.state="buy";G.phaseT=12;
+function nextRound(){G.round++;const stg=applyStage(G.round,true);clearEnemies();clearZones();resetBomb();clearChest(true);clearHostage();syncDrones();G.state="buy";G.phaseT=12;
   spawnChest();
   player.pos.set(0,0,26);player.yaw=0;player.pitch=0;
   G.hp=Math.min(G.maxhp,G.hp+20);
@@ -962,7 +1028,8 @@ function startFight(){closeBuy();G.state="fight";
   for(let i=0;i<n;i++)spawnEnemy(i,false);
   if(bossRound){const b=spawnEnemy(0,true);$("bossbar").style.display="block";
     $("bossname").textContent="👹 BOSS DEL ROUND "+G.round;$("bossfill").style.width="100%";}
-  objective(bossRound?"Elimina il BOSS e la sua scorta!":"Elimina i nemici ("+G.enemies.length+") o pianta la bomba in A/B (tieni E nel sito)");
+  spawnHostage();
+  objective(bossRound?"Elimina il BOSS e la sua scorta!":HOSTAGE.sol?"Libera l'ostaggio 🙋 (punto bianco sul radar) e scortalo a sud, o elimina i nemici ("+G.enemies.length+")":"Elimina i nemici ("+G.enemies.length+") o pianta la bomba in A/B (tieni E nel sito)");
   feed("⚔️ Round "+G.round+" — "+G.enemies.length+" nemici");
   const mix={};G.enemies.forEach(e=>{if(e.kind!=="grunt"&&!e.boss)mix[e.kind]=(mix[e.kind]||0)+1;});
   const mixTxt=Object.keys(mix).map(k=>CP_ENEMY_TYPES[k].ico+" "+CP_ENEMY_TYPES[k].name+" ×"+mix[k]).join(" · ");
@@ -986,7 +1053,7 @@ function gameOver(){G.state="over";SFX.boom();
   const coins=cpCoins(G.round-1,G.kills);meta.coins+=coins;meta.best=Math.max(meta.best,G.round);
   try{localStorage.setItem("cp-meta",JSON.stringify(meta));}catch(e){}
   if(document.pointerLockElement)document.exitPointerLock();
-  clearChest(true);
+  clearChest(true);clearHostage();
   $("buypanel").style.display="none";$("draftpanel").style.display="none";$("touch").style.display="none";$("hud").style.display="none";$("bossbar").style.display="none";
   $("gosummary").innerHTML="Sei caduto al round <b>"+G.round+"</b> con <b>"+G.kills+"</b> kill.<br>🪙 +"+coins+" Progresso Coins (totale "+meta.coins+") · 🏆 Record: round "+meta.best;
   $("gameover").style.display="flex";}
@@ -1263,6 +1330,8 @@ function drawRadar(){const c=$("radar").getContext("2d");c.clearRect(0,0,104,104
   G.enemies.forEach(e=>{if(e.hp>0&&e.affix)plot(e.sol.root.position.x,e.sol.root.position.z,"#c77dff",e.boss?5.6:4.4);});
   Object.values(MP.remotes).forEach(r=>{if(r.hp>0)plot(r.sol.root.position.x,r.sol.root.position.z,"#4dd8ff",4);});
   drones.forEach(d=>plot(d.root.position.x,d.root.position.z,"#37e6ff",2.6));
+  if(HOSTAGE.sol){plot(CP_HOSTAGE.extract.x,CP_HOSTAGE.extract.z,"#2eff7a",4.4);
+    plot(HOSTAGE.sol.root.position.x,HOSTAGE.sol.root.position.z,Math.sin(G.time*9)>0?"#ffffff":"#37e6ff",4.8);}
   c.fillStyle="#fff";c.beginPath();c.moveTo(52,44);c.lineTo(47,58);c.lineTo(57,58);c.closePath();c.fill();}
 
 // ---------- main loop ----------
@@ -1325,7 +1394,7 @@ engine.runRenderLoop(()=>{const now=performance.now();let dt=Math.min(.05,(now-l
     p.m.rotation.x+=dt*9;
     if(p.m.position.y<.12){p.m.position.y=.12;p.vel.y*=-.42;p.vel.x*=.7;p.vel.z*=.7;}
     if(p.t<=0||(p.type==="molotov"&&p.m.position.y<=.16&&p.vel.y<0)){detonate(p);projectiles.splice(i,1);}}
-  lerpStage(dt);updateZones(dt);updateBomb(dt);updateDrones(dt);updateChest(dt);
+  lerpStage(dt);updateZones(dt);updateBomb(dt);updateDrones(dt);updateChest(dt);updateHostage(dt);
   for(let i=tracers.length-1;i>=0;i--){tracers[i].t-=dt;
     if(tracers[i].t<=0){tracers[i].m.dispose();tracers.splice(i,1);}}
   if(G.state==="fight"||G.state==="buy")drawRadar();
