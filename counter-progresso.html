@@ -140,7 +140,8 @@ summary{cursor:pointer;font-weight:700;color:#fff}
     <p><b>Portali 🌀:</b> due anelli luminosi collegano ovest (ciano, verso A) ed est (magenta, verso B): <b>attraversali a piedi</b> e sbuchi dall'altra parte con la stessa velocità — perfetti per ruotare, fuggire o piombare alle spalle. L'ostaggio che ti segue viene con te. Dopo l'uso ricaricano ~2,5s (anelli spenti); sul radar sono i punti ciano/magenta.</p>
     <p><b>Medico nemico 🩺:</b> dal round 3 uno dei nemici è un <b>medico</b> in bianco con croce rossa (punto verde grande sul radar): resta dietro, raggiunge l'alleato più ferito e lo <b>cura con un fascio verde</b> — mentre cura non spara. Se lo lasci fare, i nemici non muoiono mai: <b>uccidilo per primo</b> (vale $600). Il boss non si fa curare.</p>
     <p><b>Accessori arma 🔧:</b> nel buy puoi montare accessori che valgono per <b>tutte le armi</b> per tutta la run e si vedono sul modello in mano: <b>🤫 silenziatore $600</b> (rinculo -32%, sparo ovattato e quasi senza lampo, ma -8% danni), <b>🔴 laser $500</b> (fascio rosso vero fino al bersaglio: da anca la dispersione cala del 45%, in mira aiuta poco), <b>🧰 caricatore esteso $650</b> (+60% colpi per caricatore, si impila con l'upgrade caricatori lunghi). Le icone compaiono accanto al nome dell'arma in HUD.</p>
-    <p><b>Motore:</b> Babylon.js, modelli e animazioni procedurali, ombre dinamiche. Versione 27 del remake.</p>
+    <p><b>Compagno alleato 🤝:</b> nel buy puoi arruolare un <b>soldato AI blu</b> ($1500, con berretto ciano e nome sopra la testa): ti <b>segue</b> al fianco, <b>spara a raffiche</b> ai nemici in vista (con ricarica vera, si accovaccia da lontano) e i nemici più vicini a lui <b>sparano a lui</b> invece che a te. Ha vita sua (🤝 in HUD, punto blu sul radar), a ogni round si cura un po' e scala coi round; se <b>muore</b> resta a terra e lo ricompri nel buy successivo a <b>$900</b>. Le sue kill pagano come le tue.</p>
+    <p><b>Motore:</b> Babylon.js, modelli e animazioni procedurali, ombre dinamiche. Versione 28 del remake.</p>
   </details>
 </div>
 
@@ -442,6 +443,13 @@ function cpAttachTotals(owned,ads){owned=owned||{};
     mag:owned.extmag?CP_ATTACH.extmag.mag:1};}
 function cpAttachMag(w,owned,magUp){const base=(CP_WEAPONS[w]||CP_WEAPONS.usp).mag;
   return Math.round(base*(1+.4*(magUp||0))*cpAttachTotals(owned).mag);}
+const CP_ALLY={price:1500,revivePrice:900,baseHp:170,hpPerRound:14,baseDmg:11,dmgPerRound:.7,interval:.42,range:42,followDist:4.4,healPerRound:45};
+function cpAllyHp(round){return Math.round(CP_ALLY.baseHp+Math.max(0,(round||1)-1)*CP_ALLY.hpPerRound);}
+function cpAllyDamage(round){return Math.round(CP_ALLY.baseDmg+Math.max(0,(round||1)-1)*CP_ALLY.dmgPerRound);}
+function cpAllyPrice(everBought){return everBought?CP_ALLY.revivePrice:CP_ALLY.price;}
+function cpAllyCanShoot(dist,los,state){return state==="fight"&&!!los&&dist<=CP_ALLY.range&&dist>1.2;}
+function cpAllyHitChance(dist){return Math.max(.18,Math.min(.62,.66-dist*.011));}
+function cpAllyDrawsFire(distAlly,distPlayer,alive){return !!alive&&distAlly<distPlayer*.8&&distAlly<34;}
 function cpAttachIcons(owned){owned=owned||{};
   return Object.keys(CP_ATTACH).filter(k=>owned[k]).map(k=>CP_ATTACH[k].ico).join("");}
 /*ENDPURE*/
@@ -592,10 +600,10 @@ function part(parent,w,h,d,x,y,z,material,name){const m=BABYLON.MeshBuilder.Crea
 function makeSoldier(team,boss,kind,affix){
   kind=kind||(boss?"boss":"grunt");
   const s=boss?1.55:(kind==="shield"?1.14:(kind==="rusher"?.95:1));
-  const uniform=affix==="corazzato"?mat("uniEliteArm",.42,.5,.62):kind==="sniper"?mat("uniS",.16,.2,.34):kind==="rusher"?mat("uniR",.5,.24,.12):kind==="shield"?mat("uniSh",.3,.3,.34):kind==="medic"?mat("uniMed",.88,.9,.92):kind==="hostage"?mat("uniH",.95,.5,.08):team==="enemy"?mat("uniE",.32,.36,.24):mat("uniF",.2,.3,.45);
-  const vest=kind==="shield"?mat("vestSh",.42,.44,.48):kind==="medic"?mat("vestMed",.95,.96,.98,{emissive:[.18,.18,.18]}):kind==="hostage"?mat("vestH",.98,.78,.1,{emissive:[.35,.22,0]}):team==="enemy"?mat("vestE",.16,.17,.14):mat("vestF",.1,.14,.22);
+  const uniform=affix==="corazzato"?mat("uniEliteArm",.42,.5,.62):kind==="sniper"?mat("uniS",.16,.2,.34):kind==="rusher"?mat("uniR",.5,.24,.12):kind==="shield"?mat("uniSh",.3,.3,.34):kind==="medic"?mat("uniMed",.88,.9,.92):kind==="hostage"?mat("uniH",.95,.5,.08):kind==="ally"?mat("uniAlly",.14,.38,.62):team==="enemy"?mat("uniE",.32,.36,.24):mat("uniF",.2,.3,.45);
+  const vest=kind==="shield"?mat("vestSh",.42,.44,.48):kind==="medic"?mat("vestMed",.95,.96,.98,{emissive:[.18,.18,.18]}):kind==="hostage"?mat("vestH",.98,.78,.1,{emissive:[.35,.22,0]}):kind==="ally"?mat("vestAlly",.08,.2,.34,{emissive:[0,.06,.12]}):team==="enemy"?mat("vestE",.16,.17,.14):mat("vestF",.1,.14,.22);
   const skin=mat("skin",.85,.62,.45),dark=mat("dark",.08,.08,.1);
-  const accent=boss?mat("bossAcc",.85,.15,.1,{emissive:[.5,.05,.02]}):kind==="rusher"?mat("accR",1,.5,.05,{emissive:[.45,.18,0]}):kind==="sniper"?mat("accS",.55,.25,1,{emissive:[.25,.08,.5]}):kind==="shield"?mat("accSh",1,.78,.1,{emissive:[.4,.28,0]}):kind==="medic"?mat("accMed",.92,.1,.12,{emissive:[.75,.05,.06]}):kind==="hostage"?mat("accH",.1,.9,.85,{emissive:[.05,.7,.65]}):(team==="enemy"?mat("accE",.8,.45,.1):mat("accF",.2,.6,1));
+  const accent=boss?mat("bossAcc",.85,.15,.1,{emissive:[.5,.05,.02]}):kind==="rusher"?mat("accR",1,.5,.05,{emissive:[.45,.18,0]}):kind==="sniper"?mat("accS",.55,.25,1,{emissive:[.25,.08,.5]}):kind==="shield"?mat("accSh",1,.78,.1,{emissive:[.4,.28,0]}):kind==="medic"?mat("accMed",.92,.1,.12,{emissive:[.75,.05,.06]}):kind==="hostage"?mat("accH",.1,.9,.85,{emissive:[.05,.7,.65]}):kind==="ally"?mat("accAlly",.15,.85,1,{emissive:[.05,.65,.9]}):(team==="enemy"?mat("accE",.8,.45,.1):mat("accF",.2,.6,1));
   const root=new BABYLON.TransformNode("soldier",scene);root.scaling.setAll(s);
   const hips=new BABYLON.TransformNode("hips",scene);hips.parent=root;hips.position.y=.98;
   part(hips,.46,.3,.3,0,0,0,uniform,"pelvis");
@@ -667,6 +675,11 @@ function makeSoldier(team,boss,kind,affix){
   part(gun,.06,.2,.09,0,-.14,.12,dark,"mag");
   part(gun,.06,.09,.22,0,.1,.1,dark,"sight");
   const muzzle=new BABYLON.TransformNode("muzzle",scene);muzzle.parent=gun;muzzle.position.set(0,.03,kind==="sniper"?1.25:.78);
+  if(kind==="ally"){part(headG,.46,.12,.46,0,.47,.02,accent,"allyberet");
+    part(headG,.1,.22,.1,.16,.6,-.05,dark,"allyradio");
+    part(torso,.62,.14,.44,0,.6,0,accent,"allyscarf");
+    part(torso,.3,.2,.06,0,.34,.24,accent,"allybadge");
+    part(hips,.5,.12,.34,0,-.1,0,accent,"allybelt");}
   if(kind==="hostage"){part(headG,.4,.14,.4,0,.42,0,accent,"cap");
     part(headG,.4,.05,.24,0,.36,.28,accent,"capbrim");}
   const meshes=[];root.getChildMeshes().forEach(m=>meshes.push(m));
@@ -886,7 +899,7 @@ function updateHUD(){$("hp").textContent="❤️ "+Math.max(0,Math.ceil(G.hp));
   $("money").textContent="$"+G.money;
   $("roundinfo").textContent="· Round "+G.round+(G.state==="fight"?" · 👹 "+G.enemies.filter(e=>e.hp>0).length+" nemici":"");
   const gTot=Object.values(G.grenades).reduce((a,b)=>a+b,0);
-  $("weaponname").textContent=CP_WEAPONS[G.weapon].name+(cpAttachIcons(G.attach)?" "+cpAttachIcons(G.attach):"")+(up("drone")?" · 🛸×"+cpDroneCount(up("drone")):"")+(syn().active.length?" · 🔗"+syn().active.map(x=>x.ico+x.level).join(""):"")+(gTot>0?" · "+CP_GRENADES[G.grenadeSel].ico+CP_GRENADES[G.grenadeSel].name+" ×"+G.grenades[G.grenadeSel]+" (G/X)":"");
+  $("weaponname").textContent=CP_WEAPONS[G.weapon].name+(cpAttachIcons(G.attach)?" "+cpAttachIcons(G.attach):"")+(up("drone")?" · 🛸×"+cpDroneCount(up("drone")):"")+(syn().active.length?" · 🔗"+syn().active.map(x=>x.ico+x.level).join(""):"")+(typeof ALLY!=="undefined"&&ALLY.sol?(ALLY.hp>0?" · 🤝"+Math.ceil(ALLY.hp):" · 🤝💀"):"")+(gTot>0?" · "+CP_GRENADES[G.grenadeSel].ico+CP_GRENADES[G.grenadeSel].name+" ×"+G.grenades[G.grenadeSel]+" (G/X)":"");
   $("btnUse").textContent=gTot>0?CP_GRENADES[G.grenadeSel].ico:"💣";
   $("ammocount").textContent=(G.ammo[G.weapon]??magSize(G.weapon))+" / ∞";}
 
@@ -969,7 +982,7 @@ function losClear(from,to){const dir=to.subtract(from);const dist=dir.length();
   return !hit||!hit.hit;}
 
 // ---------- combat ----------
-function damageEnemy(e,dmg,zone,point){if(e.hp<=0)return;
+function damageEnemy(e,dmg,zone,point,quiet){if(e.hp<=0)return;
   dmg=cpShieldDamage(dmg,zone);
   e.hp-=dmg;e.sol.anim.hit=e.boss?.55:1;
   if(e.boss&&e.hp>0&&!e.enraged&&cpBossPhase(e.hp,e.maxhp)===2){e.enraged=true;
@@ -979,8 +992,8 @@ function damageEnemy(e,dmg,zone,point){if(e.hp<=0)return;
     for(let ri=0;ri<2;ri++){const r=spawnEnemy(1,false);
       r.sol.root.position.set(e.sol.root.position.x+(ri?4:-4),0,e.sol.root.position.z-3);}}burst(point,zone==="shield"?[.85,.85,.9]:zone==="head"?[1,.25,.2]:[.9,.3,.25],zone==="head"?16:9,2.6,.45,.16);
   if(zone==="shield")beep(1400,.06,"square",.05);
-  $("hitmarker").style.opacity=1;$("hitmarker").style.color=zone==="head"?"#ff5040":"#ffd23f";
-  setTimeout(()=>$("hitmarker").style.opacity=0,90);SFX.hit();
+  if(!quiet){$("hitmarker").style.opacity=1;$("hitmarker").style.color=zone==="head"?"#ff5040":"#ffd23f";
+  setTimeout(()=>$("hitmarker").style.opacity=0,90);SFX.hit();}
   if(e.boss)$("bossfill").style.width=Math.max(0,e.hp/e.maxhp*100)+"%";
   if(e.hp<=0){e.sol.anim.dead=.001;e.sol.anim.deadDir=zone==="head"?-1:(Math.random()<.5?-1:1);if(e.slamRing){e.slamRing.dispose();e.slamRing=null;}G.kills++;
     const T=CP_ENEMY_TYPES[e.kind||"grunt"];
@@ -1001,6 +1014,78 @@ function damageEnemy(e,dmg,zone,point){if(e.hp<=0)return;
     setTimeout(()=>{if(!e.sol.root.isDisposed())e.sol.root.dispose();},2600);
     if(e.boss){$("bossbar").style.display="none";feed("👹 BOSS ELIMINATO +$1000");G.money+=1000;}
     updateHUD();checkRoundEnd();}}
+
+
+// ---------- compagno alleato AI (acquistabile nel buy) ----------
+const ALLY={sol:null,hp:0,maxhp:0,shootT:0,burst:0,burstT:0,mag:24,reloadT:0,strafe:1,strafeT:0,everBought:false};
+function clearAlly(){if(ALLY.sol)ALLY.sol.root.dispose();ALLY.sol=null;ALLY.hp=0;}
+function spawnAlly(){clearAlly();const sol=makeSoldier("friend",false,"ally");
+  sol.root.position.set(player.pos.x+2.2,0,player.pos.z+1.5);
+  sol.meshes.forEach(m=>{m.isPickable=false;});
+  const tag=mpNameTag("🤝 COMPAGNO");tag.parent=sol.root;
+  ALLY.sol=sol;ALLY.maxhp=cpAllyHp(G.round);ALLY.hp=ALLY.maxhp;
+  ALLY.shootT=.6;ALLY.burst=0;ALLY.mag=24;ALLY.reloadT=0;ALLY.everBought=true;
+  burst(sol.root.position.add(new BABYLON.Vector3(0,1.2,0)),[.2,.85,1],22,2.6,.6,.22,1);
+  feed("🤝 Il COMPAGNO è con te: ti segue, spara ai nemici e attira il fuoco");beep(660,.12,"sine",.14,440);
+  updateHUD();}
+function damageAlly(dmg){if(!ALLY.sol||ALLY.hp<=0)return;
+  ALLY.hp-=dmg;ALLY.sol.anim.hit=.8;
+  burst(ALLY.sol.root.position.add(new BABYLON.Vector3(0,1.3,0)),[.3,.7,1],7,2,.4,.16);
+  if(ALLY.hp<=0){ALLY.hp=0;ALLY.sol.anim.dead=.001;ALLY.sol.anim.deadDir=1;
+    feed("💀 Il COMPAGNO è caduto! Ricompralo nel buy del prossimo round ($"+CP_ALLY.revivePrice+")");
+    beep(220,.5,"sawtooth",.16,-140);}
+  updateHUD();}
+function updateAlly(dt){if(!ALLY.sol)return;const sol=ALLY.sol;
+  if(ALLY.hp<=0){animateSoldier(sol,dt,0,false);return;}
+  if(G.state!=="fight"&&G.state!=="buy"){animateSoldier(sol,dt,0,false);return;}
+  const pos=sol.root.position;
+  const toPlayer=player.pos.subtract(pos);toPlayer.y=0;
+  const distP=toPlayer.length();
+  if(distP>32){pos.set(player.pos.x+2.2,0,player.pos.z+1.5);} // portale / rimasto indietro
+  // bersaglio: nemico vivo piu vicino con linea di vista
+  let target=null,targetDist=1e9;
+  if(G.state==="fight")G.enemies.forEach(e=>{if(e.hp<=0)return;
+    const d=BABYLON.Vector3.Distance(pos,e.sol.root.position);
+    if(d<targetDist&&d<=CP_ALLY.range&&losClear(pos.clone().add(new BABYLON.Vector3(0,1.5,0)),
+      e.sol.root.position.add(new BABYLON.Vector3(0,1.3,0)))&&!smokeBlocksVision(pos,e.sol.root.position)){target=e;targetDist=d;}});
+  // posizione desiderata: fianco destro del giocatore, un po' indietro
+  const rx=Math.cos(player.yaw),rz=-Math.sin(player.yaw);
+  const want=new BABYLON.Vector3(player.pos.x+rx*CP_ALLY.followDist*.62+Math.sin(player.yaw)*1.6,0,
+    player.pos.z+rz*CP_ALLY.followDist*.62+Math.cos(player.yaw)*1.6);
+  const toWant=want.subtract(pos);toWant.y=0;const distW=toWant.length();
+  let move=new BABYLON.Vector3(),speedNow=0;
+  if(distW>1.1)move=toWant.normalize();
+  if(target&&targetDist<7){const away=pos.subtract(target.sol.root.position);away.y=0;
+    if(away.length()>.1)move=move.add(away.normalize().scale(.8));}
+  ALLY.strafeT-=dt;if(ALLY.strafeT<=0){ALLY.strafeT=1.4+Math.random()*1.4;ALLY.strafe*=-1;}
+  if(target&&distW<=2.2){const td=target.sol.root.position.subtract(pos);td.y=0;td.normalize();
+    move=move.add(new BABYLON.Vector3(-td.z,0,td.x).scale(ALLY.strafe*.55));}
+  if(move.length()>.01){move.normalize();
+    speedNow=distP>13?7.4:distW>4?5.6:3.4;
+    if(ALLY.reloadT>0)speedNow*=.55;
+    pos.addInPlace(move.scale(speedNow*dt));collideXZ(pos,.5,0);}
+  const face=target?target.sol.root.position.subtract(pos):(speedNow>.3?move:new BABYLON.Vector3(-Math.sin(player.yaw),0,-Math.cos(player.yaw)));
+  face.y=0;
+  if(face.length()>.01){const ty=Math.atan2(face.x,face.z);let dy=ty-sol.root.rotation.y;
+    while(dy>Math.PI)dy-=Math.PI*2;while(dy<-Math.PI)dy+=Math.PI*2;
+    sol.root.rotation.y+=dy*Math.min(1,dt*7);}
+  sol.anim.crouchT=(target&&speedNow<.4&&targetDist>16)?1:0;
+  // sparo a raffiche con ricarica vera
+  ALLY.reloadT=Math.max(0,ALLY.reloadT-dt);ALLY.shootT-=dt;
+  if(target&&ALLY.reloadT<=0&&cpAllyCanShoot(targetDist,true,G.state)){
+    if(ALLY.shootT<=0){ALLY.burst=Math.min(4+Math.floor(Math.random()*3),ALLY.mag);ALLY.shootT=1.15+Math.random()*.7;}
+    if(ALLY.burst>0){ALLY.burstT-=dt;
+      if(ALLY.burstT<=0){ALLY.burstT=CP_ALLY.interval;ALLY.burst--;ALLY.mag--;sol.anim.recoil=1;
+        const mw=new BABYLON.Vector3();sol.muzzle.computeWorldMatrix(true);
+        sol.muzzle.getWorldMatrix().getTranslationToRef(mw);
+        const tp=target.sol.root.position.add(new BABYLON.Vector3((Math.random()-.5)*.7,1.25+(Math.random()-.5)*.6,(Math.random()-.5)*.7));
+        tracer(mw,tp,[.35,.9,1]);burst(mw,[.5,.9,1],4,1,.12,.26,0);
+        const dP=BABYLON.Vector3.Distance(player.pos,pos);
+        if(dP<42)noiseBurst(.09,Math.max(.02,.2*(1-dP/42)),1500);
+        if(Math.random()<cpAllyHitChance(targetDist))
+          damageEnemy(target,cpAllyDamage(G.round),Math.random()<.12?"head":"body",tp,true);
+        if(ALLY.mag<=0){ALLY.burst=0;ALLY.reloadT=1.7;sol.anim.reload=1.7;ALLY.mag=24;}}}}
+  animateSoldier(sol,dt,speedNow,!!target);}
 
 // ---------- drone familiare alleato ----------
 const drones=[];
@@ -1702,13 +1787,16 @@ function updatePortals(dt){if(!PORTALS.roots.length)return;PORTALS.t+=dt;
 // ---------- flow ----------
 function startRun(){mpConnect();clearEnemies();Object.assign(G,{state:"buy",round:0,money:800,hp:100,maxhp:100,armor:0,
     kills:0,lossStreak:0,weapons:{usp:true},weapon:"usp",ammo:{},grenades:{he:0,flash:0,smoke:0,molotov:0,decoy:0},grenadeSel:"he",upgrades:{},pacts:{},attach:{}});
-  player.pos.set(0,0,26);player.yaw=0;player.slideT=0;player.slideCd=0;player.lean=0;player.pitch=0;buildViewmodel("usp");syncDrones();
+  player.pos.set(0,0,26);player.yaw=0;player.slideT=0;player.slideCd=0;player.lean=0;player.pitch=0;buildViewmodel("usp");syncDrones();clearAlly();ALLY.everBought=false;
   $("start").style.display="none";$("gameover").style.display="none";$("hud").style.display="block";
   if(isTouch)$("touch").style.display="block";
   nextRound();}
 function nextRound(){G.round++;const stg=applyStage(G.round,true);clearEnemies();clearZones();resetBomb();clearChest(true);clearHostage();clearPact();clearShrine();clearAirdrop();clearShrine();clearAirdrop();syncDrones();G.state="buy";G.phaseT=12;
   spawnChest();spawnPact();spawnShrine();spawnPortals();
   player.pos.set(0,0,26);player.yaw=0;player.slideT=0;player.slideCd=0;player.lean=0;player.pitch=0;
+  if(ALLY.sol&&ALLY.hp>0){ALLY.maxhp=Math.max(ALLY.maxhp,cpAllyHp(G.round));
+    ALLY.hp=Math.min(ALLY.maxhp,ALLY.hp+CP_ALLY.healPerRound);
+    ALLY.sol.root.position.set(2.2,0,27.5);ALLY.sol.root.rotation.set(0,0,0);}
   G.hp=Math.min(G.maxhp,G.hp+20);
   objective("Round "+G.round+" · "+stg.ico+" "+stg.name+" — compra armi (B), poi elimina i nemici o pianta la bomba in A/B");
   openBuy();updateHUD();}
@@ -1758,6 +1846,7 @@ const SHOP=[{id:"deagle",label:"🦅 Desert Eagle",desc:"Pistola pesante: 53 dan
   {id:"att_silencer",att:"silencer",label:"🤫 Silenziatore",desc:"Tutte le armi: -32% rinculo, sparo ovattato, -8% danni",price:600},
   {id:"att_laser",att:"laser",label:"🔴 Laser",desc:"Fascio rosso: -45% dispersione da anca",price:500},
   {id:"att_extmag",att:"extmag",label:"🧰 Caricatore esteso",desc:"+60% colpi per caricatore, tutte le armi",price:650},
+  {id:"ally",label:"🤝 Compagno alleato",desc:"Soldato AI blu: ti segue, spara ai nemici, attira il fuoco (se muore, ricompralo a $900)",price:1500},
   {id:"armor",label:"🛡️ Kevlar + elmo",desc:"+100 armatura",price:1000},
   {id:"he",label:"💣 Granata HE",desc:"Esplosiva, tasto G",price:300},
   {id:"flash",label:"✨ Flashbang",desc:"Acceca i nemici, tasto G",price:200},
@@ -1769,15 +1858,17 @@ function openBuy(){renderShop();$("buypanel").style.display="block";
 function closeBuy(){$("buypanel").style.display="none";}
 function renderShop(){$("buymoney").textContent="Soldi: $"+G.money+" · Arma attuale: "+CP_WEAPONS[G.weapon].name;
   const grid=$("shopgrid");grid.innerHTML="";
-  SHOP.forEach(it=>{const owned=((it.id in CP_WEAPONS)&&G.weapons[it.id])||(it.att&&G.attach[it.att]);
+  SHOP.forEach(it=>{const owned=((it.id in CP_WEAPONS)&&G.weapons[it.id])||(it.att&&G.attach[it.att])||(it.id==="ally"&&ALLY.sol&&ALLY.hp>0);
+    const price=it.id==="ally"?cpAllyPrice(ALLY.everBought):it.price;
     const b=document.createElement("button");b.className="item"+(owned?" owned":"");
-    b.innerHTML="<span class='price'>"+(owned?"✓":"$"+it.price)+"</span><b>"+it.label+"</b><small>"+it.desc+"</small>";
-    b.disabled=owned||G.money<it.price;
-    b.onclick=()=>{if(G.money<it.price)return;G.money-=it.price;SFX.buy();
+    b.innerHTML="<span class='price'>"+(owned?"✓":"$"+price)+"</span><b>"+it.label+"</b><small>"+it.desc+"</small>";
+    b.disabled=owned||G.money<price;
+    b.onclick=()=>{if(G.money<price)return;G.money-=price;SFX.buy();
       if(it.id in CP_WEAPONS){G.weapons[it.id]=true;G.ammo[it.id]=magSize(it.id);switchWeapon(it.id);}
       else if(it.att){G.attach[it.att]=true;buildViewmodel(G.weapon);
         if(it.att==="extmag")G.ammo[G.weapon]=magSize(G.weapon);
         feed(CP_ATTACH[it.att].ico+" "+CP_ATTACH[it.att].name+" montato su tutte le armi");}
+      else if(it.id==="ally")spawnAlly();
       else if(it.id==="armor")G.armor=100;
       else{G.grenades[it.id]++;G.grenadeSel=it.id;}
       renderShop();updateHUD();};
@@ -1986,12 +2077,17 @@ function updateEnemy(e,dt){const sol=e.sol;
           e.mag=cpEnemyMag(e.kind);e.shootT=Math.max(e.shootT,e.reloadT+.2);}
         const mw=new BABYLON.Vector3();sol.muzzle.computeWorldMatrix(true);
         sol.muzzle.getWorldMatrix().getTranslationToRef(mw);
-        const spread=.5+dist*.045+(player.crouch?.5:0);
-        const hitPoint=pEye.add(new BABYLON.Vector3((Math.random()-.5)*2*spread,(Math.random()-.5)*1.4*spread,(Math.random()-.5)*2*spread));
+        const allyDist=(typeof ALLY!=="undefined"&&ALLY.sol&&ALLY.hp>0)?BABYLON.Vector3.Distance(sol.root.position,ALLY.sol.root.position):1e9;
+        const shootAlly=!decoyZone&&cpAllyDrawsFire(allyDist,dist,allyDist<1e8);
+        const aimEye=shootAlly?ALLY.sol.root.position.add(new BABYLON.Vector3(0,1.35,0)):pEye;
+        const aimDist=shootAlly?allyDist:dist;
+        const spread=.5+aimDist*.045+(!shootAlly&&player.crouch?.5:0);
+        const hitPoint=aimEye.add(new BABYLON.Vector3((Math.random()-.5)*2*spread,(Math.random()-.5)*1.4*spread,(Math.random()-.5)*2*spread));
         tracer(mw,hitPoint,e.kind==="sniper"?[1,.15,.4]:[1,.45,.3]);burst(mw,[1,.7,.3],4,1,.12,.26,0);
-        const hitChance=Math.max(.04,.42+T.hit-dist*.007-(player.crouch?.12:0)-(Math.abs(joyVec.x)+Math.abs(joyVec.y)>.2?.06:0))*cpEnemyHitScale(G.round);
+        const hitChance=Math.max(.04,.42+T.hit-aimDist*.007-(!shootAlly&&player.crouch?.12:0)-(Math.abs(joyVec.x)+Math.abs(joyVec.y)>.2?.06:0))*cpEnemyHitScale(G.round);
+        const shotDmg=Math.round((e.boss?13:(G.round<=1?6:8+Math.floor(G.round*.7)))*T.dmg);
         if(decoyZone){if(Math.random()<hitChance+.25)decoyZone.hp=cpDecoyHit(decoyZone.hp,9*T.dmg);}
-        else if(Math.random()<hitChance)hurtPlayer(Math.round((e.boss?13:(G.round<=1?6:8+Math.floor(G.round*.7)))*T.dmg),sol.root.position,e.affix);}}}
+        else if(Math.random()<hitChance){if(shootAlly)damageAlly(shotDmg);else hurtPlayer(shotDmg,sol.root.position,e.affix);}}}}
   animateSoldier(sol,dt,speedNow,sees||e.healingNow);
 }
 
@@ -2109,6 +2205,7 @@ function drawRadar(){const c=$("radar").getContext("2d");c.clearRect(0,0,104,104
   G.enemies.forEach(e=>{if(e.hp>0&&e.affix)plot(e.sol.root.position.x,e.sol.root.position.z,"#c77dff",e.boss?5.6:4.4);});
   Object.values(MP.remotes).forEach(r=>{if(r.hp>0)plot(r.sol.root.position.x,r.sol.root.position.z,"#4dd8ff",4);});
   drones.forEach(d=>plot(d.root.position.x,d.root.position.z,"#37e6ff",2.6));
+  if(ALLY.sol&&ALLY.hp>0)plot(ALLY.sol.root.position.x,ALLY.sol.root.position.z,"#2e9bff",4.8);
   projectiles.forEach(p=>{if(p.enemy)plot(p.m.position.x,p.m.position.z,
     Math.sin(G.time*14)>0?(p.type==="he"?"#ff2020":"#ffffff"):"#ffb020",4.2);});
   zones.forEach(z=>{if(z.type==="decoy"&&z.hp>0)plot(z.pos.x,z.pos.z,Math.sin(G.time*12)>0?"#37e6ff":"#ffffff",4.6);});
@@ -2201,7 +2298,7 @@ engine.runRenderLoop(()=>{const now=performance.now();const rawDt=(now-last)/100
     p.m.rotation.x+=dt*9;
     if(p.m.position.y<.12){p.m.position.y=.12;p.vel.y*=-.42;p.vel.x*=.7;p.vel.z*=.7;}
     if(p.t<=0||(p.type==="molotov"&&p.m.position.y<=.16&&p.vel.y<0)){detonate(p);projectiles.splice(i,1);}}
-  lerpStage(dt);updateWeather(dt);updateZones(dt);updateBomb(dt);updateDrones(dt);updateChest(dt);updateHostage(dt);updatePact(dt);updateShrine(dt);updateAirdrop(dt);updatePortals(dt);
+  lerpStage(dt);updateWeather(dt);updateZones(dt);updateBomb(dt);updateDrones(dt);updateChest(dt);updateHostage(dt);updatePact(dt);updateShrine(dt);updateAirdrop(dt);updatePortals(dt);updateAlly(dt);
   updateFx(dt);updateLaser();
   for(let i=tracers.length-1;i>=0;i--){tracers[i].t-=dt;
     if(tracers[i].t<=0){tracers[i].m.dispose();tracers.splice(i,1);}}
