@@ -51,12 +51,12 @@ summary{cursor:pointer;font-weight:700;color:#fff}
 .tbtn{position:absolute;width:62px;height:62px;border-radius:50%;background:rgba(10,16,28,.55);border:1px solid rgba(255,255,255,.45);color:#fff;font-weight:900;font-size:13px;pointer-events:auto;touch-action:none}
 .tbtn:active{background:rgba(255,210,63,.55)}
 #btnFire{right:24px;bottom:88px;width:86px;height:86px;font-size:16px;background:rgba(180,40,30,.55)}
-#btnJump{right:124px;bottom:70px}#btnPlant{right:196px;bottom:64px;background:rgba(180,120,20,.55)}#btnKnife{right:196px;bottom:128px}#btnReload{right:36px;bottom:190px}#btnUse{right:118px;bottom:150px}#btnBuy{right:16px;top:110px;width:54px;height:54px}
+#btnJump{right:124px;bottom:70px}#btnSlide{right:196px;bottom:192px;width:56px;height:56px;font-size:22px}#btnLeanL{left:16px;bottom:216px;width:52px;height:52px;font-size:18px}#btnLeanR{left:78px;bottom:216px;width:52px;height:52px;font-size:18px}#btnPlant{right:196px;bottom:64px;background:rgba(180,120,20,.55)}#btnKnife{right:196px;bottom:128px}#btnReload{right:36px;bottom:190px}#btnUse{right:118px;bottom:150px}#btnBuy{right:16px;top:110px;width:54px;height:54px}
 .mpbox{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;align-items:center;margin:2px 0 4px}
 .mpbox input{background:rgba(8,12,22,.85);border:1px solid #456;border-radius:10px;color:#fff;padding:10px 12px;font-size:15px;width:150px;text-align:center}
 .mpbox button{background:#1a2742;color:#cfe3ff;border:1px solid #456;border-radius:10px;padding:10px 14px;font-size:14px;font-weight:700;cursor:pointer}
 #mpstatus{color:#7ee787;font-size:13px;font-weight:700;min-height:16px}
-@media (max-height:500px){#radar{width:76px;height:76px}#perf{top:136px}#joy{bottom:52px;width:100px;height:100px}#btnFire{bottom:56px}#stats{bottom:6px}#ammo{bottom:6px}}
+@media (max-height:500px){#radar{width:76px;height:76px}#perf{top:136px}#joy{bottom:52px;width:100px;height:100px}#btnFire{bottom:56px}#stats{bottom:6px}#ammo{bottom:6px}#btnLeanL,#btnLeanR{bottom:164px}#btnSlide{bottom:150px}}
 </style>
 </head>
 <body>
@@ -84,6 +84,9 @@ summary{cursor:pointer;font-weight:700;color:#fff}
   <button class="tbtn" id="btnKnife">🔪</button>
   <button class="tbtn" id="btnPlant">🧨</button>
   <button class="tbtn" id="btnBuy">BUY</button>
+  <button class="tbtn" id="btnSlide">🛝</button>
+  <button class="tbtn" id="btnLeanL">◀</button>
+  <button class="tbtn" id="btnLeanR">▶</button>
 </div>
 
 <div class="panel" id="buypanel">
@@ -102,7 +105,7 @@ summary{cursor:pointer;font-weight:700;color:#fff}
 <div class="overlay" id="start">
   <h1>🎯 Counter <span class="b">Progresso</span></h1>
   <div class="goal">🎯 Obiettivo: sopravvivi ai round — elimina i soldati nemici, compra armi tra un round e l'altro e scegli 1 upgrade su 3. Se cadi, la run finisce.</div>
-  <div class="controls">⌨️ WASD muoviti · mouse guarda · click spara · Shift corri · Spazio salta · C accovacciati · B compra · R ricarica · G granata · X cambia granata · V coltello (kill $1500!)<br>📱 Telefono in orizzontale: joystick, trascina per mirare, FUOCO per sparare.</div>
+  <div class="controls">⌨️ WASD muoviti · mouse guarda · click spara · Shift corri · Spazio salta · C accovacciati · Shift+C scivolata 🛝 · Q/F sporgiti (lean) · B compra · R ricarica · G granata · X cambia granata · V coltello (kill $1500!)<br>📱 Telefono in orizzontale: joystick, trascina per mirare, FUOCO per sparare.</div>
   <button class="bigbtn" id="newrun">▶ Nuova run</button>
   <div class="mpbox">👥 <input id="mpname" maxlength="16" placeholder="Il tuo nome"> <input id="mproom" maxlength="24" placeholder="Stanza"> <button id="mpinvite" type="button">🔗 Copia link invito</button></div>
   <div id="mpstatus">Multiplayer: stessa stanza = vi vedete in arena (PvP attivo)</div>
@@ -118,7 +121,8 @@ summary{cursor:pointer;font-weight:700;color:#fff}
     <p><b>Elite ✨:</b> dal round 3, circa 1 nemico su 5 è un ELITE viola (punto viola sul radar) con un affisso: <b>corazzato</b> (+80% vita, grigio-blu), <b>veloce</b> (+45% velocità, strisce gialle), <b>vampirico</b> (si cura colpindoti, nucleo rosso) o <b>esplosivo</b> (barilotto rosso: uccidilo e allontanati, esplode dopo ~0,6s). Elite = reward doppia.</p>
     <p><b>Scrigno 🎁:</b> ogni round c'è 1 scrigno luminoso (punto oro sul radar): avvicinati e premi <b>E</b> (o 🧨) per aprirlo — soldi, vita piena, granata gratis o un upgrade extra. Vale 1 volta per round, anche durante la buy.</p>
     <p><b>Ostaggio 🙋:</b> ogni 3 round (dal 3) un civile in arancione aspetta a mani in alto vicino ad A o B (punto bianco sul radar): avvicinati e premi <b>E</b> (o 🧨) per liberarlo, poi scortalo fino all'anello verde a sud (punto verde sul radar): <b>+$800</b> e +30 vita. Se finisci il round prima, niente ricompensa ma nessuna penalità.</p>
-    <p><b>Motore:</b> Babylon.js, modelli e animazioni procedurali, ombre dinamiche. Versione 10 del remake.</p>
+    <p><b>Movimento 🛝:</b> mentre corri (Shift) premi <b>C</b> per la <b>scivolata</b>: sfrecci in avanti basso, con polvere e camera inclinata — puoi sparare mentre scivoli e saltare per uscirne con slancio. Con <b>Q/F</b> ti <b>sporgi</b> da dietro le coperture (lean): la camera si sposta di lato, utile per sbirciare senza esporti tutto. Su touch: pulsante 🛝 per scivolare, ◀ ▶ per sporgerti. In multiplayer gli altri vedono scivolata e lean sul tuo soldato.</p>
+    <p><b>Motore:</b> Babylon.js, modelli e animazioni procedurali, ombre dinamiche. Versione 14 del remake.</p>
   </details>
 </div>
 
@@ -248,8 +252,13 @@ function cpPerfScale(tier,dpr){const base=1/Math.min(Math.max(dpr||1,1),2);retur
 function cpPerfNextTier(tier,fps){tier=cpPerfClampTier(tier);if(fps<42)return cpPerfClampTier(tier+1);if(fps>57)return cpPerfClampTier(tier-1);return tier;}
 function cpParticleCount(count,tier){return Math.max(2,Math.round(count*CP_PERF[cpPerfClampTier(tier)].particles));}
 function cpPerfStartTier(dpr,touch){return (touch||(dpr||1)>2)?1:0;}
+const CP_MOVE={slideTime:.7,slideSpeed:11.5,slideEndSpeed:5,slideCooldown:1.1,slideMinSpeed:4.5,leanMax:.34,leanRoll:.17,slideEye:.78};
+function cpSlideCanStart(speed,grounded,cooldown,sliding){return !!grounded&&!sliding&&(cooldown||0)<=0&&speed>=CP_MOVE.slideMinSpeed;}
+function cpSlideSpeedAt(tLeft){const p=Math.max(0,Math.min(1,1-(tLeft||0)/CP_MOVE.slideTime));
+  return CP_MOVE.slideSpeed+(CP_MOVE.slideEndSpeed-CP_MOVE.slideSpeed)*p*p;}
+function cpLeanTarget(left,right){return ((right?1:0)-(left?1:0))*CP_MOVE.leanMax;}
 /*ENDPURE*/
-if(typeof module!=="undefined"&&module.exports){module.exports={CP_WEAPONS,CP_UPGRADES,cpKillReward,cpRoundBonus,cpDamage,cpEnemyCount,cpEnemyHp,cpCoins,cpDraftPick,cpEnemyHitScale,cpDamageAngle,CP_ENEMY_TYPES,cpEnemyType,cpShieldDamage,CP_KNIFE,cpPellets,cpFalloff,cpKnifeDamage,CP_BOMB,CP_SITES,cpInSite,cpBombBeep,CP_BOSS,cpBossPhase,cpSlamDamage,CP_DRONE,cpDroneCount,cpDroneDamage,cpDroneInterval,CP_ELITE,cpEliteAffix,cpEliteHp,cpEliteSpeed,cpEliteReward,cpVampHeal,cpExplosiveDamage,CP_CHEST,cpChestReward,CP_STAGES,cpStageForRound,CP_HOSTAGE,cpHostageRound,cpHostageState,CP_PERF,cpPerfScale,cpPerfNextTier,cpParticleCount,cpPerfStartTier};}
+if(typeof module!=="undefined"&&module.exports){module.exports={CP_WEAPONS,CP_UPGRADES,cpKillReward,cpRoundBonus,cpDamage,cpEnemyCount,cpEnemyHp,cpCoins,cpDraftPick,cpEnemyHitScale,cpDamageAngle,CP_ENEMY_TYPES,cpEnemyType,cpShieldDamage,CP_KNIFE,cpPellets,cpFalloff,cpKnifeDamage,CP_BOMB,CP_SITES,cpInSite,cpBombBeep,CP_BOSS,cpBossPhase,cpSlamDamage,CP_DRONE,cpDroneCount,cpDroneDamage,cpDroneInterval,CP_ELITE,cpEliteAffix,cpEliteHp,cpEliteSpeed,cpEliteReward,cpVampHeal,cpExplosiveDamage,CP_CHEST,cpChestReward,CP_STAGES,cpStageForRound,CP_HOSTAGE,cpHostageRound,cpHostageState,CP_PERF,cpPerfScale,cpPerfNextTier,cpParticleCount,cpPerfStartTier,CP_MOVE,cpSlideCanStart,cpSlideSpeedAt,cpLeanTarget};}
 </script>
 <script>
 "use strict";
@@ -555,7 +564,7 @@ const SFX={shoot(w){const big=w==="awp"||w==="nova"||w==="deagle";noiseBurst(big
   eshoot(){noiseBurst(.1,.12,1500);},reload(){beep(500,.06,"square",.07);setTimeout(()=>beep(750,.06,"square",.07),180);},
   hit(){beep(1150,.05,"sine",.12);},kill(){beep(660,.09,"sine",.14);setTimeout(()=>beep(990,.12,"sine",.14),70);},
   hurt(){beep(140,.16,"sawtooth",.16,-60);},boom(){noiseBurst(.7,.6,420);beep(55,.6,"sine",.4,-25);},
-  buy(){beep(880,.08,"sine",.12);setTimeout(()=>beep(1320,.1,"sine",.12),80);},
+  slide(){noiseBurst(.45,.22,900);},buy(){beep(880,.08,"sine",.12);setTimeout(()=>beep(1320,.1,"sine",.12),80);},
   win(){[523,659,784].forEach((f,i)=>setTimeout(()=>beep(f,.16,"triangle",.15),i*110));}};
 
 // ---------- game state ----------
@@ -565,7 +574,7 @@ const G={state:"menu",round:0,money:800,hp:100,maxhp:100,armor:0,kills:0,lossStr
 let meta={coins:0,best:0};try{meta=JSON.parse(localStorage.getItem("cp-meta")||"{}");meta.coins=meta.coins||0;meta.best=meta.best||0;}catch(e){}
 $("meta").textContent="🪙 Progresso Coins: "+meta.coins+(meta.best?" · 🏆 Round record: "+meta.best:"");
 const player={pos:new BABYLON.Vector3(0,0,26),vel:new BABYLON.Vector3(),yaw:0,pitch:0,
-  grounded:true,crouch:false,eye:1.62,bob:0,lastShot:0,reloading:0,ads:false,switchT:0};
+  grounded:true,crouch:false,eye:1.62,bob:0,lastShot:0,reloading:0,ads:false,switchT:0,slideT:0,slideCd:0,slideDir:new BABYLON.Vector3(0,0,-1),lean:0,dustT:0};
 function up(id){return G.upgrades[id]||0;}
 function magSize(w){return Math.round(CP_WEAPONS[w].mag*(1+.4*up("mag")));}
 function feed(txt){const f=$("feed");const d=document.createElement("div");d.textContent=txt;f.prepend(d);
@@ -1033,13 +1042,13 @@ function updateBomb(dt){if(G.state!=="fight"||BOMB.done)return;
 // ---------- flow ----------
 function startRun(){mpConnect();clearEnemies();Object.assign(G,{state:"buy",round:0,money:800,hp:100,maxhp:100,armor:0,
     kills:0,lossStreak:0,weapons:{usp:true},weapon:"usp",ammo:{},grenades:{he:0,flash:0,smoke:0,molotov:0},grenadeSel:"he",upgrades:{}});
-  player.pos.set(0,0,26);player.yaw=0;player.pitch=0;buildViewmodel("usp");syncDrones();
+  player.pos.set(0,0,26);player.yaw=0;player.slideT=0;player.slideCd=0;player.lean=0;player.pitch=0;buildViewmodel("usp");syncDrones();
   $("start").style.display="none";$("gameover").style.display="none";$("hud").style.display="block";
   if(isTouch)$("touch").style.display="block";
   nextRound();}
 function nextRound(){G.round++;const stg=applyStage(G.round,true);clearEnemies();clearZones();resetBomb();clearChest(true);clearHostage();syncDrones();G.state="buy";G.phaseT=12;
   spawnChest();
-  player.pos.set(0,0,26);player.yaw=0;player.pitch=0;
+  player.pos.set(0,0,26);player.yaw=0;player.slideT=0;player.slideCd=0;player.lean=0;player.pitch=0;
   G.hp=Math.min(G.maxhp,G.hp+20);
   objective("Round "+G.round+" · "+stg.ico+" "+stg.name+" — compra armi (B), poi elimina i nemici o pianta la bomba in A/B");
   openBuy();updateHUD();}
@@ -1159,6 +1168,11 @@ function bindTouch(){isTouch=true;
   $("btnKnife").addEventListener("touchstart",e=>{e.preventDefault();knifeAttack();},{passive:false});
   $("btnPlant").addEventListener("touchstart",e=>{e.preventDefault();keys["KeyE"]=true;},{passive:false});
   $("btnPlant").addEventListener("touchend",()=>keys["KeyE"]=false);
+  $("btnSlide").addEventListener("touchstart",e=>{e.preventDefault();keys["ShiftLeft"]=true;keys["KeyC"]=true;
+    setTimeout(()=>{keys["ShiftLeft"]=false;keys["KeyC"]=false;},220);},{passive:false});
+  const hold=(id,code)=>{$(id).addEventListener("touchstart",e=>{e.preventDefault();keys[code]=true;},{passive:false});
+    $(id).addEventListener("touchend",()=>keys[code]=false);};
+  hold("btnLeanL","KeyQ");hold("btnLeanR","KeyF");
   $("btnBuy").addEventListener("touchstart",e=>{e.preventDefault();
     if(G.state==="buy"){$("buypanel").style.display=$("buypanel").style.display==="block"?"none":"block";renderShop();}},{passive:false});
 }
@@ -1273,7 +1287,7 @@ function mpOnState(o){if(!o||o.id===MP.id||typeof o.x!=="number")return;
   const r=mpEnsureRemote(o.id,cpNameClean(o.name));const now=performance.now();
   const dtm=Math.max(.05,(now-r.last)/1000);r.last=now;
   r.speed=Math.min(9,Math.hypot(o.x-r.target.x,o.z-r.target.z)/dtm);
-  r.target.set(o.x,o.y||0,o.z);r.yaw=o.yaw||0;r.crouch=!!o.crouch;
+  r.target.set(o.x,o.y||0,o.z);r.yaw=o.yaw||0;r.crouch=!!o.crouch;r.lean=typeof o.lean==="number"?o.lean:0;r.slide=!!o.slide;
   const wasDead=r.dead;r.hp=(typeof o.hp==="number"?o.hp:100);r.dead=r.hp<=0;
   if(r.dead&&!wasDead){r.sol.anim.dead=.001;feed("💀 "+r.name+" è caduto");}
   if(!r.dead&&wasDead){r.sol.anim.dead=0;r.sol.root.rotation.x=0;r.sol.root.position.copyFrom(r.target);feed("♻️ "+r.name+" è tornato in arena");}
@@ -1325,14 +1339,14 @@ function mpTick(dt){const now=performance.now();
     let dy=(r.yaw+Math.PI)-r.sol.root.rotation.y;
     while(dy>Math.PI)dy-=Math.PI*2;while(dy<-Math.PI)dy+=Math.PI*2;
     r.sol.root.rotation.y+=dy*k;
-    r.sol.root.scaling.y=r.crouch?.8:1;
+    r.sol.root.scaling.y=r.slide?.62:(r.crouch?.8:1);r.sol.root.rotation.z=r.slide?.35:-((r.lean||0)/CP_MOVE.leanMax)*.22;
     animateSoldier(r.sol,dt,r.dead?0:r.speed,r.hp>0);});
   if(!MP.client||!MP.connected)return;
   MP.pubT-=dt;if(MP.pubT>0)return;MP.pubT=.1;
   MP.client.publish(cpMpTopic(MP.room,"state",MP.id),JSON.stringify({
     id:MP.id,name:MP.name,x:+player.pos.x.toFixed(2),y:+player.pos.y.toFixed(2),z:+player.pos.z.toFixed(2),
     yaw:+player.yaw.toFixed(3),pitch:+player.pitch.toFixed(3),hp:Math.ceil(G.hp),
-    weapon:G.weapon,state:G.state,crouch:player.crouch,fire:MP.fire}));}
+    weapon:G.weapon,state:G.state,crouch:player.crouch,lean:+player.lean.toFixed(3),slide:player.slideT>0,fire:MP.fire}));}
 
 // ---------- radar ----------
 function drawRadar(){const c=$("radar").getContext("2d");c.clearRect(0,0,104,104);
@@ -1363,8 +1377,19 @@ engine.runRenderLoop(()=>{const now=performance.now();const rawDt=(now-last)/100
     if(G.phaseT<=0)startFight();}
   // player movement
   const playing=G.state==="fight"||G.state==="buy";
-  player.crouch=!!keys["KeyC"]||!!keys["ControlLeft"];
-  const sprint=keys["ShiftLeft"]||keys["ShiftRight"];
+  player.slideCd=Math.max(0,player.slideCd-dt);
+  const hSpeedPre=Math.hypot(player.vel.x,player.vel.z);
+  if(playing&&(keys["KeyC"]||keys["ControlLeft"])&&(keys["ShiftLeft"]||keys["ShiftRight"]||isTouch)
+     &&cpSlideCanStart(hSpeedPre,player.grounded,player.slideCd,player.slideT>0)){
+    player.slideT=CP_MOVE.slideTime;player.slideCd=CP_MOVE.slideCooldown;
+    player.slideDir.set(player.vel.x/hSpeedPre,0,player.vel.z/hSpeedPre);
+    SFX.slide();burst(player.pos.add(new BABYLON.Vector3(0,.25,0)),[.75,.68,.55],16,2.2,.6,.3,1);}
+  const sliding=player.slideT>0;
+  if(sliding){player.slideT-=dt;player.dustT-=dt;
+    if(player.dustT<=0){player.dustT=.07;
+      burst(player.pos.add(new BABYLON.Vector3(0,.18,0)),[.78,.7,.56],5,1.4,.55,.34,1);}}
+  player.crouch=(!!keys["KeyC"]||!!keys["ControlLeft"])&&!sliding;
+  const sprint=(keys["ShiftLeft"]||keys["ShiftRight"])&&!sliding;
   const baseSpeed=(player.crouch?2.6:sprint?8.2:5.6)*Math.pow(1.08,up("speed"));
   let ix=0,iz=0;
   if(playing){if(keys["KeyW"])iz+=1;if(keys["KeyS"])iz-=1;if(keys["KeyA"])ix-=1;if(keys["KeyD"])ix+=1;
@@ -1375,7 +1400,9 @@ engine.runRenderLoop(()=>{const now=performance.now();const rawDt=(now-last)/100
   const accel=player.grounded?14:3.5;
   player.vel.x+=(wish.x*baseSpeed-player.vel.x)*Math.min(1,dt*accel);
   player.vel.z+=(wish.z*baseSpeed-player.vel.z)*Math.min(1,dt*accel);
-  if(playing&&keys["Space"]&&player.grounded){player.vel.y=6.4;player.grounded=false;}
+  if(sliding&&player.grounded){const ss=cpSlideSpeedAt(player.slideT)*Math.pow(1.08,up("speed"));
+    player.vel.x=player.slideDir.x*ss;player.vel.z=player.slideDir.z*ss;}
+  if(playing&&keys["Space"]&&player.grounded){player.vel.y=6.4;player.grounded=false;if(sliding){player.slideT=0;player.vel.x*=1.12;player.vel.z*=1.12;}}
   player.vel.y-=17*dt;
   player.pos.x+=player.vel.x*dt;player.pos.z+=player.vel.z*dt;player.pos.y+=player.vel.y*dt;
   const gh=groundHeight(player.pos);
@@ -1383,13 +1410,18 @@ engine.runRenderLoop(()=>{const now=performance.now();const rawDt=(now-last)/100
   collideXZ(player.pos,.48,player.pos.y);
   const hSpeed=Math.hypot(player.vel.x,player.vel.z);
   if(player.grounded&&hSpeed>.5)player.bob+=dt*hSpeed*1.55;
-  const targetEye=player.crouch?1.08:1.62;
+  const targetEye=sliding?CP_MOVE.slideEye:(player.crouch?1.08:1.62);
   player.eye+=(targetEye-player.eye)*Math.min(1,dt*11);
+  const leanT=playing&&!sliding?cpLeanTarget(!!keys["KeyQ"],!!keys["KeyF"]):0;
+  player.lean+=(leanT-player.lean)*Math.min(1,dt*10);
   G.shake=Math.max(0,G.shake-dt*2.6);
-  camera.position.set(player.pos.x,player.pos.y+player.eye+Math.sin(player.bob*2)*.028,player.pos.z);
-  camera.rotation.set(player.pitch+(Math.random()-.5)*G.shake*.05,player.yaw+Math.PI+(Math.random()-.5)*G.shake*.05,0);
+  camera.position.set(player.pos.x+Math.cos(player.yaw)*player.lean,
+    player.pos.y+player.eye+Math.sin(player.bob*2)*.028,
+    player.pos.z-Math.sin(player.yaw)*player.lean);
+  camera.rotation.set(player.pitch+(Math.random()-.5)*G.shake*.05,player.yaw+Math.PI+(Math.random()-.5)*G.shake*.05,
+    -(player.lean/CP_MOVE.leanMax)*CP_MOVE.leanRoll+(sliding?.16:0));
   const asp=engine.getAspectRatio(camera),baseFov=asp<1?1.42:1.25;
-  const targetFov=player.ads?baseFov/CP_WEAPONS[G.weapon].zoom:baseFov;
+  const targetFov=player.ads?baseFov/CP_WEAPONS[G.weapon].zoom:baseFov+(sliding?.13:0);
   camera.fov+=(targetFov-camera.fov)*Math.min(1,dt*13);
   // viewmodel anim
   vmRecoil=Math.max(0,vmRecoil-dt*6);
@@ -1404,7 +1436,7 @@ engine.runRenderLoop(()=>{const now=performance.now();const rawDt=(now-last)/100
   if(knifeT>0)knifeT=Math.max(0,knifeT-dt*2.6);
   const slash=knifeT>0?Math.sin((1-knifeT)*Math.PI):0;
   vm.rotation.x=vmRecoil*.24+(vmReload>0?Math.sin(vmReload*Math.PI)*.85:0)-slash*.9;
-  vm.rotation.z=(vmReload>0?Math.sin(vmReload*Math.PI)*.5:0)+slash*1.15;
+  vm.rotation.z=(vmReload>0?Math.sin(vmReload*Math.PI)*.5:0)+slash*1.15-(player.lean/CP_MOVE.leanMax)*.14+(sliding?.3:0);
   vm.position.x+=slash*-.16;vm.position.z+=slash*.22;
   if(mouseDown&&CP_WEAPONS[G.weapon].auto&&document.pointerLockElement===canvas)shoot();
   // enemies / projectiles / tracers
