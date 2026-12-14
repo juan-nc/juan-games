@@ -2346,7 +2346,7 @@ function renderSkins(){const grid=$("skingrid");if(!grid)return;grid.innerHTML="
       if(!owned){const r=cpSkinBuy(meta.coins,meta.skinState,d.id);if(!r)return;
         meta.coins=r.coins;meta.skinState=r.state;beep(990,.14,"sine",.16,440);}
       else{meta.skinState=cpSkinSelect(meta.skinState,d.id);beep(760,.1,"sine",.13);}
-      saveMeta();renderMetaShop();renderSkins();window.__cpMark("skins");buildViewmodel(G.weapon);};
+      saveMeta();renderMetaShop();renderSkins();buildViewmodel(G.weapon);};
     grid.appendChild(b);});}
 renderSkins();
 const player={pos:new BABYLON.Vector3(0,0,26),vel:new BABYLON.Vector3(),yaw:0,pitch:0,
@@ -2930,7 +2930,7 @@ function buildViewmodel(w){vmParts.forEach(m=>m.dispose());vmParts=[];
   if(w!=="minigun"){MINI.barrelSpin=null;MINI.ammoBox=null;MINI.ammoBoxHome=null;}
   if(w!=="m79"){M79.barrelPivot=null;M79.loadedRound=null;}
   vm.rotation.set(0,0,0);}
-buildViewmodel("usp");window.__cpMark("viewmodel");
+buildViewmodel("usp");
 const laserBeam=BABYLON.MeshBuilder.CreateCylinder("laserBeam",{height:1,diameter:.013,tessellation:5},scene);
 laserBeam.material=mat("laserBeamMat",1,.1,.1,{emissive:[1,.06,.06],alpha:.75});
 laserBeam.isPickable=false;laserBeam.setEnabled(false);
@@ -2953,9 +2953,9 @@ const hookRope=BABYLON.MeshBuilder.CreateCylinder("hookRope",{height:1,diameter:
 hookRope.material=mat("hookRopeMat",1,.55,.1,{emissive:[.9,.4,.04]});hookRope.isPickable=false;hookRope.setEnabled(false);
 const hookHead=new BABYLON.TransformNode("hookHead",scene);hookHead.setEnabled(false);
 {const hm=mat("hookMetal",.75,.78,.85,{emissive:[.25,.28,.35]});
- const tip=BABYLON.MeshBuilder.CreateCone("hookTip",{height:.42,diameter:.16,tessellation:10},scene);
+ const tip=BABYLON.MeshBuilder.CreateCylinder("hookTip",{height:.42,diameterTop:0,diameterBottom:.16,tessellation:10},scene);
  tip.parent=hookHead;tip.rotation.x=Math.PI/2;tip.material=hm;tip.isPickable=false;
- [-.16,0,.16].forEach(x=>{const pr=BABYLON.MeshBuilder.CreateCone("hookProng",{height:.34,diameter:.07,tessellation:6},scene);
+ [-.16,0,.16].forEach(x=>{const pr=BABYLON.MeshBuilder.CreateCylinder("hookProng",{height:.34,diameterTop:0,diameterBottom:.07,tessellation:6},scene);
    pr.parent=hookHead;pr.position.set(x,-.05,-.22);pr.rotation.x=-Math.PI/2.6;pr.rotation.z=x*2.2;
    pr.material=hm;pr.isPickable=false;});
  const glow=BABYLON.MeshBuilder.CreateSphere("hookGlow",{diameter:.17,segments:10},scene);
@@ -5683,7 +5683,7 @@ function buildZip(){if(ZIP.built)return;ZIP.built=true;
       const beam=BABYLON.MeshBuilder.CreateCylinder("zipBeam",{height:st.plat,diameter:2.05,tessellation:20},scene);
       beam.position.set(px,st.plat/2,pz);beam.material=beamM;beam.isPickable=false;
       const chevs=[];
-      for(let i=0;i<3;i++){const ch=BABYLON.MeshBuilder.CreateCone("zipChev",{height:.55,diameter:.6,tessellation:4},scene);
+      for(let i=0;i<3;i++){const ch=BABYLON.MeshBuilder.CreateCylinder("zipChev",{height:.55,diameterTop:0,diameterBottom:.6,tessellation:4},scene);
         ch.position.set(px,.8+i*1.1,pz);ch.rotation.y=Math.PI/4;ch.material=acc;ch.isPickable=false;chevs.push(ch);}
       ZIP.pads.push({x:px,z:pz,line:li,end,beam,ring,chevs});});
     // cavo segmentato che segue la curva (sag) + luci lungo il percorso
@@ -5904,7 +5904,7 @@ function renderShop(){$("buymoney").textContent="Soldi: $"+G.money+" · Arma att
       else{G.grenades[it.id]++;G.grenadeSel=it.id;}
       renderShop();updateHUD();};
     grid.appendChild(b);});}
-window.__cpMark("pre-bindings");$("startfight").onclick=()=>{if(G.state==="buy")startFight();};
+$("startfight").onclick=()=>{if(G.state==="buy")startFight();};
 $("newrun").onclick=()=>{try{audio();startRun();}catch(e){window.__cpErr(e.message);}};
 $("again").onclick=()=>{try{audio();startRun();}catch(e){window.__cpErr(e.message);}};
 
@@ -6916,7 +6916,7 @@ engine.runRenderLoop(()=>{const now=performance.now();const rawDt=(now-last)/100
   mpTick(dt);
   scene.render();});
 addEventListener("resize",()=>{engine.resize();applyPerf();});
-updateHUD();window.__cpMark("fine-script");
+updateHUD();
 </script>
 </body>
 </html>
