@@ -273,6 +273,7 @@ summary{cursor:pointer;font-weight:700;color:#fff}
     <p><b>Parata 🛡️:</b> premi <b>L</b> (o il bottone 🛡️) e alzi per <b>2,6 secondi</b> uno scudo davanti a te: i colpi <b>frontali</b> fanno solo il <b>12% del danno</b> (quasi azzerati, −88%), quelli <b>laterali</b> il 55% (−45%), quelli <b>dietro</b> passano pieni. Mentre pari vai il <b>38% più piano</b> e <b>sparare annulla la parata</b>: usala per attraversare il fuoco o assorbire una raffica, non per fuggire. Ricarica <b>13 secondi</b>: in HUD vedi 🛡️ L quando è pronta, o i secondi che mancano.</p>
     <p><b>Minigun Vulcano 🌋:</b> nel buy costa <b>$3400</b> (tasto <b>-</b> dopo lo 0, o 🔀 su touch): <b>200 colpi</b> nel caricatore a cinta e <b>400 di riserva</b> (la ricarica consuma la riserva, ~3,4 secondi: la scatola munizioni si stacca e rientra). <b>Spin-up:</b> tieni premuto il fuoco e le 6 canne ruotano per ~0,9 secondi prima del primo colpo — senti il fischio salire di pitch — poi parte una cadenza da <b>~14 colpi/s</b> con danno 11 a colpo, rinculo piccolo ma costante e <b>dispersione che cresce</b> col fuoco continuo. Rilasciando, le canne rallentano in ~0,7 secondi: ripremi in quella finestra e spari quasi subito. Mentre è equipaggiata e gira: <b>velocità x0,72</b>, niente sprint e niente scivolata. Dopo ~250 colpi di fila si <b>surriscalda</b>: 2,2 secondi di vent (HUD 🌋) prima di sparare di nuovo. Niente silenziatore (come RPG/fiamma), laser e caricatore esteso ok: wallbang debole attraverso casse e muretti. In HUD vedi la barra 🌋 dello spin accanto all'arma. La skin colora il corpo come le altre armi.</p>
     <p><b>Focus ⏳:</b> premi <b>O</b> (o il bottone ⏳) e il tempo rallenta: nemici, proiettili, granate, artiglieria e miccia della bomba vanno al <b>32% della velocità</b>, mentre tu ti muovi, spari e ricarichi normale (anzi, +8% velocità). La barra si consuma mentre è attivo e si ricarica piano da sola, ma soprattutto con le <b>uccisioni</b>: +14 a kill, +22 headshot, +20 coltello, +40 boss. Servono almeno <b>25 punti</b> per accenderlo; premi di nuovo O per spegnerlo e risparmiare carica. Compagno, torretta e droni restano a velocità piena: è il momento per riposizionarti, piantare o finire il boss.</p>
+    <p><b>Doppie Beretta 🔫🔫:</b> nel buy costano <b>$900</b> (tasto <b>`</b> o cicla con 🔀): una pistola per mano, sparano <b>alternate</b> a raffica (660 colpi/min, 19 danni, 30 colpi totali, HUD diviso sinistra|destra). Da vicino sono una pioggia di piombo, ma <b>non si mira davvero</b> (in ADS si stringono solo un po') e oltre i 18m i danni calano fino a meno di metà a 42m: arma da corridoio e da strafing, ricarica doppia teatrale da 2,6s con entrambe le pistole che ruotano. Silenziatore e caricatore esteso valgono per entrambe; il laser no (due canne, un fascio: no).</p>
     <p><b>Lancia-granate M79 "Thumper" 💣:</b> nel buy costa <b>$2600</b> (tasto <b>=</b>, dopo il <b>-</b> della Vulcano, o cicla con 🔀): lancia una granata da 40mm con <b>gravità vera</b> — da lontano mira un po' sopra — che <b>rimbalza su terreno, muri, casse e auto (max 2 rimbalzi)</b> smorzando la spinta, poi <b>esplode</b>: a impatto diretto su un nemico, alla <b>miccia di 1,6 secondi</b> oppure al <b>terzo contatto</b>. Fa ~120 danni ad area a scalare su 6 metri, <b>autolesione ridotta</b> se sei troppo vicino, e innesca <b>barili, auto e coperture distruttibili</b> in catena; le kill contano come "boom" per contratti, killstreak e focus, e in PvP colpiscono via mpHit come l'RPG. Caricatore da <b>1</b>, ricarica <b>2,4s</b> con la canna che si apre e ruota; niente wallbang, niente silenziatore/laser/caricatore esteso (come RPG e balestra per lo zoom). Perfetto per gli angoli ciechi e gli scudati: fai rimbalzare la granata dietro la copertura… o dritta sui piedi del nemico.</p>
     <p><b>Marcatura tattica 📍:</b> premi <b>I</b>, il <b>click centrale</b> o 📍 su touch mirando un nemico: resta <b>marcato 6 secondi</b> con un rombo rosso visibile <b>attraverso i muri</b>, anello ai piedi, punto grosso sul radar e chip in HUD con tipo/distanza. <b>Compagno, torretta e droni alleati lo puntano per primo</b> se lo vedono. Se non miri nessun nemico segnali la <b>posizione</b> colpita dallo sguardo. In <b>multiplayer</b> il segnale arriva anche ai compagni di stanza (rombo azzurro col loro nome nel feed). Se il marcato muore, il segnale si spegne subito.</p>
     <p><b>Motore:</b> Babylon.js, modelli e animazioni procedurali, ombre dinamiche. Versione 80 del remake.</p>
@@ -298,6 +299,7 @@ const CP_WEAPONS={
   ak:{name:"AK-47",price:2700,dmg:36,rpm:600,mag:30,reload:2.3,auto:true,spread:.020,kick:.016,range:110,zoom:1.3},
   awp:{name:"AWP",price:4750,dmg:110,rpm:42,mag:5,reload:3.2,auto:false,spread:.0015,kick:.05,range:220,zoom:3.2},
   deagle:{name:"Desert Eagle",price:700,dmg:53,rpm:267,mag:7,reload:2.2,auto:false,spread:.008,kick:.028,range:100,zoom:1.35},
+  akimbo:{name:"Doppie Beretta 🔫🔫",price:900,dmg:19,rpm:660,mag:30,reload:2.6,auto:true,spread:.030,kick:.009,range:65,zoom:1.1,akimbo:true},
   nova:{name:"Nova",price:1050,dmg:13,rpm:68,mag:8,reload:3.0,auto:false,spread:.055,kick:.045,range:45,zoom:1.15,pellets:8},
   p90:{name:"P90",price:2350,dmg:19,rpm:857,mag:50,reload:2.6,auto:true,spread:.032,kick:.006,range:65,zoom:1.15},
   rpg:{name:"RPG-7",price:3200,dmg:165,rpm:30,mag:1,reload:2.8,auto:false,spread:.004,kick:.06,range:170,zoom:1.2,rocket:true},
@@ -307,6 +309,16 @@ const CP_WEAPONS={
   minigun:{name:"Vulcano 🌋 Minigun",price:3400,dmg:11,rpm:840,mag:200,reload:3.4,auto:true,spread:.034,kick:.007,range:85,zoom:1.15,minigun:true,reserve:400},
   m79:{name:"M79 Thumper 💣",price:2600,dmg:120,rpm:24,mag:1,reload:2.4,auto:false,spread:.003,kick:.045,range:120,zoom:1.15,m79:true}
 };
+// ---------- Doppie Beretta akimbo v81: due pistole alternate, niente vera mira ----------
+const CP_AKIMBO={price:900,sideOffset:.19,adsSpreadMul:.45,falloffFrom:18,falloffTo:42,falloffMin:.45};
+function cpAkimboSide(shot){return (Math.abs(shot|0)%2===0)?-1:1;} // -1 sinistra, +1 destra, alternati
+function cpAkimboSpreadMul(ads){return ads?CP_AKIMBO.adsSpreadMul:1;}
+function cpAkimboFalloff(dist){const d=Math.max(0,dist||0);
+  if(d<=CP_AKIMBO.falloffFrom)return 1;if(d>=CP_AKIMBO.falloffTo)return CP_AKIMBO.falloffMin;
+  return 1-(1-CP_AKIMBO.falloffMin)*(d-CP_AKIMBO.falloffFrom)/(CP_AKIMBO.falloffTo-CP_AKIMBO.falloffFrom);}
+function cpAkimboSplit(ammo){const a=Math.max(0,ammo|0);return[Math.ceil(a/2),Math.floor(a/2)];}
+function cpAkimboHud(ammo){const sp=cpAkimboSplit(ammo);return "🔫"+sp[0]+" | "+sp[1]+"🔫";}
+function cpAkimboDps(){return Math.round(CP_WEAPONS.akimbo.dmg*CP_WEAPONS.akimbo.rpm/60);}
 // ---------- RPG-7 v33: razzo vero, esplosione ad area ----------
 const CP_ROCKET={speed:34,radius:7.5,dmg:165,selfDmg:70,life:5,hitDist:1.15};
 function cpRocketDamage(dist,mult){if(dist>=CP_ROCKET.radius)return 0;
@@ -410,12 +422,12 @@ function cpSettingsClean(o){o=o&&typeof o==="object"?o:{};return{sens:cpClampSet
 function cpLookDelta(px,base,sens,invert){return px*base*cpClampSetting("sens",sens)*(invert?-1:1);}
 function cpBaseFov(asp,fov){const f=cpClampSetting("fov",fov);return asp<1?Math.max(1.42,f):f;}
 function cpCanPause(state){return state==="fight"||state==="buy";}
-function cpWeaponOrder(){return ["usp","deagle","mp5","nova","p90","ak","awp","rpg","flame","balestra","tesla","minigun","m79"];}
+function cpWeaponOrder(){return ["usp","deagle","akimbo","mp5","nova","p90","ak","awp","rpg","flame","balestra","tesla","minigun","m79"];}
 function cpNextWeapon(owned,cur){const o=cpWeaponOrder().filter(w=>owned&&owned[w]);
   if(!o.length)return cur;const i=o.indexOf(cur);return o[(i+1)%o.length];}
 const CP_KNIFE={dmg:55,range:2.4,cooldown:.55,reward:1500};
 function cpPellets(w){return (CP_WEAPONS[w]&&CP_WEAPONS[w].pellets)||1;}
-function cpFalloff(w,dist){if(w==="nova"){if(dist<=8)return 1;if(dist>=30)return .3;return 1-.7*(dist-8)/22;}
+function cpFalloff(w,dist){if(w==="akimbo")return cpAkimboFalloff(dist);if(w==="nova"){if(dist<=8)return 1;if(dist>=30)return .3;return 1-.7*(dist-8)/22;}
   if(w==="deagle"&&dist>40)return .8;return 1;}
 function cpKnifeDamage(mult){return Math.round(CP_KNIFE.dmg*(mult||1));}
 const CP_UPGRADES=[
@@ -785,6 +797,7 @@ const CP_RECOIL={
   ak:[[0,.8],[-.25,1],[.3,1.05],[-.55,1],[.65,.95],[-.8,.85],[.9,.8],[-.95,.7],[1,.65],[-1,.6],[.95,.55],[-.9,.5]],
   awp:[[0,1.6]],
   deagle:[[0,1.1],[.2,1],[-.2,1],[.25,.95],[-.25,.95]],
+  akimbo:[[0,.55],[.5,.6],[-.5,.6],[.65,.62],[-.65,.62],[.8,.6],[-.8,.6],[.9,.55],[-.9,.55],[1,.5],[-1,.5]],
   nova:[[0,1.4]],
   rpg:[[0,1.8]],
   flame:[[0,.12],[.1,.1],[-.1,.1]],
@@ -793,7 +806,7 @@ const CP_RECOIL={
   m79:[[0,1.5]],
   minigun:[[0,.25],[.12,.3],[-.12,.3],[.18,.32],[-.18,.32],[.22,.3],[-.22,.3],[.2,.28],[-.2,.28],[.16,.26],[-.16,.26],[.12,.25]],
   p90:[[0,.3],[.15,.4],[-.2,.45],[.3,.45],[-.35,.5],[.4,.5],[-.45,.45],[.45,.45],[-.4,.4],[.35,.4],[-.3,.35],[.25,.35]]};
-const CP_PEN={usp:.25,mp5:.35,p90:.35,nova:.4,deagle:.65,ak:.75,awp:1,rpg:0,flame:0,balestra:0,tesla:0,minigun:.3,m79:0};
+const CP_PEN={usp:.25,akimbo:.22,mp5:.35,p90:.35,nova:.4,deagle:.65,ak:.75,awp:1,rpg:0,flame:0,balestra:0,tesla:0,minigun:.3,m79:0};
 const CP_SURFACE={legno:{factor:.75,depth:3.4},muro:{factor:.5,depth:2.1},edificio:{factor:.16,depth:1.2}};
 function cpRecoilAt(w,shot){const pat=CP_RECOIL[w]||CP_RECOIL.usp;const k=(CP_WEAPONS[w]||CP_WEAPONS.usp).kick;
   const v=pat[Math.max(0,Math.min(pat.length-1,shot|0))];return{x:v[0]*k,y:v[1]*k};}
@@ -1405,7 +1418,7 @@ function cpTakedownDamage(hp){return Math.max(1,Math.ceil(hp||0))+999;}
 function cpTakedownPrompt(kind,label){if(!kind)return "";
   return (kind==="stealth"?"🥷 ESECUZIONE STEALTH":"🩸 FINISHER")+(label?" · "+label:"")+" — V / 🔪";}
 /*ENDPURE*/
-if(typeof module!=="undefined"&&module.exports){module.exports={CP_WEAPONS,CP_UPGRADES,cpKillReward,cpRoundBonus,cpDamage,cpEnemyCount,cpEnemyHp,cpCoins,cpDraftPick,cpEnemyHitScale,cpDamageAngle,CP_ENEMY_TYPES,cpEnemyType,cpShieldDamage,CP_KNIFE,cpPellets,cpFalloff,cpKnifeDamage,CP_BOMB,CP_SITES,cpInSite,cpBombBeep,CP_BOSS,cpBossPhase,cpSlamDamage,CP_BOSS2,cpBossKind,cpBarrageDamage,cpBarrageHit,cpVentDamage,CP_DRONE,cpDroneCount,cpDroneDamage,cpDroneInterval,CP_ELITE,cpEliteAffix,cpEliteHp,cpEliteSpeed,cpEliteReward,cpVampHeal,cpExplosiveDamage,CP_CHEST,cpChestReward,CP_STAGES,cpStageForRound,CP_HOSTAGE,cpHostageRound,cpHostageState,CP_PERF,cpPerfScale,cpPerfNextTier,cpParticleCount,cpPerfStartTier,CP_MOVE,cpSlideCanStart,cpSlideSpeedAt,cpLeanTarget,CP_PACT,CP_PACTS,cpPactRound,cpPactOffer,cpPactTotals,CP_SYNERGIES,cpSynergyLevel,cpSynergyTotals,cpSynergyGain,CP_RECOIL,CP_PEN,CP_SURFACE,cpRecoilAt,cpBurstSpread,cpSurfaceOf,cpWallbangFactor,cpWallbangDamage,CP_TACTICS,cpEnemyMag,cpEnemyReload,cpRollCan,cpCrouchWant,CP_FX,cpFxForTier,CP_IMPACT,cpImpactKind,cpImpactFx,CP_WEATHER,cpWeatherForStage,cpWeatherRate,cpLightningDelay,cpStepVolume,CP_ENADE,cpEnemyNadeCan,cpEnemyNadeType,cpEnemyNadeCount,cpEnemyNadeDamage,cpEnemyNadeFlight,cpFlashStrength,CP_MEDIC,cpMedicHealRate,cpMedicPick,cpMedicCanHeal,CP_CONTRACTS,cpContractDef,cpContractPool,cpContractNeed,cpContractReward,cpContractPick,cpContractNew,cpContractApply,cpContractStreakBonus,cpContractText,CP_ROCKET,cpRocketDamage,cpRocketSelfDamage,cpWeaponOrder,cpNextWeapon,CP_FLAME,cpFlameDamage,cpFlameInCone,cpBurnDamage,CP_FALCO,cpFalcoCount,cpFalcoRadial,cpFalcoCrashDamage,cpFalcoCrashEnemyDamage,cpEnemyCenterY,CP_HOOK,cpHookCanFire,cpHookTargetOk,cpHookVelocity,cpHookArrived,cpHookRelease,CP_MUTATORS,CP_MUT_NEUTRAL,cpMutatorFull,cpMutatorForRound,cpMutatorText,cpMutatorHp,cpMutatorSpeed,cpMutatorReward,cpMutatorJump,CP_BOLT,cpBoltDamage,cpBoltBleed,cpBoltZone,cpBoltDrop,CP_SETTINGS,cpClampSetting,cpSettingsClean,cpLookDelta,cpBaseFov,cpCanPause,CP_JET,cpJetCanUse,cpJetFuel,cpJetVy,cpJetHud,CP_CRYO,cpCryoFreeze,cpCryoDamage,cpCryoSlowMul,CP_GHOST,cpGhostCount,cpGhostAlpha,cpGhostSpeedMul,cpGhostRadar,CP_ZIP,cpZipLen,cpZipPoint,cpZipSpeed,cpZipCanGrab,cpZipCanLift,cpZipDrop,cpZipEase,CP_MUSIC,cpMusicStepDur,cpMidiFreq,cpMusicIntensity,cpMusicNote,CP_DIFFS,cpDiffClean,cpDiffDef,cpDiffHpMul,cpDiffScale,CP_COMBO,cpComboNext,cpComboBonus,cpComboText,cpComboCounts,CP_SHIELD,cpShieldMax,cpShieldAbsorb,cpShieldRegen,CP_DASH,cpDashCanStart,cpDashSpeedAt,cpDashDir,cpDashHud,CP_THERM,cpThermCanToggle,cpThermBatt,cpThermGlow,cpThermHud,CP_ENG,cpEngCount,cpEngCanBuild,cpMineDamage,cpMineBlast,cpMineTriggers,CP_DEFIB,cpDefibReviveHp,cpDefibCan,cpDefibShock,CP_MEDKIT,cpMedkitCanUse,cpMedkitAmount,cpMedkitHud,cpMedkitSpeed,CP_REPULSE,cpRepulseHit,cpRepulseCan,cpRepulseHud,CP_CLOAK,cpCloakCan,cpCloakHidden,cpCloakSpeed,cpCloakHud,CP_PARRY,cpParryCan,cpParryMul,cpParrySpeed,cpParryHud,CP_FOCUS,cpFocusCan,cpFocusScale,cpFocusSpeed,cpFocusGain,cpFocusStep,cpFocusHud,CP_VORTEX,cpVortexPull,cpVortexDamageTick,cpVortexCollapseDamage,cpVortexSelfDamage,cpVortexFireMul,CP_MINIGUN,cpMinigunSpinStep,cpMinigunCanFire,cpMinigunRate,cpMinigunSpreadMul,cpMinigunHeatStep,cpMinigunMoveMul,cpMinigunCanSlide,cpMinigunCanSprint,cpMinigunWhirFreq,cpMinigunHud,CP_M79,CP_M79_CRITERIA,cpM79Bounce,cpM79Damage,cpM79SelfDamage,cpM79Fuse,cpM79CanBounce,cpM79ShouldHop,cpM79AfterBounce,cpM79BoundaryExplode,cpM79Blocked,CP_K9,cpK9Hp,cpK9MaxHp,cpK9BiteDamage,cpK9Price,cpK9PickTarget,cpK9CanBite,cpK9DrawsFire,cpK9Knockback,cpK9Stagger,cpK9BarkVolume,CP_CAR,cpCarStage,cpCarDamage,cpCarSelfDamage,cpCarBlastDamage,cpCarAlarmOn,CP_DRIVE,cpCarCanEnter,cpCarCanExit,cpCarForward,cpCarRight,cpCarSpeedKph,cpCarEngineFreq,cpCarRamDamage,cpCarCrashCarDamage,cpCarPassengerDamage,cpCarExplosionDriverDamage,cpCarHeadlightsOn,cpCarHud,cpCarRamAllowed,cpCarDriveStep,CP_FORT,cpFortCanDeploy,cpFortStage,cpFortDamage,cpFortShotDamage,cpFortBlastDamage,cpFortRepair,cpFortWallbangFactor,cpFortBlockedMelee,cpFortFx,cpFortHud,CP_PING,cpPingCan,cpPingScore,cpPingPick,cpPingExpired,cpPingPriority,cpPingText,cpPingClean,CP_TAKEDOWN,cpTakedownKind,cpTakedownBonus,cpTakedownHeal,cpTakedownDamage,cpTakedownPrompt}};
+if(typeof module!=="undefined"&&module.exports){module.exports={CP_WEAPONS,CP_UPGRADES,cpKillReward,cpRoundBonus,cpDamage,cpEnemyCount,cpEnemyHp,cpCoins,cpDraftPick,cpEnemyHitScale,cpDamageAngle,CP_ENEMY_TYPES,cpEnemyType,cpShieldDamage,CP_KNIFE,cpPellets,cpFalloff,cpKnifeDamage,CP_BOMB,CP_SITES,cpInSite,cpBombBeep,CP_BOSS,cpBossPhase,cpSlamDamage,CP_BOSS2,cpBossKind,cpBarrageDamage,cpBarrageHit,cpVentDamage,CP_DRONE,cpDroneCount,cpDroneDamage,cpDroneInterval,CP_ELITE,cpEliteAffix,cpEliteHp,cpEliteSpeed,cpEliteReward,cpVampHeal,cpExplosiveDamage,CP_CHEST,cpChestReward,CP_STAGES,cpStageForRound,CP_HOSTAGE,cpHostageRound,cpHostageState,CP_PERF,cpPerfScale,cpPerfNextTier,cpParticleCount,cpPerfStartTier,CP_MOVE,cpSlideCanStart,cpSlideSpeedAt,cpLeanTarget,CP_PACT,CP_PACTS,cpPactRound,cpPactOffer,cpPactTotals,CP_SYNERGIES,cpSynergyLevel,cpSynergyTotals,cpSynergyGain,CP_RECOIL,CP_PEN,CP_SURFACE,cpRecoilAt,cpBurstSpread,cpSurfaceOf,cpWallbangFactor,cpWallbangDamage,CP_TACTICS,cpEnemyMag,cpEnemyReload,cpRollCan,cpCrouchWant,CP_FX,cpFxForTier,CP_IMPACT,cpImpactKind,cpImpactFx,CP_WEATHER,cpWeatherForStage,cpWeatherRate,cpLightningDelay,cpStepVolume,CP_ENADE,cpEnemyNadeCan,cpEnemyNadeType,cpEnemyNadeCount,cpEnemyNadeDamage,cpEnemyNadeFlight,cpFlashStrength,CP_MEDIC,cpMedicHealRate,cpMedicPick,cpMedicCanHeal,CP_CONTRACTS,cpContractDef,cpContractPool,cpContractNeed,cpContractReward,cpContractPick,cpContractNew,cpContractApply,cpContractStreakBonus,cpContractText,CP_ROCKET,cpRocketDamage,cpRocketSelfDamage,cpWeaponOrder,cpNextWeapon,CP_FLAME,cpFlameDamage,cpFlameInCone,cpBurnDamage,CP_FALCO,cpFalcoCount,cpFalcoRadial,cpFalcoCrashDamage,cpFalcoCrashEnemyDamage,cpEnemyCenterY,CP_HOOK,cpHookCanFire,cpHookTargetOk,cpHookVelocity,cpHookArrived,cpHookRelease,CP_MUTATORS,CP_MUT_NEUTRAL,cpMutatorFull,cpMutatorForRound,cpMutatorText,cpMutatorHp,cpMutatorSpeed,cpMutatorReward,cpMutatorJump,CP_BOLT,cpBoltDamage,cpBoltBleed,cpBoltZone,cpBoltDrop,CP_SETTINGS,cpClampSetting,cpSettingsClean,cpLookDelta,cpBaseFov,cpCanPause,CP_JET,cpJetCanUse,cpJetFuel,cpJetVy,cpJetHud,CP_CRYO,cpCryoFreeze,cpCryoDamage,cpCryoSlowMul,CP_GHOST,cpGhostCount,cpGhostAlpha,cpGhostSpeedMul,cpGhostRadar,CP_ZIP,cpZipLen,cpZipPoint,cpZipSpeed,cpZipCanGrab,cpZipCanLift,cpZipDrop,cpZipEase,CP_MUSIC,cpMusicStepDur,cpMidiFreq,cpMusicIntensity,cpMusicNote,CP_DIFFS,cpDiffClean,cpDiffDef,cpDiffHpMul,cpDiffScale,CP_COMBO,cpComboNext,cpComboBonus,cpComboText,cpComboCounts,CP_SHIELD,cpShieldMax,cpShieldAbsorb,cpShieldRegen,CP_DASH,cpDashCanStart,cpDashSpeedAt,cpDashDir,cpDashHud,CP_THERM,cpThermCanToggle,cpThermBatt,cpThermGlow,cpThermHud,CP_ENG,cpEngCount,cpEngCanBuild,cpMineDamage,cpMineBlast,cpMineTriggers,CP_DEFIB,cpDefibReviveHp,cpDefibCan,cpDefibShock,CP_MEDKIT,cpMedkitCanUse,cpMedkitAmount,cpMedkitHud,cpMedkitSpeed,CP_REPULSE,cpRepulseHit,cpRepulseCan,cpRepulseHud,CP_CLOAK,cpCloakCan,cpCloakHidden,cpCloakSpeed,cpCloakHud,CP_PARRY,cpParryCan,cpParryMul,cpParrySpeed,cpParryHud,CP_FOCUS,cpFocusCan,cpFocusScale,cpFocusSpeed,cpFocusGain,cpFocusStep,cpFocusHud,CP_VORTEX,cpVortexPull,cpVortexDamageTick,cpVortexCollapseDamage,cpVortexSelfDamage,cpVortexFireMul,CP_MINIGUN,cpMinigunSpinStep,cpMinigunCanFire,cpMinigunRate,cpMinigunSpreadMul,cpMinigunHeatStep,cpMinigunMoveMul,cpMinigunCanSlide,cpMinigunCanSprint,cpMinigunWhirFreq,cpMinigunHud,CP_M79,CP_M79_CRITERIA,cpM79Bounce,cpM79Damage,cpM79SelfDamage,cpM79Fuse,cpM79CanBounce,cpM79ShouldHop,cpM79AfterBounce,cpM79BoundaryExplode,cpM79Blocked,CP_K9,cpK9Hp,cpK9MaxHp,cpK9BiteDamage,cpK9Price,cpK9PickTarget,cpK9CanBite,cpK9DrawsFire,cpK9Knockback,cpK9Stagger,cpK9BarkVolume,CP_CAR,cpCarStage,cpCarDamage,cpCarSelfDamage,cpCarBlastDamage,cpCarAlarmOn,CP_DRIVE,cpCarCanEnter,cpCarCanExit,cpCarForward,cpCarRight,cpCarSpeedKph,cpCarEngineFreq,cpCarRamDamage,cpCarCrashCarDamage,cpCarPassengerDamage,cpCarExplosionDriverDamage,cpCarHeadlightsOn,cpCarHud,cpCarRamAllowed,cpCarDriveStep,CP_FORT,cpFortCanDeploy,cpFortStage,cpFortDamage,cpFortShotDamage,cpFortBlastDamage,cpFortRepair,cpFortWallbangFactor,cpFortBlockedMelee,cpFortFx,cpFortHud,CP_PING,cpPingCan,cpPingScore,cpPingPick,cpPingExpired,cpPingPriority,cpPingText,cpPingClean,CP_TAKEDOWN,cpTakedownKind,cpTakedownBonus,cpTakedownHeal,cpTakedownDamage,cpTakedownPrompt,CP_AKIMBO,cpAkimboSide,cpAkimboSpreadMul,cpAkimboFalloff,cpAkimboSplit,cpAkimboHud,cpAkimboDps}};
 </script>
 <script>
 "use strict";
@@ -2011,7 +2024,7 @@ function noiseBurst(dur,vol,low){const ac=audio();if(!ac)return;const n=ac.sampl
 function minigunWhirStart(){if(!AC)return;if(MINI.whir&&(MINI.whir.t>0))return;const o=AC.createOscillator(),g=AC.createGain();o.type="sawtooth";o.frequency.setValueAtTime(CP_MINIGUN.whirBase,AC.currentTime);g.gain.setValueAtTime(.0001,AC.currentTime);const f=AC.createBiquadFilter();f.type="lowpass";f.frequency.value=900;o.connect(f);f.connect(g);g.connect(MG||AC.destination);o.start();MINI.whir={o,g,t:1};g.gain.setTargetAtTime(.09,AC.currentTime,.12);}
 function minigunWhirStop(){if(!MINI.whir||!AC)return;const w2=MINI.whir;MINI.whir=null;try{w2.g.gain.setTargetAtTime(.0001,AC.currentTime,.05);w2.o.stop(AC.currentTime+.25);}catch(e){}}
 function minigunWhirUpdate(){if(!MINI.whir||!AC)return;if(G.weapon!=="minigun"||MINI.spin<=0){minigunWhirStop();return;}const f=cpMinigunWhirFreq(MINI.spin);MINI.whir.o.frequency.setTargetAtTime(f,AC.currentTime,.06);MINI.whir.g.gain.setTargetAtTime(.05+.07*MINI.spin,AC.currentTime,.08);}
-const SFX={shoot(w,sil){if(w==="minigun"){noiseBurst(.05,.13,2600);beep(170,.045,"square",.10,-70);return;}if(w==="tesla"){noiseBurst(.12,.22,3400);beep(1500,.16,"sawtooth",.1,-1150);beep(240,.1,"square",.06,300);return;}if(w==="balestra"){noiseBurst(.08,.12,1800);beep(720,.1,"sine",.07,-420);return;}if(w==="m79"){noiseBurst(.22,.34,480);beep(95,.18,"sine",.4,-45);beep(180,.09,"triangle",.12,-90);return;}if(w==="flame"){noiseBurst(.16,.2,620);return;}const big=w==="awp"||w==="nova"||w==="deagle"||w==="rpg";if(w==="rpg"&&!sil){noiseBurst(.5,.45,500);beep(140,.45,"sawtooth",.14,260);return;}if(sil){noiseBurst(.07,.10,900);beep(320,.05,"sine",.05,-140);return;}noiseBurst(big?.35:.13,big?.5:.3,big?700:2400);beep(big?90:160,.09,"triangle",.18,-80);},
+const SFX={shoot(w,sil){if(w==="minigun"){noiseBurst(.05,.13,2600);beep(170,.045,"square",.10,-70);return;}if(w==="tesla"){noiseBurst(.12,.22,3400);beep(1500,.16,"sawtooth",.1,-1150);beep(240,.1,"square",.06,300);return;}if(w==="balestra"){noiseBurst(.08,.12,1800);beep(720,.1,"sine",.07,-420);return;}if(w==="m79"){noiseBurst(.22,.34,480);beep(95,.18,"sine",.4,-45);beep(180,.09,"triangle",.12,-90);return;}if(w==="flame"){noiseBurst(.16,.2,620);return;}if(w==="akimbo"&&!sil){noiseBurst(.09,.2,2600);beep(AKIMBO.side<0?190:150,.07,"triangle",.16,-70);return;}const big=w==="awp"||w==="nova"||w==="deagle"||w==="rpg";if(w==="rpg"&&!sil){noiseBurst(.5,.45,500);beep(140,.45,"sawtooth",.14,260);return;}if(sil){noiseBurst(.07,.10,900);beep(320,.05,"sine",.05,-140);return;}noiseBurst(big?.35:.13,big?.5:.3,big?700:2400);beep(big?90:160,.09,"triangle",.18,-80);},
   knife(){noiseBurst(.16,.16,4200);beep(900,.12,"sine",.05,-650);},
   knifeHit(){noiseBurst(.1,.25,900);beep(220,.12,"triangle",.2,-120);},
   eshoot(){noiseBurst(.1,.12,1500);},reload(){beep(500,.06,"square",.07);setTimeout(()=>beep(750,.06,"square",.07),180);},
@@ -2432,7 +2445,7 @@ function updateHUD(){$("hp").textContent="❤️ "+Math.max(0,Math.ceil(G.hp));
   const gTot=Object.values(G.grenades).reduce((a,b)=>a+b,0);
   $("weaponname").textContent=CP_WEAPONS[G.weapon].name+" "+cpMasteryHud(masteryKills(G.weapon))+(cpAttachIcons(G.attach)?" "+cpAttachIcons(G.attach):"")+(up("drone")?" · 🛸×"+cpDroneCount(up("drone")):"")+(syn().active.length?" · 🔗"+syn().active.map(x=>x.ico+x.level).join(""):"")+(typeof ALLY!=="undefined"&&ALLY.sol?(ALLY.hp>0?" · 🤝"+Math.ceil(ALLY.hp):" · 🤝💀"):"")+(typeof K9!=="undefined"&&K9.root?(K9.hp>0?" · 🐕"+Math.ceil(K9.hp):(K9.everBought?" · 🐕💀":"")):"")+(typeof TURRET!=="undefined"?(TURRET.carry>0?" · 🗼×"+TURRET.carry+" (T)":"")+(TURRET.root&&TURRET.hp>0?" · 🗼"+Math.ceil(TURRET.hp):""):"")+(typeof CLAY!=="undefined"?(CLAY.carry>0?" · 🪤×"+CLAY.carry+" (H)":"")+(CLAY.mines.length?" · 🪤"+CLAY.mines.length+" piazzate":""):"") +" · "+cpFortHud(FORT.carry,FORT.walls.length)+(gTot>0?" · "+CP_GRENADES[G.grenadeSel].ico+CP_GRENADES[G.grenadeSel].name+" ×"+G.grenades[G.grenadeSel]+" (G/X)":"")+(cpMedkitHud(MEDKIT.carry,MEDKIT.channelT)?" · "+cpMedkitHud(MEDKIT.carry,MEDKIT.channelT):"")+(DEFIB.owned?" · 🫀 DEFIB":"")+(DEFIB.invulnT>0?" · ✨"+Math.ceil(DEFIB.invulnT)+"s":"")+(player.adrenT>0?" · 💉"+Math.ceil(player.adrenT)+"s":"")+(JET.owned?" · 🚀"+"█".repeat(Math.round(cpJetHud(JET.fuel)/10))+"░".repeat(10-Math.round(cpJetHud(JET.fuel)/10))+" "+cpJetHud(JET.fuel)+"%":"")+(typeof HOOK!=="undefined"?(HOOK.active?" · 🪝 VOLI!":HOOK.cd>0?" · 🪝 "+Math.ceil(HOOK.cd)+"s":" · 🪝 Z"):"")+(ZIP.ride?" · 🛝 VOLI!":ZIP.lift?" · 🛝 SALI…":"")+" · "+cpRepulseHud(REPULSE.cd)+" · "+cpDashHud(player.dashCd)+" · "+cpThermHud(THERM.on,THERM.batt)+" · "+cpCloakHud(CLOAK.t,CLOAK.cd)+" · "+cpParryHud(PARRY.t,PARRY.cd)+" · "+cpFocusHud(FOCUS.charge,FOCUS.t);
   $("btnUse").textContent=gTot>0?CP_GRENADES[G.grenadeSel].ico:"💣";
-  $("ammocount").textContent=(G.ammo[G.weapon]??magSize(G.weapon))+" / "+(G.weapon==="minigun"?(G.reserve&&G.reserve.minigun!==undefined?G.reserve.minigun:CP_MINIGUN.reserve):"∞");
+  $("ammocount").textContent=(G.weapon==="akimbo"?cpAkimboHud(G.ammo.akimbo??magSize("akimbo")):(G.ammo[G.weapon]??magSize(G.weapon)))+" / "+(G.weapon==="minigun"?(G.reserve&&G.reserve.minigun!==undefined?G.reserve.minigun:CP_MINIGUN.reserve):"∞");
   if(G.weapon==="minigun"){$("weaponname").textContent+=" · "+cpMinigunHud(MINI.spin,MINI.heat);}
   if(DRIVE.on&&DRIVE.car)$("weaponname").textContent="🚗 GUIDA — WASD · Shift freno a mano · E scendi · "+cpCarHud(DRIVE.st?DRIVE.st.speed:0,DRIVE.car.hp,DRIVE.car.maxhp);}
 // ---------- contratti v30: chip HUD, premio immediato, streak ----------
@@ -2633,6 +2646,7 @@ function updateTox(dt){if(G.state!=="fight"||!cpToxRound(G.round)){if(TOX.wall)T
 // ---------- viewmodel ----------
 const vm=new BABYLON.TransformNode("vm",scene);vm.parent=camera;vm.position.set(.24,-.24,.55);
 let vmParts=[],vmRecoil=0,vmReload=0;
+const AKIMBO={side:1,kickL:0,kickR:0,grpL:null,grpR:null}; // v81 doppie pistole
 function buildViewmodel(w){vmParts.forEach(m=>m.dispose());vmParts=[];
   const dark=mat("vmDark",.1,.1,.12),wood=mat("vmWood",.45,.28,.15),tan=mat("vmTan",.55,.48,.34);
   const sk=curSkin(),skinned=sk.id!=="standard";
@@ -2640,8 +2654,26 @@ function buildViewmodel(w){vmParts.forEach(m=>m.dispose());vmParts=[];
   const skinAccent=skinned?mat("vmSkinAcc_"+sk.id,sk.accent[0],sk.accent[1],sk.accent[2],{emissive:[sk.accent[0]*sk.glow,sk.accent[1]*sk.glow,sk.accent[2]*sk.glow]}):null;
   const bodyMat=skinned?skinBody:((w==="ak"||w==="balestra")?wood:(w==="awp"||w==="nova"?tan:(w==="deagle"?mat("vmChrome",.75,.78,.82):(w==="rpg"?mat("vmOlive",.32,.38,.2):(w==="flame"?mat("vmFlameRed",.62,.14,.08):(w==="tesla"?mat("vmTesla",.16,.3,.55):(w==="minigun"?mat("vmVulcano",.3,.16,.1):dark)))))));
   const L=w==="m79"?.5:(w==="rpg"?1.05:(w==="awp"?.95:((w==="ak"||w==="balestra")?.78:(w==="nova"||w==="flame"||w==="tesla"||w==="minigun"?.72:(w==="mp5"||w==="p90"?.6:.42)))));
-  function vp(ww,hh,dd,x,y,z,m){const p=BABYLON.MeshBuilder.CreateBox("vm",{width:ww,height:hh,depth:dd},scene);
-    p.parent=vm;p.position.set(x,y,z);p.material=m;p.isPickable=false;p.renderingGroupId=2;vmParts.push(p);return p;}
+  function vp(ww,hh,dd,x,y,z,m,par){const p=BABYLON.MeshBuilder.CreateBox("vm",{width:ww,height:hh,depth:dd},scene);
+    p.parent=par||vm;p.position.set(x,y,z);p.material=m;p.isPickable=false;p.renderingGroupId=2;vmParts.push(p);return p;}
+  if(w==="akimbo"){ // v81: due pistole, una per mano, rinculo alternato
+    const mkPistol=(side)=>{const g=new BABYLON.TransformNode("akimbo"+side,scene);
+      g.parent=vm;g.position.set(side*CP_AKIMBO.sideOffset,-.02,.02);g.rotation.y=-side*.06;vmParts.push(g);
+      vp(.05,.085,.34,0,.02,.12,bodyMat,g); // carrello
+      vp(.045,.05,.3,0,-.035,.1,dark,g); // fusto
+      vp(.032,.032,.1,0,.03,.34,dark,g); // canna
+      const grip=vp(.045,.15,.07,0,-.13,-.03,dark,g);grip.rotation.x=.28; // impugnatura
+      const magLen=(G.attach&&G.attach.extmag)?.2:.13;
+      const mg=vp(.04,magLen,.055,0,-.13-magLen/2+.03,-.055,mat("akimboMag",.3,.32,.36),g);mg.rotation.x=.28;
+      vp(.018,.03,.018,0,.085,.26,mat("akimboSight",1,.5,.1,{emissive:[.9,.35,.05]}),g); // mirino
+      if(skinned)vp(.052,.02,.3,0,.068,.12,skinAccent,g);
+      if(G.attach&&G.attach.silencer){const sil=BABYLON.MeshBuilder.CreateCylinder("akimboSil",{height:.2,diameter:.045,tessellation:10},scene);
+        sil.parent=g;sil.rotation.x=Math.PI/2;sil.position.set(0,.03,.46);sil.material=dark;sil.isPickable=false;sil.renderingGroupId=2;vmParts.push(sil);}
+      vp(.085,.085,.13,0,-.12,-.06,skinned?skinAccent:mat("skin",.85,.62,.45),g); // mano/guanto
+      return g;};
+    AKIMBO.grpL=mkPistol(-1);AKIMBO.grpR=mkPistol(1);
+    vm.rotation.set(0,0,0);return;}
+  AKIMBO.grpL=null;AKIMBO.grpR=null;
   vp(.055,.11,L,0,0,L/2-.1,bodyMat);
   if(skinned){vp(.06,.022,L*.82,0,.048,L/2-.1,skinAccent); // striscia luminosa sul corpo
     vp(.06,.11,.05,0,0,L-.14,skinAccent);vp(.06,.11,.04,0,0,-.06,skinAccent);}
@@ -2746,7 +2778,7 @@ buildViewmodel("usp");
 const laserBeam=BABYLON.MeshBuilder.CreateCylinder("laserBeam",{height:1,diameter:.013,tessellation:5},scene);
 laserBeam.material=mat("laserBeamMat",1,.1,.1,{emissive:[1,.06,.06],alpha:.75});
 laserBeam.isPickable=false;laserBeam.setEnabled(false);
-function updateLaser(){const on=!!(G.attach&&G.attach.laser&&G.weapon!=="m79"&&!(player.empT>0)&&(G.state==="fight"||G.state==="buy"));
+function updateLaser(){const on=!!(G.attach&&G.attach.laser&&G.weapon!=="m79"&&G.weapon!=="akimbo"&&!(player.empT>0)&&(G.state==="fight"||G.state==="buy"));
   laserBeam.setEnabled(on);if(!on)return;
   const dir=camera.getForwardRay(1).direction.clone(),from=camera.position.clone();
   const hit=scene.pickWithRay(new BABYLON.Ray(from,dir,70),
@@ -4019,11 +4051,12 @@ function shoot(){if(PAUSED||(G.state!=="fight"&&G.state!=="buy")||(typeof DRIVE!
   player.bloom=Math.min(1,player.bloom+.22+w.kick*6);
   G.shake=Math.min(.4,G.shake+w.kick*4);
   SFX.shoot(G.weapon,G.attach.silencer);MP.fire++;
-  const spread=cpBurstSpread(G.weapon,player.burst-1,player.ads,player.grounded)*att.spread*(G.weapon==="minigun"?cpMinigunSpreadMul(player.burst-1,MINI.spin):1);
+  if(G.weapon==="akimbo"){AKIMBO.side=cpAkimboSide(player.burst-1);if(AKIMBO.side<0)AKIMBO.kickL=1;else AKIMBO.kickR=1;}
+  const spread=cpBurstSpread(G.weapon,player.burst-1,player.ads,player.grounded)*att.spread*(G.weapon==="minigun"?cpMinigunSpreadMul(player.burst-1,MINI.spin):1)*(G.weapon==="akimbo"?cpAkimboSpreadMul(player.ads):1);
   if(G.weapon==="minigun")MINI.heat=cpMinigunHeatStep(MINI.heat,true,1/60); // ~1/250 per colpo -> vent dopo ~250 colpi continui
   const from=camera.position.clone();
   const muzzleWorld=new BABYLON.Vector3();vm.computeWorldMatrix(true);
-  BABYLON.Vector3.TransformCoordinatesToRef(new BABYLON.Vector3(0,.03,.8),vm.getWorldMatrix(),muzzleWorld);
+  BABYLON.Vector3.TransformCoordinatesToRef(new BABYLON.Vector3(G.weapon==="akimbo"?AKIMBO.side*CP_AKIMBO.sideOffset:0,.03,.8),vm.getWorldMatrix(),muzzleWorld);
   if(!w.bolt)burst(muzzleWorld,[1,.75,.3],att.flash<.5?1:5,1.2,.14,.3,0);
   muzzleLight.position.copyFrom(muzzleWorld);muzzleLight.intensity=w.bolt?0:((G.weapon==="awp"||G.weapon==="nova")?3.4:2.1)*att.flash;
   if(w.bolt){const dir=camera.getForwardRay(1).direction.clone();
@@ -5201,7 +5234,8 @@ function gameOver(){G.state="over";if(typeof DRIVE!=="undefined"&&DRIVE.on)exitC
   $("gosummary").innerHTML="Sei caduto al round <b>"+G.round+"</b> con <b>"+G.kills+"</b> kill"+(CONTRACT.done?" · 📜 "+CONTRACT.done+" contratti completati":"")+" · ⚔️ "+cpDiffDef(DIFF).ico+" "+cpDiffDef(DIFF).name+".<br>🪙 +"+coins+" Progresso Coins (totale "+meta.coins+") · 🏆 Record: round "+meta.best+" · 🏅 Achievement "+cpAchCount(meta.ach)+"/"+CP_ACH.length+(COMBO.best>=2?" · 🔥 Combo migliore x"+COMBO.best:"");
   renderMetaShop();renderAch();renderSkins();$("gameover").style.display="flex";}
 // buy menu
-const SHOP=[{id:"deagle",label:"🦅 Desert Eagle",desc:"Pistola pesante: 53 danni, 7 colpi",price:700},
+const SHOP=[{id:"akimbo",label:"🔫🔫 Doppie Beretta",desc:"Akimbo: sparano alternate, 30 colpi, devastanti da vicino, niente vera mira (tasto `)",price:900},
+  {id:"deagle",label:"🦅 Desert Eagle",desc:"Pistola pesante: 53 danni, 7 colpi",price:700},
   {id:"nova",label:"💥 Nova",desc:"Pompa: 8 pallini, devastante da vicino",price:1050},
   {id:"mp5",label:"🔫 MP5",desc:"SMG rapida, kill $300",price:1200},
   {id:"p90",label:"🐝 P90",desc:"50 colpi, raffica velocissima",price:2350},
@@ -5361,7 +5395,7 @@ addEventListener("keydown",e=>{if(e.code==="AltLeft"||e.code==="AltRight"){e.pre
   if(e.code==="Digit1")switchWeapon("usp");if(e.code==="Digit2")switchWeapon("deagle");
   if(e.code==="Digit3")switchWeapon("mp5");if(e.code==="Digit4")switchWeapon("nova");
   if(e.code==="Digit5")switchWeapon("p90");if(e.code==="Digit6")switchWeapon("ak");
-  if(e.code==="Digit7")switchWeapon("awp");if(e.code==="Digit8")switchWeapon("rpg");if(e.code==="Digit9")switchWeapon("flame");if(e.code==="Digit0")switchWeapon("balestra");if(e.code==="Minus")switchWeapon("minigun");if(e.code==="Equal"||e.code==="NumpadAdd")switchWeapon("m79");});
+  if(e.code==="Digit7")switchWeapon("awp");if(e.code==="Digit8")switchWeapon("rpg");if(e.code==="Digit9")switchWeapon("flame");if(e.code==="Digit0")switchWeapon("balestra");if(e.code==="Minus")switchWeapon("minigun");if(e.code==="Equal"||e.code==="NumpadAdd")switchWeapon("m79");if(e.code==="Backquote")switchWeapon("akimbo");});
 addEventListener("keyup",e=>{keys[e.code]=false;if(e.code==="KeyG")releaseNadeHold();});
 canvas.addEventListener("click",()=>{if(!isTouch&&(G.state==="fight")&&document.pointerLockElement!==canvas)canvas.requestPointerLock();});
 document.addEventListener("pointerlockchange",()=>{if(!document.pointerLockElement&&!isTouch&&G.state==="fight"&&!PAUSED&&$("pausepanel").style.display!=="block")openPause(false);});
@@ -6045,7 +6079,12 @@ engine.runRenderLoop(()=>{const now=performance.now();const rawDt=(now-last)/100
   const adsP=player.ads?1:0;
   vm.scaling.setAll(asp<1?.8:1);
   if(drivingNow)vm.setEnabled(false);else if(!vm.isEnabled())vm.setEnabled(true);
-  vm.position.x+=((player.ads?0:Math.min(.24,.13*asp))-vm.position.x)*Math.min(1,dt*13);
+  vm.position.x+=(((player.ads||G.weapon==="akimbo")?0:Math.min(.24,.13*asp))-vm.position.x)*Math.min(1,dt*13);
+  AKIMBO.kickL=Math.max(0,AKIMBO.kickL-dt*7);AKIMBO.kickR=Math.max(0,AKIMBO.kickR-dt*7);
+  if(AKIMBO.grpL&&AKIMBO.grpR){const rl=vmReload>0?Math.sin(vmReload*Math.PI):0;
+    AKIMBO.grpL.position.z=.02-AKIMBO.kickL*.07;AKIMBO.grpR.position.z=.02-AKIMBO.kickR*.07;
+    AKIMBO.grpL.rotation.x=-AKIMBO.kickL*.38-rl*.5;AKIMBO.grpR.rotation.x=-AKIMBO.kickR*.38-rl*.5;
+    AKIMBO.grpL.rotation.z=rl*.9;AKIMBO.grpR.rotation.z=-rl*.9;}
   vm.position.y=(player.ads?-.148:-.24)+Math.sin(player.bob*2)*.012*(player.ads?.25:1)-vmRecoil*.03-(player.switchT>0?.22*Math.sin(player.switchT/.35*Math.PI):0);
   vm.position.z=.55+vmRecoil*.09;
   if(knifeT>0)knifeT=Math.max(0,knifeT-dt*2.6);
