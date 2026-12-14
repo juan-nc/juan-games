@@ -302,6 +302,7 @@ summary{cursor:pointer;font-weight:700;color:#fff}
 
 <script src="https://cdn.babylonjs.com/babylon.js"></script>
 <script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
+<script>window.addEventListener("error",function(ev){window.__cpErr(ev.message);});window.__cpErr=function(m){var d=document.getElementById("cperr");if(!d){d=document.createElement("div");d.id="cperr";d.style.cssText="position:fixed;left:8px;right:8px;bottom:8px;z-index:999;background:#7a0d0d;color:#fff;padding:10px 14px;border-radius:12px;font:700 14px system-ui;text-align:center";document.body.appendChild(d);}d.textContent="⚠️ Errore: "+m;};</script>
 <script>
 "use strict";
 /*PURE*/
@@ -5904,8 +5905,8 @@ function renderShop(){$("buymoney").textContent="Soldi: $"+G.money+" · Arma att
       renderShop();updateHUD();};
     grid.appendChild(b);});}
 $("startfight").onclick=()=>{if(G.state==="buy")startFight();};
-$("newrun").onclick=()=>{audio();startRun();};
-$("again").onclick=()=>{audio();startRun();};
+$("newrun").onclick=()=>{try{audio();startRun();}catch(e){window.__cpErr(e.message);}};
+$("again").onclick=()=>{try{audio();startRun();}catch(e){window.__cpErr(e.message);}};
 
 // ---------- pausa + impostazioni v45 ----------
 let pauseFromMenu=false;
