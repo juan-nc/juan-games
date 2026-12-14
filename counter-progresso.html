@@ -180,7 +180,7 @@ summary{cursor:pointer;font-weight:700;color:#fff}
 <div class="overlay" id="start">
   <h1>🎯 Counter <span class="b">Progresso</span></h1>
   <div class="goal">🎯 Obiettivo: sopravvivi ai round — elimina i soldati nemici, compra armi tra un round e l'altro e scegli 1 upgrade su 3. Se cadi, la run finisce.</div>
-  <div class="controls">⌨️ WASD muoviti · mouse guarda · click spara · Shift corri · Spazio salta · C accovacciati · Shift+C scivolata 🛝 · Q/F sporgiti (lean) · B compra · R ricarica · G granata · X cambia granata · V coltello (kill $1500!) · T schiera torretta 🗼 · H piazza claymore 🪤 · Z rampino 🪝 (mira un tetto/muro) · Alt scatto 💨 nella direzione in cui ti muovi · N visore termico 🔭 (nemici incandescenti, batteria limitata) · P/Esc pausa ⚙️ · jetpack 🚀 nel buy: salta e tieni Spazio per volare · zipline 🛝: pad luminoso alla base delle torri, poi E in cima<br>📱 Telefono in orizzontale: joystick, trascina per mirare, FUOCO per sparare.</div>
+  <div class="controls">⌨️ WASD muoviti · mouse guarda · click spara · Shift corri · Spazio salta · C accovacciati · Shift+C scivolata 🛝 · Q/F sporgiti (lean) · B compra · R ricarica · G tieni premuto = anteprima traiettoria 🎯, rilascia = lancia · X cambia granata · V coltello (kill $1500!) · T schiera torretta 🗼 · H piazza claymore 🪤 · Z rampino 🪝 (mira un tetto/muro) · Alt scatto 💨 nella direzione in cui ti muovi · N visore termico 🔭 (nemici incandescenti, batteria limitata) · P/Esc pausa ⚙️ · jetpack 🚀 nel buy: salta e tieni Spazio per volare · zipline 🛝: pad luminoso alla base delle torri, poi E in cima<br>📱 Telefono in orizzontale: joystick, trascina per mirare, FUOCO per sparare.</div>
   <div style="font-weight:800;margin-top:4px">⚔️ Difficoltà</div>
   <div id="diffgrid" style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:4px 0 2px"></div>
   <div id="diffdesc" style="font-size:13px;color:#cfe3ff;font-weight:700"></div>
@@ -199,7 +199,7 @@ summary{cursor:pointer;font-weight:700;color:#fff}
     <summary>📖 Come si gioca / enciclopedia</summary>
     <p><b>Round:</b> ogni round inizia con una fase buy (12 secondi, o premi B). Poi arrivano i soldati nemici: eliminali tutti per vincere il round, <b>oppure pianta la bomba</b> in un sito A/B (tieni premuto E, o 🧨 su touch, 3 secondi, +$300) e difendila 35 secondi: se esplode vinci (+$600), ma un nemico correrà a disinnescarla — uccidilo prima che finisca (6 secondi). Ogni 5 round c'è un <b>boss</b> gigante con barra vita: da vicino carica uno <b>SLAM</b> (cerchio rosso a terra: salta o allontanati!) e sotto il 35% di vita va in <b>enrage</b> — più veloce, raffiche più fitte e chiama 2 rusher. Nei round <b>10, 20, 30…</b> arriva invece <b>⚙️ IL MIETITORE</b>: niente slam, ma una <b>minigun</b> che carica per ~1s (senti il fischio salire: <b>copriti</b>) e poi spara una raffica lunghissima — le coperture lo fermano, muoverti e accovacciarti aiuta. Finita la raffica la minigun si <b>surriscalda</b> per ~2s: vapore e <b>+35% danni subiti</b>, è il momento di punirlo. È più lento e più corazzato del boss classico. Ogni 5 round cambia lo <b>stage</b>: giorno, tramonto, notte neon, tempesta.</p>
     <p><b>Economia CS:</b> parti con $800. Kill +$300, headshot $450, coltello (V, da vicino) $1500. Vittoria round +$1400, sconfitta (morte) fine run; se sopravvivi ma il tempo scade, bonus sconfitta crescente $900→$2100.</p>
-    <p><b>Armi:</b> USP gratis, Desert Eagle $700, Nova a pompa $1050 (8 pallini, forte da vicino), MP5 $1200, P90 $2350 (50 colpi), AK-47 $2700, RPG-7 $3200 (🚀 razzo vero con scia: esplode ad area, occhio a non spararti addosso), Lanciafiamme $2400 (🔥 cono di fuoco 13m: chi prende fuoco brucia 3s e spara più piano; occhio, il kamikaze si accende e scoppia), AWP $4750 (tasto destro / ADS per il mirino), Kevlar+elmo $1000, granata HE $300, flashbang $200, smoke $300 (blocca la vista dei nemici), molotov $400 (zona di fuoco), decoy $200 (📻 spara a vuoto: i nemici lo attaccano al posto tuo, il boss non ci casca), crio $350 (❄️ congela i nemici sul posto e lascia ghiaccio che rallenta). Tasti 1-9 e 0 per cambiare arma (sul telefono bottone 🔀), V coltello (kill $1500), G lancia la granata selezionata, X la cambia. ⭐ <b>Maestria armi:</b> ogni arma (coltello incluso) sale di livello con le kill personali (5/15/30/60/110): +3% danni e -6% tempo di ricarica per livello, permanente tra le run; livello e progresso accanto al nome dell'arma in HUD.</p>
+    <p><b>Armi:</b> USP gratis, Desert Eagle $700, Nova a pompa $1050 (8 pallini, forte da vicino), MP5 $1200, P90 $2350 (50 colpi), AK-47 $2700, RPG-7 $3200 (🚀 razzo vero con scia: esplode ad area, occhio a non spararti addosso), Lanciafiamme $2400 (🔥 cono di fuoco 13m: chi prende fuoco brucia 3s e spara più piano; occhio, il kamikaze si accende e scoppia), AWP $4750 (tasto destro / ADS per il mirino), Kevlar+elmo $1000, granata HE $300, flashbang $200, smoke $300 (blocca la vista dei nemici), molotov $400 (zona di fuoco), decoy $200 (📻 spara a vuoto: i nemici lo attaccano al posto tuo, il boss non ci casca), crio $350 (❄️ congela i nemici sul posto e lascia ghiaccio che rallenta). Tasti 1-9 e 0 per cambiare arma (sul telefono bottone 🔀), V coltello (kill $1500), 🎯 <b>Anteprima traiettoria:</b> tieni premuto <b>G</b> (o il bottone granata sul telefono) e vedi l'arco puntinato e l'anello dove esploderà, colore per tipo di granata: miri con calma, rilasci e parte. X cambia granata. ⭐ <b>Maestria armi:</b> ogni arma (coltello incluso) sale di livello con le kill personali (5/15/30/60/110): +3% danni e -6% tempo di ricarica per livello, permanente tra le run; livello e progresso accanto al nome dell'arma in HUD.</p>
     <p><b>Roguelike:</b> a fine round scegli 1 upgrade su 3 (danno, velocità, vita, ricarica, vampirismo, <b>drone familiare</b> 🛸 che ti orbita sopra la testa e spara da solo ai nemici in vista, fino a 3) e <b>scudo energetico</b> 🔷 che assorbe i danni prima della vita e si ricarica dopo 4s senza colpi. Si impilano. <b>Sinergie 🔗:</b> coppie di upgrade sbloccano bonus extra (livello = il più basso dei due, max 3): 🌧️ Pioggia di piombo (danni+caricatori), 🔭 Cecchino nato (danni+critico), 🩸 Sanguisuga (vampirismo+vita), 🧱 Muro vivente (armatura+vita), 🌪️ Tempesta (velocità+ricarica), 🐝 Sciame (drone+caricatori). La carta del draft te le segnala in verde prima di scegliere. Alla morte guadagni Progresso Coins in base ai round superati.</p>
     <p><b>Siti A/B:</b> le zone segnate in arena sono i punti caldi: i nemici avanzano da lì e cercano coperture. I barili rossi esplodono.</p>
     <p><b>Multiplayer:</b> scrivi nome e stanza (o apri il link invito di un amico): vi vedete come soldati animati con nome sopra la testa, puntini azzurri sul radar, e potete spararvi (PvP). I bot e i round restano personali: ognuno combatte la sua run nella stessa arena. Premi <b>Tab</b> (o 🏆 su touch) per la <b>classifica PvP</b>: kill, death e K/D sincronizzati tra i giocatori della stanza, con vita, round e arma di ognuno.</p>
@@ -250,7 +250,7 @@ summary{cursor:pointer;font-weight:700;color:#fff}
     <p><b>Zona tossica ☣️:</b> dal round 3, dopo 22 secondi di combattimento un muro di gas verde si stringe verso il centro dell'arena (anello verde anche sul radar). Fuori dalla zona perdi vita ogni secondo, e il danno sale coi round — ma vale anche per i nemici: attirare uno scudato o un cecchino nel gas è una strategia vera. Niente camper, si gioca al centro.</p>
     <p><b>Scatto tattico 💨:</b> premi <b>Alt</b> (o 💨 su touch) per uno scatto fulmineo nella direzione in cui ti stai muovendo — anche laterale o indietro, anche in aria; da fermo vai in avanti. Dura un attimo, lascia una scia azzurra e si ricarica in ~2,6 secondi (💨 in HUD). Perfetto per uscire da un cerchio di artiglieria, schivare lo slam del boss o rompere la mira di uno sniper. In multiplayer gli altri vedono lo scatto sul tuo soldato.</p>
     <p><b>Ingegnere 🔧:</b> dal round 5 (mai nei round boss) un nemico con casco giallo e zaino attrezzi resta indietro e ogni tanto <b>si inginocchia e pianta una mina</b> davanti a sé (max 3 attive): disco scuro con LED rosso lampeggiante e anello rosso a terra, punto giallo/rosso sul radar, bip sempre più veloce se ti avvicini. Se ci passi sopra esplode e fa malissimo anche ai suoi compagni — <b>saltala</b> (in aria non scatta), girale intorno, oppure <b>sparale da lontano</b> e falla esplodere tra i nemici. Uccidi l'ingegnere prima che riempia l'arena di mine: vale $650.</p>
-    <p><b>Motore:</b> Babylon.js, modelli e animazioni procedurali, ombre dinamiche. Versione 65 del remake.</p>
+    <p><b>Motore:</b> Babylon.js, modelli e animazioni procedurali, ombre dinamiche. Versione 66 del remake.</p>
   </details>
 </div>
 
@@ -356,6 +356,17 @@ const CP_GRENADES={he:{name:"HE",ico:"💣",price:300},flash:{name:"Flash",ico:"
   decoy:{name:"Decoy",ico:"📻",price:200,radius:26,duration:11,hp:70},
   cryo:{name:"Crio",ico:"❄️",price:350,radius:6.5,duration:5},
   emp:{name:"EMP",ico:"📡",price:300,radius:8.5}};
+const CP_NADE_TRAJ={speed:17,lift:4.5,gravity:13,fuse:1.6,molotovFuse:3,step:.07,dots:24};
+function cpNadeFuse(type){return type==="molotov"?CP_NADE_TRAJ.molotovFuse:CP_NADE_TRAJ.fuse;}
+function cpNadeVel(dir){return {x:dir.x*CP_NADE_TRAJ.speed,y:dir.y*CP_NADE_TRAJ.speed+CP_NADE_TRAJ.lift,z:dir.z*CP_NADE_TRAJ.speed};}
+function cpNadeTrajPoints(pos,dir,type){const v=cpNadeVel(dir),pts=[];let x=pos.x,y=pos.y,z=pos.z,t=0;
+  const fuse=cpNadeFuse(type),dt=CP_NADE_TRAJ.step;
+  while(t<fuse&&pts.length<80){v.y-=CP_NADE_TRAJ.gravity*dt;x+=v.x*dt;y+=v.y*dt;z+=v.z*dt;t+=dt;
+    if(y<.12){y=.12;if(type==="molotov"){pts.push({x,y,z});break;}v.y*=-.42;v.x*=.7;v.z*=.7;}
+    pts.push({x,y,z});}
+  return pts;}
+function cpNadeLanding(pos,dir,type){const pts=cpNadeTrajPoints(pos,dir,type);return pts.length?pts[pts.length-1]:{x:pos.x,y:pos.y,z:pos.z};}
+function cpNadeCanPreview(state,total,paused){return state==="fight"&&total>0&&!paused;}
 function cpDecoyFools(kind,distDecoy,distPlayer,seesPlayer){
   if(kind==="boss")return false;
   if(distDecoy>CP_GRENADES.decoy.radius)return false;
@@ -3229,10 +3240,33 @@ function throwGrenade(){if(PAUSED)return;let type=G.grenades[G.grenadeSel]>0?G.g
   m.material=mat("nade_"+type,cols[type][0],cols[type][1],cols[type][2]);
   m.position=camera.position.clone();
   const dir=camera.getForwardRay(1).direction;
-  projectiles.push({m,type,vel:dir.scale(17).add(new BABYLON.Vector3(0,4.5,0)),t:type==="molotov"?3:1.6});
+  const nv=cpNadeVel(dir);projectiles.push({m,type,vel:new BABYLON.Vector3(nv.x,nv.y,nv.z),t:cpNadeFuse(type)});
   beep(500,.06,"square",.07);
   if(G.grenades[type]===0){const nx=GRENADE_ORDER.find(t=>G.grenades[t]>0);if(nx)G.grenadeSel=nx;}
   updateHUD();}
+const NADE_PREV={holding:false,dots:[],ring:null};
+function nadePrevMeshes(){if(NADE_PREV.ring)return;
+  for(let i=0;i<CP_NADE_TRAJ.dots;i++){const d=BABYLON.MeshBuilder.CreateSphere("nadeDot"+i,{diameter:.1,segments:6},scene);
+    d.isPickable=false;d.setEnabled(false);NADE_PREV.dots.push(d);}
+  NADE_PREV.ring=BABYLON.MeshBuilder.CreateTorus("nadeRing",{diameter:1.2,thickness:.06,tessellation:28},scene);
+  NADE_PREV.ring.rotation.x=Math.PI/2;NADE_PREV.ring.isPickable=false;NADE_PREV.ring.setEnabled(false);}
+function hideNadePreview(){NADE_PREV.dots.forEach(d=>d.setEnabled(false));if(NADE_PREV.ring)NADE_PREV.ring.setEnabled(false);}
+function updateNadePreview(){const total=Object.values(G.grenades).reduce((a,b)=>a+b,0);
+  if(!NADE_PREV.holding||!cpNadeCanPreview(G.state,total,PAUSED)){hideNadePreview();return;}
+  nadePrevMeshes();
+  const type=G.grenades[G.grenadeSel]>0?G.grenadeSel:GRENADE_ORDER.find(t=>G.grenades[t]>0);
+  const cols={he:[.45,.85,.3],flash:[1,1,.75],smoke:[.75,.8,.85],molotov:[1,.45,.1],decoy:[.2,.9,1],cryo:[.55,.9,1],emp:[.2,1,.9]};
+  const c=cols[type]||[1,.8,.2],material=mat("nadePrev_"+type,c[0],c[1],c[2],{emissive:[c[0]*.8,c[1]*.8,c[2]*.8]});
+  const dir=camera.getForwardRay(1).direction;
+  const pts=cpNadeTrajPoints(camera.position,dir,type);
+  NADE_PREV.dots.forEach((d,i)=>{if(i<pts.length){d.material=material;d.position.set(pts[i].x,pts[i].y,pts[i].z);
+    const sc=.7+.6*(i/Math.max(1,pts.length-1));d.scaling.set(sc,sc,sc);d.setEnabled(true);}else d.setEnabled(false);});
+  const land=pts.length?pts[pts.length-1]:camera.position;
+  NADE_PREV.ring.material=material;NADE_PREV.ring.position.set(land.x,Math.max(.08,land.y),land.z);
+  const pulse=1+.18*Math.sin(performance.now()*.012);NADE_PREV.ring.scaling.set(pulse,pulse,pulse);
+  NADE_PREV.ring.setEnabled(true);}
+function startNadeHold(){if(PAUSED||G.state!=="fight")return;NADE_PREV.holding=true;}
+function releaseNadeHold(){if(!NADE_PREV.holding)return;NADE_PREV.holding=false;hideNadePreview();throwGrenade();}
 function spawnRocket(from,dir,mult){const root=new BABYLON.TransformNode("rocket",scene);
   root.position.copyFrom(from);root.lookAt(from.add(dir));
   const body=BABYLON.MeshBuilder.CreateCylinder("rocketBody",{height:.62,diameter:.13,tessellation:10},scene);
@@ -4112,7 +4146,7 @@ function tryDash(){if(PAUSED||!cpDashCanStart(G.state,player.dashCd,player.slide
 addEventListener("keydown",e=>{if(e.code==="AltLeft"||e.code==="AltRight"){e.preventDefault();tryDash();return;}if(e.code==="Tab"){e.preventDefault();toggleScoreboard();return;}if(e.code==="KeyP"||e.code==="Escape"){togglePause();return;}if(PAUSED)return;keys[e.code]=true;
   if(e.code==="KeyB"&&G.state==="buy"){$("buypanel").style.display=$("buypanel").style.display==="block"?"none":"block";renderShop();}
   if(e.code==="Enter"&&G.state==="buy")startFight();
-  if(e.code==="KeyR")reload();if(e.code==="KeyG")throwGrenade();if(e.code==="KeyX")cycleGrenade();
+  if(e.code==="KeyR")reload();if(e.code==="KeyG"&&!e.repeat)startNadeHold();if(e.code==="KeyX")cycleGrenade();
   if(e.code==="KeyV")knifeAttack();
   if(e.code==="KeyT")deployTurret();
   if(e.code==="KeyH")deployClaymore();
@@ -4123,7 +4157,7 @@ addEventListener("keydown",e=>{if(e.code==="AltLeft"||e.code==="AltRight"){e.pre
   if(e.code==="Digit3")switchWeapon("mp5");if(e.code==="Digit4")switchWeapon("nova");
   if(e.code==="Digit5")switchWeapon("p90");if(e.code==="Digit6")switchWeapon("ak");
   if(e.code==="Digit7")switchWeapon("awp");if(e.code==="Digit8")switchWeapon("rpg");if(e.code==="Digit9")switchWeapon("flame");if(e.code==="Digit0")switchWeapon("balestra");});
-addEventListener("keyup",e=>keys[e.code]=false);
+addEventListener("keyup",e=>{keys[e.code]=false;if(e.code==="KeyG")releaseNadeHold();});
 canvas.addEventListener("click",()=>{if(!isTouch&&(G.state==="fight")&&document.pointerLockElement!==canvas)canvas.requestPointerLock();});
 document.addEventListener("pointerlockchange",()=>{if(!document.pointerLockElement&&!isTouch&&G.state==="fight"&&!PAUSED&&$("pausepanel").style.display!=="block")openPause(false);});
 addEventListener("mousemove",e=>{if(document.pointerLockElement===canvas){
@@ -4163,7 +4197,9 @@ function bindTouch(){isTouch=true;
   $("btnPause").addEventListener("touchstart",e=>{e.preventDefault();openPause(false);},{passive:false});
   $("btnScore").addEventListener("touchstart",e=>{e.preventDefault();toggleScoreboard();},{passive:false});
   $("btnReload").addEventListener("touchstart",e=>{e.preventDefault();reload();},{passive:false});
-  $("btnUse").addEventListener("touchstart",e=>{e.preventDefault();throwGrenade();},{passive:false});
+  $("btnUse").addEventListener("touchstart",e=>{e.preventDefault();startNadeHold();},{passive:false});
+  $("btnUse").addEventListener("touchend",e=>{e.preventDefault();releaseNadeHold();},{passive:false});
+  $("btnUse").addEventListener("touchcancel",()=>{NADE_PREV.holding=false;hideNadePreview();});
   $("btnKnife").addEventListener("touchstart",e=>{e.preventDefault();knifeAttack();},{passive:false});
   $("btnTurret").addEventListener("touchstart",e=>{e.preventDefault();deployTurret();},{passive:false});
   $("btnClay").addEventListener("touchstart",e=>{e.preventDefault();deployClaymore();},{passive:false});
@@ -4756,7 +4792,7 @@ engine.runRenderLoop(()=>{const now=performance.now();const rawDt=(now-last)/100
     if(p.t<=0||(p.type==="molotov"&&p.m.position.y<=.16&&p.vel.y<0)){detonate(p);projectiles.splice(i,1);}}
   updateBurning(dt);updateBleeding(dt);
   lerpStage(dt);updateWeather(dt);updateMusic();updateZones(dt);updateBomb(dt);updateDrones(dt);updateChest(dt);updateHostage(dt);updatePact(dt);updateShrine(dt);updateAirdrop(dt);updatePortals(dt);updateAlly(dt);updateTurret(dt);updateClaymores(dt);updateStreak(dt);updateDestruct(dt);updateCars(dt);
-  updateFx(dt);updateLaser();updateHook(dt);updateDrops(dt);updateZip(dt);updateArty(dt);updateTox(dt);
+  updateFx(dt);updateLaser();updateNadePreview();updateHook(dt);updateDrops(dt);updateZip(dt);updateArty(dt);updateTox(dt);
   for(let i=tracers.length-1;i>=0;i--){tracers[i].t-=dt;
     if(tracers[i].t<=0){tracers[i].m.dispose();tracers.splice(i,1);}}
   if(G.state==="fight"||G.state==="buy")drawRadar();
