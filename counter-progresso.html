@@ -66,6 +66,11 @@ summary{cursor:pointer;font-weight:700;color:#fff}
 .mpbox input{background:rgba(8,12,22,.85);border:1px solid #456;border-radius:10px;color:#fff;padding:10px 12px;font-size:15px;width:150px;text-align:center}
 .mpbox button{background:#1a2742;color:#cfe3ff;border:1px solid #456;border-radius:10px;padding:10px 14px;font-size:14px;font-weight:700;cursor:pointer}
 #mpstatus{color:#7ee787;font-size:13px;font-weight:700;min-height:16px}
+#btnPause{left:16px;top:150px;width:54px;height:54px;font-size:22px;background:rgba(30,40,70,.55)}
+.setrow{display:flex;align-items:center;gap:10px;margin:12px 2px;color:#eaf2ff;font-weight:700;font-size:15px}
+.setrow label{flex:0 0 168px;text-align:left}.setrow input[type=range]{flex:1;accent-color:#ffd23f;height:28px}
+.setrow .sv{flex:0 0 52px;text-align:right;color:#ffd23f}.setrow input[type=checkbox]{width:24px;height:24px;accent-color:#ffd23f}
+.pausebtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}.pausebtns button{flex:1;min-width:140px}
 @media (max-height:500px){#radar{width:76px;height:76px}#perf{top:136px}#joy{bottom:52px;width:100px;height:100px}#btnFire{bottom:56px}#stats{bottom:6px}#ammo{bottom:6px}#btnLeanL,#btnLeanR{bottom:164px}#btnSlide{bottom:150px}}
 </style>
 </head>
@@ -105,6 +110,22 @@ summary{cursor:pointer;font-weight:700;color:#fff}
   <button class="tbtn" id="btnStreak">🔥</button>
   <button class="tbtn" id="btnClay">🪤</button>
   <button class="tbtn" id="btnHook">🪝</button>
+  <button class="tbtn" id="btnPause">⏸</button>
+</div>
+
+<div class="panel" id="pausepanel" style="z-index:60;width:min(520px,94vw)">
+  <h2 id="pausetitle">⏸ Pausa</h2>
+  <p>Le impostazioni si salvano sul dispositivo e valgono subito.</p>
+  <div class="setrow"><label>🎯 Sensibilità mira</label><input type="range" id="setSens" min="0.3" max="2.5" step="0.05"><span class="sv" id="setSensV"></span></div>
+  <div class="setrow"><label>🔊 Volume</label><input type="range" id="setVol" min="0" max="1" step="0.05"><span class="sv" id="setVolV"></span></div>
+  <div class="setrow"><label>👁️ Campo visivo (FOV)</label><input type="range" id="setFov" min="1" max="1.45" step="0.01"><span class="sv" id="setFovV"></span></div>
+  <div class="setrow"><label>📳 Tremore schermo</label><input type="range" id="setShake" min="0" max="1.5" step="0.1"><span class="sv" id="setShakeV"></span></div>
+  <div class="setrow"><label>🙃 Mira invertita (Y)</label><input type="checkbox" id="setInvert"></div>
+  <div class="pausebtns">
+    <button class="bigbtn" id="btnResume" style="margin:0">▶ Riprendi</button>
+    <button class="bigbtn" id="btnRestart" style="margin:0;background:#7ee787">↻ Ricomincia run</button>
+    <button class="bigbtn" id="btnQuitMenu" style="margin:0;background:#ffb3ab">🏠 Menu</button>
+  </div>
 </div>
 
 <div class="panel" id="buypanel">
@@ -131,8 +152,9 @@ summary{cursor:pointer;font-weight:700;color:#fff}
 <div class="overlay" id="start">
   <h1>🎯 Counter <span class="b">Progresso</span></h1>
   <div class="goal">🎯 Obiettivo: sopravvivi ai round — elimina i soldati nemici, compra armi tra un round e l'altro e scegli 1 upgrade su 3. Se cadi, la run finisce.</div>
-  <div class="controls">⌨️ WASD muoviti · mouse guarda · click spara · Shift corri · Spazio salta · C accovacciati · Shift+C scivolata 🛝 · Q/F sporgiti (lean) · B compra · R ricarica · G granata · X cambia granata · V coltello (kill $1500!) · T schiera torretta 🗼 · H piazza claymore 🪤 · Z rampino 🪝 (mira un tetto/muro)<br>📱 Telefono in orizzontale: joystick, trascina per mirare, FUOCO per sparare.</div>
+  <div class="controls">⌨️ WASD muoviti · mouse guarda · click spara · Shift corri · Spazio salta · C accovacciati · Shift+C scivolata 🛝 · Q/F sporgiti (lean) · B compra · R ricarica · G granata · X cambia granata · V coltello (kill $1500!) · T schiera torretta 🗼 · H piazza claymore 🪤 · Z rampino 🪝 (mira un tetto/muro) · P/Esc pausa ⚙️<br>📱 Telefono in orizzontale: joystick, trascina per mirare, FUOCO per sparare.</div>
   <button class="bigbtn" id="newrun">▶ Nuova run</button>
+  <button id="btnSettings" style="background:#1a2742;color:#cfe3ff;border:1px solid #456;border-radius:12px;padding:12px 22px;font-size:16px;font-weight:800;cursor:pointer">⚙️ Impostazioni</button>
   <div class="mpbox">👥 <input id="mpname" maxlength="16" placeholder="Il tuo nome"> <input id="mproom" maxlength="24" placeholder="Stanza"> <button id="mpinvite" type="button">🔗 Copia link invito</button></div>
   <div id="mpstatus">Multiplayer: stessa stanza = vi vedete in arena (PvP attivo)</div>
   <div id="meta" style="color:#ffd23f;font-weight:700"></div>
@@ -176,7 +198,8 @@ summary{cursor:pointer;font-weight:700;color:#fff}
     <p><b>Mutatori 🌀:</b> dal <b>round 2</b> ogni round ha una <b>regola speciale</b> scritta in alto in azzurro (e annunciata nel feed), mai uguale due round di fila: 🌙 gravità lunare, ⚡ nemici velocissimi ma fragili, 🧱 corazzati lenti e duri, 🤑 kill pagate quasi il doppio, 💎 nemici di vetro che picchiano forte, 🏃 maratona (sei velocissimo), 🧛 sete di sangue (+vita a kill), 💥 cannone di vetro (danni enormi, fragilità vera). Sul boss gli effetti su vita/velocità valgono metà. Adatta armi e posizione al mutatore: è lì apposta.</p>
     <p><b>Drop 🎁:</b> i nemici uccisi lasciano spesso qualcosa <b>a terra</b> dove cadono (anello luminoso + punto colorato sul radar): <b>🩹 medkit</b> (+vita, il medico lo lascia quasi sempre), <b>🛡️ piastra</b> (+armatura, dallo scudato), <b>💣 granata</b> casuale, <b>💰 bottino</b> in soldi, <b>💉 adrenalina</b> (+35% velocità per 8s, dai rusher). <b>Passaci sopra</b> per raccoglierlo — niente tasti, anche sul telefono. Il boss lascia <b>sempre</b> un drop, gli elite spesso. Spariscono dopo 25 secondi (lampeggiano prima): se sei a vita piena il medkit resta lì ad aspettarti invece di sprecarsi. Vale la pena deviare sotto il fuoco? A volte sì.</p>
     <p><b>Balestra 🏹:</b> nel buy costa <b>$1800</b> (tasto <b>0</b>): un <b>dardo vero</b> che vola con la <b>gravità</b> — da lontano devi mirare un po' sopra il bersaglio — e resta <b>conficcato</b> in muri e casse. Fa <b>95 danni</b> (headshot letale quasi sempre), è <b>silenziosa</b> e senza lampo, <b>perfora lo scudo</b> dello scudato e chi sopravvive <b>sanguina</b> per 4 secondi. Il prezzo: <b>1 dardo</b> alla volta e ricarica lenta, quindi ogni colpo deve contare. Il silenziatore non le serve, il laser sì.</p>
-    <p><b>Motore:</b> Babylon.js, modelli e animazioni procedurali, ombre dinamiche. Versione 44 del remake.</p>
+    <p><b>Pausa e impostazioni ⏸⚙️:</b> premi <b>P</b> o <b>Esc</b> (sul telefono il pulsante ⏸) per mettere in <b>pausa vera</b>: nemici, timer e bomba si fermano e nessuno può farti danno. Dal pannello regoli <b>sensibilità della mira</b>, <b>volume</b>, <b>campo visivo (FOV)</b>, <b>tremore dello schermo</b> e <b>mira invertita</b> — tutto salvato sul dispositivo, vale subito e resta per le prossime run. Da lì puoi anche <b>ricominciare la run</b> o tornare al <b>menu</b>. Le stesse impostazioni sono nel menu iniziale (⚙️). Se perdi il blocco del mouse in combattimento, il gioco va in pausa da solo.</p>
+    <p><b>Motore:</b> Babylon.js, modelli e animazioni procedurali, ombre dinamiche. Versione 45 del remake.</p>
   </details>
 </div>
 
@@ -226,6 +249,13 @@ function cpBoltDamage(dist,mult){const d=Math.max(0,dist||0);
 function cpBoltBleed(dt,boss){return CP_BOLT.bleedDps*Math.max(0,dt||0)*(boss?CP_BOLT.bossBleedMul:1);}
 function cpBoltZone(zone){return zone==="shield"?"body":(zone||"body");} // il dardo perfora lo scudo
 function cpBoltDrop(dist){const t=Math.max(0,dist||0)/CP_BOLT.speed;return .5*CP_BOLT.gravity*t*t;}
+// ---------- pausa + impostazioni v45 ----------
+const CP_SETTINGS={sens:{min:.3,max:2.5,def:1},vol:{min:0,max:1,def:.8},fov:{min:1,max:1.45,def:1.25},shake:{min:0,max:1.5,def:1}};
+function cpClampSetting(k,v){const s=CP_SETTINGS[k];if(!s)return v;const n=Number(v);if(!isFinite(n))return s.def;return Math.max(s.min,Math.min(s.max,n));}
+function cpSettingsClean(o){o=o&&typeof o==="object"?o:{};return{sens:cpClampSetting("sens",o.sens),vol:cpClampSetting("vol",o.vol),fov:cpClampSetting("fov",o.fov),shake:cpClampSetting("shake",o.shake),invert:!!o.invert};}
+function cpLookDelta(px,base,sens,invert){return px*base*cpClampSetting("sens",sens)*(invert?-1:1);}
+function cpBaseFov(asp,fov){const f=cpClampSetting("fov",fov);return asp<1?Math.max(1.42,f):f;}
+function cpCanPause(state){return state==="fight"||state==="buy";}
 function cpWeaponOrder(){return ["usp","deagle","mp5","nova","p90","ak","awp","rpg","flame","balestra"];}
 function cpNextWeapon(owned,cur){const o=cpWeaponOrder().filter(w=>owned&&owned[w]);
   if(!o.length)return cur;const i=o.indexOf(cur);return o[(i+1)%o.length];}
@@ -774,7 +804,7 @@ function cpDropCanPickup(state,dist,age){return (state==="fight"||state==="buy")
 function cpDropExpired(age){return (age||0)>=CP_DROPS.life;}
 function cpAdrenSpeed(tLeft){return (tLeft||0)>0?CP_DROPS.adrenSpeed:1;}
 /*ENDPURE*/
-if(typeof module!=="undefined"&&module.exports){module.exports={CP_WEAPONS,CP_UPGRADES,cpKillReward,cpRoundBonus,cpDamage,cpEnemyCount,cpEnemyHp,cpCoins,cpDraftPick,cpEnemyHitScale,cpDamageAngle,CP_ENEMY_TYPES,cpEnemyType,cpShieldDamage,CP_KNIFE,cpPellets,cpFalloff,cpKnifeDamage,CP_BOMB,CP_SITES,cpInSite,cpBombBeep,CP_BOSS,cpBossPhase,cpSlamDamage,CP_DRONE,cpDroneCount,cpDroneDamage,cpDroneInterval,CP_ELITE,cpEliteAffix,cpEliteHp,cpEliteSpeed,cpEliteReward,cpVampHeal,cpExplosiveDamage,CP_CHEST,cpChestReward,CP_STAGES,cpStageForRound,CP_HOSTAGE,cpHostageRound,cpHostageState,CP_PERF,cpPerfScale,cpPerfNextTier,cpParticleCount,cpPerfStartTier,CP_MOVE,cpSlideCanStart,cpSlideSpeedAt,cpLeanTarget,CP_PACT,CP_PACTS,cpPactRound,cpPactOffer,cpPactTotals,CP_SYNERGIES,cpSynergyLevel,cpSynergyTotals,cpSynergyGain,CP_RECOIL,CP_PEN,CP_SURFACE,cpRecoilAt,cpBurstSpread,cpSurfaceOf,cpWallbangFactor,cpWallbangDamage,CP_TACTICS,cpEnemyMag,cpEnemyReload,cpRollCan,cpCrouchWant,CP_FX,cpFxForTier,CP_IMPACT,cpImpactKind,cpImpactFx,CP_WEATHER,cpWeatherForStage,cpWeatherRate,cpLightningDelay,cpStepVolume,CP_ENADE,cpEnemyNadeCan,cpEnemyNadeType,cpEnemyNadeCount,cpEnemyNadeDamage,cpEnemyNadeFlight,cpFlashStrength,CP_MEDIC,cpMedicHealRate,cpMedicPick,cpMedicCanHeal,CP_CONTRACTS,cpContractDef,cpContractPool,cpContractNeed,cpContractReward,cpContractPick,cpContractNew,cpContractApply,cpContractStreakBonus,cpContractText,CP_ROCKET,cpRocketDamage,cpRocketSelfDamage,cpWeaponOrder,cpNextWeapon,CP_FLAME,cpFlameDamage,cpFlameInCone,cpBurnDamage,CP_FALCO,cpFalcoCount,cpFalcoRadial,cpFalcoCrashDamage,cpFalcoCrashEnemyDamage,cpEnemyCenterY,CP_HOOK,cpHookCanFire,cpHookTargetOk,cpHookVelocity,cpHookArrived,cpHookRelease,CP_MUTATORS,CP_MUT_NEUTRAL,cpMutatorFull,cpMutatorForRound,cpMutatorText,cpMutatorHp,cpMutatorSpeed,cpMutatorReward,cpMutatorJump,CP_BOLT,cpBoltDamage,cpBoltBleed,cpBoltZone,cpBoltDrop};}
+if(typeof module!=="undefined"&&module.exports){module.exports={CP_WEAPONS,CP_UPGRADES,cpKillReward,cpRoundBonus,cpDamage,cpEnemyCount,cpEnemyHp,cpCoins,cpDraftPick,cpEnemyHitScale,cpDamageAngle,CP_ENEMY_TYPES,cpEnemyType,cpShieldDamage,CP_KNIFE,cpPellets,cpFalloff,cpKnifeDamage,CP_BOMB,CP_SITES,cpInSite,cpBombBeep,CP_BOSS,cpBossPhase,cpSlamDamage,CP_DRONE,cpDroneCount,cpDroneDamage,cpDroneInterval,CP_ELITE,cpEliteAffix,cpEliteHp,cpEliteSpeed,cpEliteReward,cpVampHeal,cpExplosiveDamage,CP_CHEST,cpChestReward,CP_STAGES,cpStageForRound,CP_HOSTAGE,cpHostageRound,cpHostageState,CP_PERF,cpPerfScale,cpPerfNextTier,cpParticleCount,cpPerfStartTier,CP_MOVE,cpSlideCanStart,cpSlideSpeedAt,cpLeanTarget,CP_PACT,CP_PACTS,cpPactRound,cpPactOffer,cpPactTotals,CP_SYNERGIES,cpSynergyLevel,cpSynergyTotals,cpSynergyGain,CP_RECOIL,CP_PEN,CP_SURFACE,cpRecoilAt,cpBurstSpread,cpSurfaceOf,cpWallbangFactor,cpWallbangDamage,CP_TACTICS,cpEnemyMag,cpEnemyReload,cpRollCan,cpCrouchWant,CP_FX,cpFxForTier,CP_IMPACT,cpImpactKind,cpImpactFx,CP_WEATHER,cpWeatherForStage,cpWeatherRate,cpLightningDelay,cpStepVolume,CP_ENADE,cpEnemyNadeCan,cpEnemyNadeType,cpEnemyNadeCount,cpEnemyNadeDamage,cpEnemyNadeFlight,cpFlashStrength,CP_MEDIC,cpMedicHealRate,cpMedicPick,cpMedicCanHeal,CP_CONTRACTS,cpContractDef,cpContractPool,cpContractNeed,cpContractReward,cpContractPick,cpContractNew,cpContractApply,cpContractStreakBonus,cpContractText,CP_ROCKET,cpRocketDamage,cpRocketSelfDamage,cpWeaponOrder,cpNextWeapon,CP_FLAME,cpFlameDamage,cpFlameInCone,cpBurnDamage,CP_FALCO,cpFalcoCount,cpFalcoRadial,cpFalcoCrashDamage,cpFalcoCrashEnemyDamage,cpEnemyCenterY,CP_HOOK,cpHookCanFire,cpHookTargetOk,cpHookVelocity,cpHookArrived,cpHookRelease,CP_MUTATORS,CP_MUT_NEUTRAL,cpMutatorFull,cpMutatorForRound,cpMutatorText,cpMutatorHp,cpMutatorSpeed,cpMutatorReward,cpMutatorJump,CP_BOLT,cpBoltDamage,cpBoltBleed,cpBoltZone,cpBoltDrop,CP_SETTINGS,cpClampSetting,cpSettingsClean,cpLookDelta,cpBaseFov,cpCanPause};}
 </script>
 <script>
 "use strict";
@@ -1317,19 +1347,19 @@ function updateFx(dt){if(muzzleLight.intensity>0)muzzleLight.intensity=Math.max(
         c.spin.scaleInPlace(.4);if(Math.random()<.5)beep(2600+Math.random()*900,.03,"sine",.018);}
       else{c.vel.set(0,0,0);c.spin.set(0,0,0);c.m.rotation.x=Math.PI/2;}}
     if(c.t<=0){c.m.dispose();casings.splice(i,1);}}}
-let AC=null;
-function audio(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)();}catch(e){}}if(AC&&AC.state==="suspended")AC.resume();return AC;}
+let AC=null,MG=null;
+function audio(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)();MG=AC.createGain();MG.gain.value=SET.vol;MG.connect(AC.destination);}catch(e){}}if(AC&&AC.state==="suspended")AC.resume();return AC;}
 function beep(freq,dur,type,vol,slide){const ac=audio();if(!ac)return;const o=ac.createOscillator(),g=ac.createGain();
   o.type=type||"square";o.frequency.setValueAtTime(freq,ac.currentTime);
   if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,freq+slide),ac.currentTime+dur);
   g.gain.setValueAtTime(vol||.12,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+dur);
-  o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+dur);}
+  o.connect(g).connect(MG||ac.destination);o.start();o.stop(ac.currentTime+dur);}
 function noiseBurst(dur,vol,low){const ac=audio();if(!ac)return;const n=ac.sampleRate*dur;
   const buf=ac.createBuffer(1,n,ac.sampleRate),d=buf.getChannelData(0);
   for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n);
   const src=ac.createBufferSource();src.buffer=buf;
   const f=ac.createBiquadFilter();f.type="lowpass";f.frequency.value=low||1800;
-  const g=ac.createGain();g.gain.value=vol;src.connect(f).connect(g).connect(ac.destination);src.start();}
+  const g=ac.createGain();g.gain.value=vol;src.connect(f).connect(g).connect(MG||ac.destination);src.start();}
 const SFX={shoot(w,sil){if(w==="balestra"){noiseBurst(.08,.12,1800);beep(720,.1,"sine",.07,-420);return;}if(w==="flame"){noiseBurst(.16,.2,620);return;}const big=w==="awp"||w==="nova"||w==="deagle"||w==="rpg";if(w==="rpg"&&!sil){noiseBurst(.5,.45,500);beep(140,.45,"sawtooth",.14,260);return;}if(sil){noiseBurst(.07,.10,900);beep(320,.05,"sine",.05,-140);return;}noiseBurst(big?.35:.13,big?.5:.3,big?700:2400);beep(big?90:160,.09,"triangle",.18,-80);},
   knife(){noiseBurst(.16,.16,4200);beep(900,.12,"sine",.05,-650);},
   knifeHit(){noiseBurst(.1,.25,900);beep(220,.12,"triangle",.2,-120);},
@@ -1364,7 +1394,7 @@ function ensureAmbient(w){if(!AC)return;
     const src=AC.createBufferSource();src.buffer=buf;src.loop=true;
     const f=AC.createBiquadFilter();f.type="lowpass";f.frequency.value=w.ambientFreq;
     const g=AC.createGain();g.gain.value=0;
-    src.connect(f).connect(g).connect(AC.destination);src.start();
+    src.connect(f).connect(g).connect(MG||AC.destination);src.start();
     ambientNode={f,g};}
   ambientNode.f.frequency.setTargetAtTime(w.ambientFreq,AC.currentTime,.8);
   ambientNode.g.gain.setTargetAtTime(w.ambient,AC.currentTime,.8);}
@@ -1395,6 +1425,10 @@ const G={state:"menu",round:0,money:800,hp:100,maxhp:100,armor:0,kills:0,lossStr
   upgrades:{},pacts:{},attach:{},phaseT:0,enemies:[],time:0,shake:0};
 let meta={coins:0,best:0,levels:{}};try{meta=JSON.parse(localStorage.getItem("cp-meta")||"{}");meta.coins=meta.coins||0;meta.best=meta.best||0;meta.levels=meta.levels||{};}catch(e){}
 function saveMeta(){try{localStorage.setItem("cp-meta",JSON.stringify(meta));}catch(e){}}
+let SET=cpSettingsClean(null);try{SET=cpSettingsClean(JSON.parse(localStorage.getItem("cp-settings")||"null"));}catch(e){}
+let PAUSED=false;
+function saveSettings(){SET=cpSettingsClean(SET);try{localStorage.setItem("cp-settings",JSON.stringify(SET));}catch(e){}
+  if(MG)MG.gain.setTargetAtTime(SET.vol,AC.currentTime,.03);}
 function metaTot(){return cpMetaTotals(meta.levels);}
 function renderMetaShop(){
   $("meta").textContent="🪙 Progresso Coins: "+meta.coins+(meta.best?" · 🏆 Round record: "+meta.best:"");
@@ -2273,7 +2307,7 @@ function updateDestruct(dt){for(let i=debrisFx.length-1;i>=0;i--){const x=debris
       d.collider.top=d.mesh.position.y+d.size/2;
       burst(d.mesh.position.clone(),[.72,.55,.34],10,2.5,.5,.2,-3);
       beep(150,.15,"sawtooth",.08,-60);}});}
-function hurtPlayer(dmg,from,affix){if((G.state!=="fight"&&G.state!=="buy")||G.hp<=0)return;
+function hurtPlayer(dmg,from,affix){if(PAUSED||(G.state!=="fight"&&G.state!=="buy")||G.hp<=0)return;
   if(from){const dd=$("dmgdir");dd.style.transform="rotate("+cpDamageAngle(player.yaw,from.x-player.pos.x,from.z-player.pos.z)+"deg)";
     dd.style.opacity=1;clearTimeout(dd._t);dd._t=setTimeout(()=>dd.style.opacity=0,700);}
   dmg*=Math.pow(.9,up("armor"))*cpPactTotals(G.pacts).taken*syn().taken*mut().enemyDmg;
@@ -2284,7 +2318,7 @@ function hurtPlayer(dmg,from,affix){if((G.state!=="fight"&&G.state!=="buy")||G.h
     if(hitE){hitE.hp=Math.min(hitE.maxhp,hitE.hp+heal);burst(from.add(new BABYLON.Vector3(0,1.3,0)),[1,.15,.15],6,1.4,.35,.2,1);}}
   $("dmgvin").style.opacity=.9;setTimeout(()=>$("dmgvin").style.opacity=G.hp<35?.45:0,160);
   updateHUD();if(G.hp<=0)gameOver();}
-function shoot(){if(G.state!=="fight"&&G.state!=="buy")return;
+function shoot(){if(PAUSED||(G.state!=="fight"&&G.state!=="buy"))return;
   const w=CP_WEAPONS[G.weapon],now=performance.now()/1000;
   if(now-player.lastShot<60/w.rpm||player.reloading>0||player.switchT>0)return;
   if((G.ammo[G.weapon]??magSize(G.weapon))<=0){beep(300,.05,"square",.08);reload();return;}
@@ -2378,7 +2412,7 @@ function shoot(){if(G.state!=="fight"&&G.state!=="buy")return;
             feed("🧱 Wallbang! Colpito attraverso "+(surf==="legno"?"la cassa":surf==="muro"?"il muretto":"l'edificio")+" ("+Math.round(factor*100)+"% danni)");}}}}}}
   updateHUD();}
 let knifeT=0,lastKnife=0;
-function knifeAttack(){if(G.state!=="fight"&&G.state!=="buy")return;
+function knifeAttack(){if(PAUSED||(G.state!=="fight"&&G.state!=="buy"))return;
   const now=performance.now()/1000;if(now-lastKnife<CP_KNIFE.cooldown||player.switchT>0)return;
   lastKnife=now;knifeT=1;SFX.knife();
   const fx=-Math.sin(player.yaw),fz=-Math.cos(player.yaw);
@@ -2412,7 +2446,7 @@ function updateBurning(dt){G.enemies.forEach(e=>{if(e.hp<=0||!(e.burnT>0))return
         Math.random()<.5?[1,.5,.12]:[1,.8,.3],5,1.1,.42,.34,2.4);}
     if(e.burnAcc>=3||e.burnT<=0){const dmg=Math.round(e.burnAcc);e.burnAcc=0;
       if(dmg>0)damageEnemy(e,dmg,"body",e.sol.root.position.add(new BABYLON.Vector3(0,cpEnemyCenterY(e.kind,e.sol.scale),0)),true);}});}
-function reload(){const w=G.weapon;if(player.reloading>0||(G.ammo[w]??magSize(w))>=magSize(w))return;
+function reload(){if(PAUSED)return;const w=G.weapon;if(player.reloading>0||(G.ammo[w]??magSize(w))>=magSize(w))return;
   player.reloading=CP_WEAPONS[w].reload*Math.pow(.82,up("reload"))*syn().reload;vmReload=1;SFX.reload();}
 function switchWeapon(w){if(!G.weapons[w]||G.weapon===w)return;G.weapon=w;player.switchT=.35;player.reloading=0;
   buildViewmodel(w);beep(620,.05,"square",.06);updateHUD();}
@@ -2487,7 +2521,7 @@ function updateZones(dt){for(let i=zones.length-1;i>=0;i--){const z=zones[i];z.t
           const pd=BABYLON.Vector3.Distance(player.pos,z.pos);
           noiseBurst(.09,Math.max(.015,.11*(1-pd/65)),1500);}}}
     if(z.t<=0){z.meshes.forEach(m=>m.dispose());if(z.light)z.light.dispose();zones.splice(i,1);}}}
-function throwGrenade(){let type=G.grenades[G.grenadeSel]>0?G.grenadeSel:
+function throwGrenade(){if(PAUSED)return;let type=G.grenades[G.grenadeSel]>0?G.grenadeSel:
     GRENADE_ORDER.find(t=>G.grenades[t]>0);
   if(!type||G.state!=="fight")return;G.grenadeSel=type;G.grenades[type]--;
   const m=BABYLON.MeshBuilder.CreateSphere("nade",{diameter:.22,segments:10},scene);
@@ -3147,9 +3181,38 @@ $("startfight").onclick=()=>{if(G.state==="buy")startFight();};
 $("newrun").onclick=()=>{audio();startRun();};
 $("again").onclick=()=>{audio();startRun();};
 
+// ---------- pausa + impostazioni v45 ----------
+let pauseFromMenu=false;
+function syncSettingsUI(){$("setSens").value=SET.sens;$("setVol").value=SET.vol;$("setFov").value=SET.fov;$("setShake").value=SET.shake;$("setInvert").checked=SET.invert;
+  $("setSensV").textContent="×"+SET.sens.toFixed(2);$("setVolV").textContent=Math.round(SET.vol*100)+"%";
+  $("setFovV").textContent=Math.round(SET.fov*57.3)+"°";$("setShakeV").textContent="×"+SET.shake.toFixed(1);}
+function openPause(fromMenu){if(!fromMenu&&!cpCanPause(G.state))return;
+  pauseFromMenu=!!fromMenu;PAUSED=!fromMenu;mouseDown=false;
+  for(const k in keys)keys[k]=false;
+  $("pausetitle").textContent=fromMenu?"⚙️ Impostazioni":"⏸ Pausa";
+  $("btnResume").textContent=fromMenu?"✔ Chiudi":"▶ Riprendi";
+  $("btnRestart").style.display=fromMenu?"none":"";$("btnQuitMenu").style.display=fromMenu?"none":"";
+  syncSettingsUI();$("pausepanel").style.display="block";
+  if(document.pointerLockElement)document.exitPointerLock();}
+function closePause(){$("pausepanel").style.display="none";PAUSED=false;
+  if(!pauseFromMenu&&!isTouch&&G.state==="fight"&&document.pointerLockElement!==canvas){
+    try{const r=canvas.requestPointerLock();if(r&&r.catch)r.catch(()=>{});}catch(e){}}
+  pauseFromMenu=false;}
+function togglePause(){if($("pausepanel").style.display==="block")closePause();else openPause(false);}
+$("btnResume").onclick=()=>closePause();
+$("btnSettings").onclick=()=>{audio();openPause(true);};
+$("btnRestart").onclick=()=>{$("pausepanel").style.display="none";PAUSED=false;pauseFromMenu=false;audio();startRun();};
+$("btnQuitMenu").onclick=()=>{$("pausepanel").style.display="none";PAUSED=false;pauseFromMenu=false;G.state="menu";
+  clearEnemies();$("hud").style.display="none";$("touch").style.display="none";$("buypanel").style.display="none";
+  $("draftpanel").style.display="none";$("bossbar").style.display="none";renderMetaShop();$("start").style.display="flex";};
+[["setSens","sens"],["setVol","vol"],["setFov","fov"],["setShake","shake"]].forEach(([id,k])=>{
+  $(id).addEventListener("input",e=>{SET[k]=cpClampSetting(k,parseFloat(e.target.value));saveSettings();syncSettingsUI();});});
+$("setVol").addEventListener("change",()=>{audio();beep(880,.09,"sine",.15);});
+$("setInvert").addEventListener("change",e=>{SET.invert=e.target.checked;saveSettings();});
+
 // ---------- input ----------
 const keys={};let mouseDown=false,isTouch=false;
-addEventListener("keydown",e=>{keys[e.code]=true;
+addEventListener("keydown",e=>{if(e.code==="KeyP"||e.code==="Escape"){togglePause();return;}if(PAUSED)return;keys[e.code]=true;
   if(e.code==="KeyB"&&G.state==="buy"){$("buypanel").style.display=$("buypanel").style.display==="block"?"none":"block";renderShop();}
   if(e.code==="Enter"&&G.state==="buy")startFight();
   if(e.code==="KeyR")reload();if(e.code==="KeyG")throwGrenade();if(e.code==="KeyX")cycleGrenade();
@@ -3164,9 +3227,9 @@ addEventListener("keydown",e=>{keys[e.code]=true;
   if(e.code==="Digit7")switchWeapon("awp");if(e.code==="Digit8")switchWeapon("rpg");if(e.code==="Digit9")switchWeapon("flame");if(e.code==="Digit0")switchWeapon("balestra");});
 addEventListener("keyup",e=>keys[e.code]=false);
 canvas.addEventListener("click",()=>{if(!isTouch&&(G.state==="fight")&&document.pointerLockElement!==canvas)canvas.requestPointerLock();});
-document.addEventListener("pointerlockchange",()=>{});
+document.addEventListener("pointerlockchange",()=>{if(!document.pointerLockElement&&!isTouch&&G.state==="fight"&&!PAUSED&&$("pausepanel").style.display!=="block")openPause(false);});
 addEventListener("mousemove",e=>{if(document.pointerLockElement===canvas){
-  player.yaw-=e.movementX*.0022;player.pitch-=e.movementY*.0022;
+  player.yaw-=cpLookDelta(e.movementX,.0022,SET.sens,false);player.pitch-=cpLookDelta(e.movementY,.0022,SET.sens,SET.invert);
   player.pitch=Math.max(-1.45,Math.min(1.45,player.pitch));}});
 canvas.addEventListener("mousedown",e=>{if(e.button===0){mouseDown=true;if(document.pointerLockElement===canvas)shoot();}
   if(e.button===2)player.ads=true;});
@@ -3183,7 +3246,7 @@ function bindTouch(){isTouch=true;
       const m=Math.hypot(dx,dy);if(m>1){dx/=m;dy/=m;}
       joyVec.x=dx;joyVec.y=dy;nub.style.transform="translate(calc(-50% + "+dx*34+"px),calc(-50% + "+dy*34+"px))";}
     else if(lookTouch&&t.identifier===lookTouch.id){
-      player.yaw-=(t.clientX-lookTouch.x)*.005;player.pitch-=(t.clientY-lookTouch.y)*.005;
+      player.yaw-=cpLookDelta(t.clientX-lookTouch.x,.005,SET.sens,false);player.pitch-=cpLookDelta(t.clientY-lookTouch.y,.005,SET.sens,SET.invert);
       player.pitch=Math.max(-1.45,Math.min(1.45,player.pitch));
       lookTouch.x=t.clientX;lookTouch.y=t.clientY;}}},{passive:true});
   addEventListener("touchend",e=>{for(const t of e.changedTouches){
@@ -3197,6 +3260,7 @@ function bindTouch(){isTouch=true;
     fireInt=setInterval(()=>{if(CP_WEAPONS[G.weapon].auto)shoot();},90);},{passive:false});
   $("btnFire").addEventListener("touchend",()=>{mouseDown=false;clearInterval(fireInt);});
   $("btnJump").addEventListener("touchstart",e=>{e.preventDefault();keys["Space"]=true;setTimeout(()=>keys["Space"]=false,180);},{passive:false});
+  $("btnPause").addEventListener("touchstart",e=>{e.preventDefault();openPause(false);},{passive:false});
   $("btnReload").addEventListener("touchstart",e=>{e.preventDefault();reload();},{passive:false});
   $("btnUse").addEventListener("touchstart",e=>{e.preventDefault();throwGrenade();},{passive:false});
   $("btnKnife").addEventListener("touchstart",e=>{e.preventDefault();knifeAttack();},{passive:false});
@@ -3503,7 +3567,7 @@ function mpHit(r,dmg,zone,point){if(r.hp<=0)return;
     JSON.stringify({from:MP.id,fromName:MP.name,dmg:dmg,zone:zone,weapon:G.weapon,x:player.pos.x,z:player.pos.z}));
   feed((zone==="knife"?"🔪 Hai colpito ":zone==="head"?"🎯 Headshot su ":"💥 Hai colpito ")+r.name+" (-"+dmg+")");}
 function mpOnHit(o){if(!o||o.from===MP.id||typeof o.dmg!=="number")return;
-  if(G.state!=="fight"&&G.state!=="buy")return;
+  if(PAUSED||(G.state!=="fight"&&G.state!=="buy"))return;
   feed("🩸 "+cpNameClean(o.fromName)+" ti ha colpito (-"+o.dmg+")");
   hurtPlayer(o.dmg,new BABYLON.Vector3(o.x||0,0,o.z||0));
   if(G.hp<=0)feed("💀 "+cpNameClean(o.fromName)+" ti ha eliminato");}
@@ -3580,7 +3644,7 @@ function drawRadar(){const c=$("radar").getContext("2d");c.clearRect(0,0,104,104
 
 // ---------- main loop ----------
 let last=performance.now();
-engine.runRenderLoop(()=>{const now=performance.now();const rawDt=(now-last)/1000;let dt=Math.min(.05,rawDt);last=now;perfTick(rawDt);
+engine.runRenderLoop(()=>{const now=performance.now();const rawDt=(now-last)/1000;let dt=Math.min(.05,rawDt);last=now;perfTick(rawDt);if(PAUSED)dt=0;
   G.time+=dt;
   if(G.state==="buy"&&$("pactpanel").style.display!=="block"){G.phaseT-=dt;$("buytimer").textContent="· "+Math.max(0,Math.ceil(G.phaseT))+"s";
     if(G.phaseT<=0)startFight();}
@@ -3630,9 +3694,9 @@ engine.runRenderLoop(()=>{const now=performance.now();const rawDt=(now-last)/100
   camera.position.set(player.pos.x+Math.cos(player.yaw)*player.lean,
     player.pos.y+player.eye+Math.sin(player.bob*2)*.028,
     player.pos.z-Math.sin(player.yaw)*player.lean);
-  camera.rotation.set(player.pitch+(Math.random()-.5)*G.shake*.05,player.yaw+Math.PI+(Math.random()-.5)*G.shake*.05,
+  camera.rotation.set(player.pitch+(Math.random()-.5)*G.shake*.05*SET.shake,player.yaw+Math.PI+(Math.random()-.5)*G.shake*.05*SET.shake,
     -(player.lean/CP_MOVE.leanMax)*CP_MOVE.leanRoll+(sliding?.16:0));
-  const asp=engine.getAspectRatio(camera),baseFov=asp<1?1.42:1.25;
+  const asp=engine.getAspectRatio(camera),baseFov=cpBaseFov(asp,SET.fov);
   const targetFov=player.ads?baseFov/CP_WEAPONS[G.weapon].zoom:baseFov+(sliding?.13:0);
   camera.fov+=(targetFov-camera.fov)*Math.min(1,dt*13);
   // viewmodel anim
