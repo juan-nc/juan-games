@@ -138,7 +138,8 @@ summary{cursor:pointer;font-weight:700;color:#fff}
     <p><b>Santuario del Rischio 🎲:</b> dal round 2 in arena appare un santuario con cristallo turchese (punto turchese sul radar, si vede anche il fascio di luce). Avvicinati e premi <b>E</b> (o 🧨) per <b>scommettere</b>: paghi (da $350, ogni tentativo costa di più, max 4 a round) e hai il <b>45%</b> di vincere soldi, vita piena, armatura, una granata o un upgrade gratis. Se perdi, il cristallo trema e il prossimo tentativo costa di più: sappi quando fermarti.</p>
     <p><b>Rifornimento aereo 🪂:</b> dal round 2, a metà combattimento una cassa scende col <b>paracadute arancio</b> (punto arancio sul radar, razzo di segnalazione acceso): atterra, il paracadute si affloscia e hai <b>50 secondi</b> per aprirla con <b>E</b> (o 🧨) prima che la recuperino i nemici. Dentro: un'<b>arma che non hai</b> gratis, kit armatura+vita, due granate o soldi. Correre a prenderla sotto il fuoco è esattamente il divertimento.</p>
     <p><b>Portali 🌀:</b> due anelli luminosi collegano ovest (ciano, verso A) ed est (magenta, verso B): <b>attraversali a piedi</b> e sbuchi dall'altra parte con la stessa velocità — perfetti per ruotare, fuggire o piombare alle spalle. L'ostaggio che ti segue viene con te. Dopo l'uso ricaricano ~2,5s (anelli spenti); sul radar sono i punti ciano/magenta.</p>
-    <p><b>Motore:</b> Babylon.js, modelli e animazioni procedurali, ombre dinamiche. Versione 25 del remake.</p>
+    <p><b>Medico nemico 🩺:</b> dal round 3 uno dei nemici è un <b>medico</b> in bianco con croce rossa (punto verde grande sul radar): resta dietro, raggiunge l'alleato più ferito e lo <b>cura con un fascio verde</b> — mentre cura non spara. Se lo lasci fare, i nemici non muoiono mai: <b>uccidilo per primo</b> (vale $600). Il boss non si fa curare.</p>
+    <p><b>Motore:</b> Babylon.js, modelli e animazioni procedurali, ombre dinamiche. Versione 26 del remake.</p>
   </details>
 </div>
 
@@ -205,15 +206,17 @@ const CP_ENEMY_TYPES={
   rusher:{name:"Rusher",ico:"🏃",hp:.62,speed:1.6,dmg:.55,range:20,preferred:4.5,burst:6,burstGap:.07,cooldown:1.5,hit:.08,reward:350,color:"#ff9f1a"},
   sniper:{name:"Cecchino",ico:"🎯",hp:.8,speed:.72,dmg:2.6,range:80,preferred:30,burst:1,burstGap:.5,cooldown:3.1,hit:.2,reward:500,color:"#c77dff"},
   shield:{name:"Scudato",ico:"🛡️",hp:2.1,speed:.6,dmg:1.1,range:42,preferred:9,burst:4,burstGap:.2,cooldown:2.2,hit:-.04,reward:550,color:"#ffd23f"},
+  medic:{name:"Medico",ico:"🩺",hp:.85,speed:.92,dmg:.65,range:38,preferred:17,burst:3,burstGap:.2,cooldown:2.4,hit:-.06,reward:600,color:"#2ee66b"},
   boss:{name:"Boss",ico:"👹",hp:1,speed:1,dmg:1.5,range:52,preferred:9,burst:7,burstGap:.13,cooldown:1.35,hit:.05,reward:300,color:"#ff3b30"}};
 function cpEnemyType(round,i,boss){if(boss)return"boss";
+  if(round>=3&&i===4)return"medic";
   if(round>=4&&i%5===3)return"sniper";
   if(round>=3&&i%5===2)return"shield";
   if(round>=2&&i%3===1)return"rusher";
   return"grunt";}
 function cpEnemyHp(round,boss,kind){const base=boss?900+round*160:70+round*12;
   return Math.round(base*(CP_ENEMY_TYPES[kind||(boss?"boss":"grunt")]||CP_ENEMY_TYPES.grunt).hp);}
-const CP_TACTICS={mag:{grunt:12,rusher:18,sniper:3,shield:12,boss:28},reload:{grunt:1.5,rusher:1.3,sniper:2.2,shield:1.7,boss:1.9},rollTime:.55,rollSpeed:8.5,rollCd:3.2,crouchDrop:.34};
+const CP_TACTICS={mag:{grunt:12,rusher:18,sniper:3,shield:12,medic:10,boss:28},reload:{grunt:1.5,rusher:1.3,sniper:2.2,shield:1.7,medic:1.4,boss:1.9},rollTime:.55,rollSpeed:8.5,rollCd:3.2,crouchDrop:.34};
 function cpEnemyMag(kind){return CP_TACTICS.mag[kind]||12;}
 function cpEnemyReload(kind){return CP_TACTICS.reload[kind]||1.5;}
 function cpRollCan(kind,dist,sees,cd){return kind==="rusher"&&sees&&dist>5.5&&dist<11&&(cd||0)<=0;}
@@ -221,6 +224,14 @@ function cpCrouchWant(kind,atCover,reloading,sees,dist){if(reloading)return true
   if(kind==="sniper"&&sees&&dist>14)return true;
   return !!atCover&&kind!=="rusher"&&kind!=="shield";}
 function cpShieldDamage(dmg,zone){return zone==="shield"?Math.max(1,Math.round(dmg*.18)):dmg;}
+const CP_MEDIC={range:16,seek:28,minMissing:.15,beamEvery:.16};
+function cpMedicHealRate(round){return Math.min(17,8+round*.8);}
+function cpMedicPick(list){let best=-1,bestFrac=1;
+  (list||[]).forEach((c,i)=>{if(!c||c.hp<=0||c.boss||c.kind==="medic"||c.dist>CP_MEDIC.seek)return;
+    if(c.maxhp<=0||c.hp>=c.maxhp*(1-CP_MEDIC.minMissing))return;
+    const f=c.hp/c.maxhp;if(f<bestFrac){bestFrac=f;best=i;}});
+  return best;}
+function cpMedicCanHeal(dist,los,blind,state){return state==="fight"&&!blind&&!!los&&dist<=CP_MEDIC.range;}
 function cpCoins(roundsSurvived,kills){return roundsSurvived*10+Math.floor(kills/2);}
 function cpDraftPick(rng,n){const pool=CP_UPGRADES.slice();const out=[];while(out.length<(n||3)&&pool.length){out.push(pool.splice(Math.floor(rng()*pool.length),1)[0]);}return out;}
 function cpRoomSlug(s){return (s||"").toLowerCase().replace(/[^a-z0-9-]/g,"").slice(0,24)||"progresso";}
@@ -417,7 +428,7 @@ function cpEnemyNadeFlight(dist){return Math.max(.75,Math.min(1.7,dist/17));}
 function cpFlashStrength(dist,looking){if(dist>=CP_ENADE.flashRadius)return 0;
   return (1-dist/CP_ENADE.flashRadius)*(looking?1:.35);}
 /*ENDPURE*/
-if(typeof module!=="undefined"&&module.exports){module.exports={CP_WEAPONS,CP_UPGRADES,cpKillReward,cpRoundBonus,cpDamage,cpEnemyCount,cpEnemyHp,cpCoins,cpDraftPick,cpEnemyHitScale,cpDamageAngle,CP_ENEMY_TYPES,cpEnemyType,cpShieldDamage,CP_KNIFE,cpPellets,cpFalloff,cpKnifeDamage,CP_BOMB,CP_SITES,cpInSite,cpBombBeep,CP_BOSS,cpBossPhase,cpSlamDamage,CP_DRONE,cpDroneCount,cpDroneDamage,cpDroneInterval,CP_ELITE,cpEliteAffix,cpEliteHp,cpEliteSpeed,cpEliteReward,cpVampHeal,cpExplosiveDamage,CP_CHEST,cpChestReward,CP_STAGES,cpStageForRound,CP_HOSTAGE,cpHostageRound,cpHostageState,CP_PERF,cpPerfScale,cpPerfNextTier,cpParticleCount,cpPerfStartTier,CP_MOVE,cpSlideCanStart,cpSlideSpeedAt,cpLeanTarget,CP_PACT,CP_PACTS,cpPactRound,cpPactOffer,cpPactTotals,CP_SYNERGIES,cpSynergyLevel,cpSynergyTotals,cpSynergyGain,CP_RECOIL,CP_PEN,CP_SURFACE,cpRecoilAt,cpBurstSpread,cpSurfaceOf,cpWallbangFactor,cpWallbangDamage,CP_TACTICS,cpEnemyMag,cpEnemyReload,cpRollCan,cpCrouchWant,CP_FX,cpFxForTier,CP_IMPACT,cpImpactKind,cpImpactFx,CP_WEATHER,cpWeatherForStage,cpWeatherRate,cpLightningDelay,cpStepVolume,CP_ENADE,cpEnemyNadeCan,cpEnemyNadeType,cpEnemyNadeCount,cpEnemyNadeDamage,cpEnemyNadeFlight,cpFlashStrength};}
+if(typeof module!=="undefined"&&module.exports){module.exports={CP_WEAPONS,CP_UPGRADES,cpKillReward,cpRoundBonus,cpDamage,cpEnemyCount,cpEnemyHp,cpCoins,cpDraftPick,cpEnemyHitScale,cpDamageAngle,CP_ENEMY_TYPES,cpEnemyType,cpShieldDamage,CP_KNIFE,cpPellets,cpFalloff,cpKnifeDamage,CP_BOMB,CP_SITES,cpInSite,cpBombBeep,CP_BOSS,cpBossPhase,cpSlamDamage,CP_DRONE,cpDroneCount,cpDroneDamage,cpDroneInterval,CP_ELITE,cpEliteAffix,cpEliteHp,cpEliteSpeed,cpEliteReward,cpVampHeal,cpExplosiveDamage,CP_CHEST,cpChestReward,CP_STAGES,cpStageForRound,CP_HOSTAGE,cpHostageRound,cpHostageState,CP_PERF,cpPerfScale,cpPerfNextTier,cpParticleCount,cpPerfStartTier,CP_MOVE,cpSlideCanStart,cpSlideSpeedAt,cpLeanTarget,CP_PACT,CP_PACTS,cpPactRound,cpPactOffer,cpPactTotals,CP_SYNERGIES,cpSynergyLevel,cpSynergyTotals,cpSynergyGain,CP_RECOIL,CP_PEN,CP_SURFACE,cpRecoilAt,cpBurstSpread,cpSurfaceOf,cpWallbangFactor,cpWallbangDamage,CP_TACTICS,cpEnemyMag,cpEnemyReload,cpRollCan,cpCrouchWant,CP_FX,cpFxForTier,CP_IMPACT,cpImpactKind,cpImpactFx,CP_WEATHER,cpWeatherForStage,cpWeatherRate,cpLightningDelay,cpStepVolume,CP_ENADE,cpEnemyNadeCan,cpEnemyNadeType,cpEnemyNadeCount,cpEnemyNadeDamage,cpEnemyNadeFlight,cpFlashStrength,CP_MEDIC,cpMedicHealRate,cpMedicPick,cpMedicCanHeal};}
 </script>
 <script>
 "use strict";
@@ -564,10 +575,10 @@ function part(parent,w,h,d,x,y,z,material,name){const m=BABYLON.MeshBuilder.Crea
 function makeSoldier(team,boss,kind,affix){
   kind=kind||(boss?"boss":"grunt");
   const s=boss?1.55:(kind==="shield"?1.14:(kind==="rusher"?.95:1));
-  const uniform=affix==="corazzato"?mat("uniEliteArm",.42,.5,.62):kind==="sniper"?mat("uniS",.16,.2,.34):kind==="rusher"?mat("uniR",.5,.24,.12):kind==="shield"?mat("uniSh",.3,.3,.34):kind==="hostage"?mat("uniH",.95,.5,.08):team==="enemy"?mat("uniE",.32,.36,.24):mat("uniF",.2,.3,.45);
-  const vest=kind==="shield"?mat("vestSh",.42,.44,.48):kind==="hostage"?mat("vestH",.98,.78,.1,{emissive:[.35,.22,0]}):team==="enemy"?mat("vestE",.16,.17,.14):mat("vestF",.1,.14,.22);
+  const uniform=affix==="corazzato"?mat("uniEliteArm",.42,.5,.62):kind==="sniper"?mat("uniS",.16,.2,.34):kind==="rusher"?mat("uniR",.5,.24,.12):kind==="shield"?mat("uniSh",.3,.3,.34):kind==="medic"?mat("uniMed",.88,.9,.92):kind==="hostage"?mat("uniH",.95,.5,.08):team==="enemy"?mat("uniE",.32,.36,.24):mat("uniF",.2,.3,.45);
+  const vest=kind==="shield"?mat("vestSh",.42,.44,.48):kind==="medic"?mat("vestMed",.95,.96,.98,{emissive:[.18,.18,.18]}):kind==="hostage"?mat("vestH",.98,.78,.1,{emissive:[.35,.22,0]}):team==="enemy"?mat("vestE",.16,.17,.14):mat("vestF",.1,.14,.22);
   const skin=mat("skin",.85,.62,.45),dark=mat("dark",.08,.08,.1);
-  const accent=boss?mat("bossAcc",.85,.15,.1,{emissive:[.5,.05,.02]}):kind==="rusher"?mat("accR",1,.5,.05,{emissive:[.45,.18,0]}):kind==="sniper"?mat("accS",.55,.25,1,{emissive:[.25,.08,.5]}):kind==="shield"?mat("accSh",1,.78,.1,{emissive:[.4,.28,0]}):kind==="hostage"?mat("accH",.1,.9,.85,{emissive:[.05,.7,.65]}):(team==="enemy"?mat("accE",.8,.45,.1):mat("accF",.2,.6,1));
+  const accent=boss?mat("bossAcc",.85,.15,.1,{emissive:[.5,.05,.02]}):kind==="rusher"?mat("accR",1,.5,.05,{emissive:[.45,.18,0]}):kind==="sniper"?mat("accS",.55,.25,1,{emissive:[.25,.08,.5]}):kind==="shield"?mat("accSh",1,.78,.1,{emissive:[.4,.28,0]}):kind==="medic"?mat("accMed",.92,.1,.12,{emissive:[.75,.05,.06]}):kind==="hostage"?mat("accH",.1,.9,.85,{emissive:[.05,.7,.65]}):(team==="enemy"?mat("accE",.8,.45,.1):mat("accF",.2,.6,1));
   const root=new BABYLON.TransformNode("soldier",scene);root.scaling.setAll(s);
   const hips=new BABYLON.TransformNode("hips",scene);hips.parent=root;hips.position.y=.98;
   part(hips,.46,.3,.3,0,0,0,uniform,"pelvis");
@@ -589,6 +600,15 @@ function makeSoldier(team,boss,kind,affix){
     part(torso,.92,.14,.12,0,.62,.42,accent,"shieldstripe");
     part(torso,.2,.34,.05,0,.28,.48,dark,"shieldslit");
     part(headG,.48,.3,.48,0,.36,0,vest,"heavyhelmet");}
+  if(kind==="medic"){part(torso,.34,.11,.05,0,.34,.235,accent,"mediccross");
+    part(torso,.11,.34,.05,0,.34,.235,accent,"mediccross");
+    part(torso,.34,.11,.05,0,.34,-.375,accent,"mediccross");
+    part(torso,.11,.34,.05,0,.34,-.375,accent,"mediccross");
+    part(headG,.3,.09,.05,0,.42,.215,accent,"mediccross");
+    part(headG,.09,.2,.05,0,.42,.215,accent,"mediccross");
+    part(torso,.2,.3,.34,-.42,.05,0,vest,"medkit");
+    part(torso,.05,.2,.08,-.53,.05,0,accent,"mediccross");
+    part(torso,.05,.08,.2,-.53,.05,0,accent,"mediccross");}
   if(boss){part(headG,.12,.5,.12,-.3,.62,0,accent,"horn");part(headG,.12,.5,.12,.3,.62,0,accent,"horn");
     part(torso,.3,.3,.1,0,.34,.24,mat("bossCore",1,.35,.1,{emissive:[1,.25,.05]}),"core");
     part(torso,.34,.2,.5,-.48,.58,0,accent,"bigpad");part(torso,.34,.2,.5,.48,.58,0,accent,"bigpad");
@@ -890,7 +910,7 @@ function spawnEnemy(i,boss){const kind=cpEnemyType(G.round,i,boss);const T=CP_EN
   const baseSpeed=(boss?2.1:2.6+Math.random()*.9+Math.min(1.2,G.round*.06))*T.speed;
   const e={sol,kind,affix:affix||null,hp,maxhp:hp,boss:!!boss,
     speed:cpEliteSpeed(baseSpeed,affix),shootT:(boss?2:kind==="sniper"?3.4:2.2+Math.random()*1.8)+(G.round<=1?1.8:0),
-    burst:0,mag:cpEnemyMag(kind),reloadT:0,nadeCd:5+Math.random()*6,nadeT:0,nadeType:null,nades:cpEnemyNadeCount(G.round),rollCd:1+Math.random()*2,strafe:Math.random()<.5?-1:1,strafeT:0,cover:null,coverT:0,vel:new BABYLON.Vector3(),slamT:4.5,slamState:0,slamP:0,slamRing:null,enraged:false};
+    burst:0,mag:cpEnemyMag(kind),reloadT:0,nadeCd:5+Math.random()*6,nadeT:0,nadeType:null,nades:cpEnemyNadeCount(G.round),rollCd:1+Math.random()*2,strafe:Math.random()<.5?-1:1,strafeT:0,cover:null,coverT:0,vel:new BABYLON.Vector3(),slamT:4.5,slamState:0,slamP:0,slamRing:null,enraged:false,healBeamT:0,healFeedT:0,healingNow:false};
   sol.meshes.forEach(m=>{m.metadata={enemy:e,zone:m.name==="head"||m.name==="lens"?"head":(m.name==="shield"||m.name==="shieldstripe"||m.name==="shieldslit"?"shield":(m.name==="thigh"||m.name==="shin"||m.name==="boot"?"leg":"body"))};});
   G.enemies.push(e);
   if(affix){feed("✨ ELITE "+affix+" in arrivo (−"+T.name+")!");beep(1320,.12,"sine",.12,240);}
@@ -1664,7 +1684,7 @@ function startFight(){closeBuy();clearPact();G.state="fight";
   feed("⚔️ Round "+G.round+" — "+G.enemies.length+" nemici");
   const mix={};G.enemies.forEach(e=>{if(e.kind!=="grunt"&&!e.boss)mix[e.kind]=(mix[e.kind]||0)+1;});
   const mixTxt=Object.keys(mix).map(k=>CP_ENEMY_TYPES[k].ico+" "+CP_ENEMY_TYPES[k].name+" ×"+mix[k]).join(" · ");
-  if(mixTxt)feed("⚠️ "+mixTxt+" — scudo: mira testa/gambe, cecchino: usa le coperture");
+  if(mixTxt)feed("⚠️ "+mixTxt+" — scudo: mira testa/gambe, cecchino: coperture, medico 🩺: uccidilo per primo");
   updateHUD();}
 function checkRoundEnd(){if(G.state!=="fight")return;
   if(G.enemies.every(e=>e.hp<=0)){G.state="draft";G.lossStreak=0;
@@ -1859,30 +1879,60 @@ function updateEnemy(e,dt){const sol=e.sol;
   e.strafeT-=dt;if(e.strafeT<=0){e.strafeT=1.2+Math.random()*1.6;e.strafe*=-1;
     if(Math.random()<.35){const c=coverPts[Math.floor(Math.random()*coverPts.length)];e.cover=c;e.coverT=2.5;}}
   const T=CP_ENEMY_TYPES[e.kind||"grunt"];
+  let patient=null,patientDist=0,faceDir=dir;e.healingNow=false;
+  if(e.kind==="medic"&&G.state==="fight"&&!isDefuser&&!decoyZone){
+    const cands=G.enemies.map(o=>({hp:o.hp,maxhp:o.maxhp,boss:o.boss,kind:o.kind,
+      dist:o===e?999:BABYLON.Vector3.Distance(sol.root.position,o.sol.root.position)}));
+    const pi=cpMedicPick(cands);
+    if(pi>=0){patient=G.enemies[pi];patientDist=cands[pi].dist;
+      const toP=patient.sol.root.position.subtract(sol.root.position);toP.y=0;
+      if(toP.length()>.01)faceDir=toP.normalize();}}
   const fire=isDefuser?null:zones.find(z=>z.type==="molotov"&&BABYLON.Vector3.Distance(sol.root.position,z.pos)<CP_GRENADES.molotov.radius+1.2);
   if(fire){const away=sol.root.position.subtract(fire.pos);away.y=0;
     move=away.length()>.1?away.normalize():dir.scale(-1);}
   else if(isDefuser){}
+  else if(patient&&dist<8)move=dir.scale(-1);
+  else if(patient&&patientDist>CP_MEDIC.range*.8){
+    const toP=patient.sol.root.position.subtract(sol.root.position);toP.y=0;
+    move=toP.length()>.01?toP.normalize():move;}
+  else if(patient){}
   else if(e.coverT>0&&e.cover&&e.kind!=="rusher"&&e.kind!=="shield"){e.coverT-=dt;
     const cp=new BABYLON.Vector3(e.cover[0],0,e.cover[1]).subtract(sol.root.position);cp.y=0;
     if(cp.length()>1.6)move=cp.normalize();
   }else if(dist>T.preferred+1.5)move=dir.clone();
   else if(dist<T.preferred-2.5)move=dir.scale(-.8);
-  if(sees&&dist<26&&e.kind!=="shield"&&!isDefuser){const side=new BABYLON.Vector3(-dir.z,0,dir.x).scale(e.strafe*(e.kind==="rusher"?.3:.55));
+  if(sees&&dist<26&&e.kind!=="shield"&&!isDefuser&&!patient){const side=new BABYLON.Vector3(-dir.z,0,dir.x).scale(e.strafe*(e.kind==="rusher"?.3:.55));
     move=move.add(side);}
   if(sol.anim.roll>0&&e.rollDir)move=e.rollDir.clone();
   if(move.length()>.01){move.normalize();speedNow=(sol.anim.roll>0?CP_TACTICS.rollSpeed:e.speed*(e.reloadT>0?.45:1))*(e.blindT>0?.35:1)*(isDefuser?1.25:1)*(e.enraged?CP_BOSS.enrageSpeed:1);
     sol.root.position.addInPlace(move.scale(speedNow*dt));
     collideXZ(sol.root.position,.5,0);}
-  const targetYaw=Math.atan2(dir.x,dir.z);
+  const targetYaw=Math.atan2(faceDir.x,faceDir.z);
   let dy=targetYaw-sol.root.rotation.y;
   while(dy>Math.PI)dy-=Math.PI*2;while(dy<-Math.PI)dy+=Math.PI*2;
   sol.root.rotation.y+=dy*Math.min(1,dt*6);
   const atCover=e.coverT>0&&e.cover&&Math.hypot(e.cover[0]-sol.root.position.x,e.cover[1]-sol.root.position.z)<=1.8;
   sol.anim.crouchT=cpCrouchWant(e.kind,atCover,e.reloadT>0,sees,dist)&&sol.anim.roll<=0?1:0;
+  // medico: cura l'alleato piu ferito, fascio verde, non spara mentre cura
+  e.healFeedT=Math.max(0,(e.healFeedT||0)-dt);
+  if(patient&&cpMedicCanHeal(patientDist,
+      losClear(eye,patient.sol.root.position.add(new BABYLON.Vector3(0,1.3,0))),
+      e.blindT>0,G.state)){
+    e.healingNow=true;e.burst=0;e.shootT=Math.max(e.shootT,.45);
+    patient.hp=Math.min(patient.maxhp,patient.hp+cpMedicHealRate(G.round)*dt);
+    if(patient.boss)$("bossfill").style.width=Math.max(0,patient.hp/patient.maxhp*100)+"%";
+    e.healBeamT-=dt;
+    if(e.healBeamT<=0){e.healBeamT=CP_MEDIC.beamEvery;
+      const mw2=new BABYLON.Vector3();sol.muzzle.computeWorldMatrix(true);
+      sol.muzzle.getWorldMatrix().getTranslationToRef(mw2);
+      const tp=patient.sol.root.position.add(new BABYLON.Vector3(0,1.25,0));
+      tracer(mw2,tp,[.2,1,.45]);burst(tp,[.25,1,.5],3,1.1,.4,.14,1.5);}
+    if(e.healFeedT<=0){e.healFeedT=9;
+      feed("🩺 Il medico sta curando "+CP_ENEMY_TYPES[patient.kind||"grunt"].name+": eliminalo per primo!");
+      beep(1180,.1,"sine",.07,300);}}
   // shooting
   e.shootT-=dt;
-  if(sees&&G.state==="fight"&&dist<T.range&&e.reloadT<=0&&sol.anim.roll<=0){
+  if(sees&&G.state==="fight"&&dist<T.range&&e.reloadT<=0&&sol.anim.roll<=0&&!e.healingNow){
     if(e.shootT<=0){e.burst=Math.min(T.burst+(e.enraged?3:0)+Math.floor(Math.random()*2),e.mag);e.shootT=(T.cooldown+Math.random()*1.1)*(e.enraged?.6:1);
       if(e.kind==="sniper")beep(1900,.12,"sine",.05);}
     if(e.burst>0){e.burstT=(e.burstT||0)-dt;
@@ -1897,7 +1947,7 @@ function updateEnemy(e,dt){const sol=e.sol;
         const hitChance=Math.max(.04,.42+T.hit-dist*.007-(player.crouch?.12:0)-(Math.abs(joyVec.x)+Math.abs(joyVec.y)>.2?.06:0))*cpEnemyHitScale(G.round);
         if(decoyZone){if(Math.random()<hitChance+.25)decoyZone.hp=cpDecoyHit(decoyZone.hp,9*T.dmg);}
         else if(Math.random()<hitChance)hurtPlayer(Math.round((e.boss?13:(G.round<=1?6:8+Math.floor(G.round*.7)))*T.dmg),sol.root.position,e.affix);}}}
-  animateSoldier(sol,dt,speedNow,sees);
+  animateSoldier(sol,dt,speedNow,sees||e.healingNow);
 }
 
 
@@ -2005,7 +2055,7 @@ function drawRadar(){const c=$("radar").getContext("2d");c.clearRect(0,0,104,104
     c.fillStyle=color;c.beginPath();c.arc(52+rx,52+rz,r,0,7);c.fill();}
   plot(-22,-22,"#ffa028",4);plot(22,-22,"#4da3ff",4);
   if(BOMB.planted&&BOMB.mesh)plot(BOMB.mesh.position.x,BOMB.mesh.position.z,Math.sin(G.time*10)>0?"#ff2020":"#ffffff",4.6);
-  G.enemies.forEach(e=>{if(e.hp>0)plot(e.sol.root.position.x,e.sol.root.position.z,CP_ENEMY_TYPES[e.kind||"grunt"].color,e.boss?5:e.kind==="shield"?4.4:3.4);});
+  G.enemies.forEach(e=>{if(e.hp>0)plot(e.sol.root.position.x,e.sol.root.position.z,CP_ENEMY_TYPES[e.kind||"grunt"].color,e.boss?5:e.kind==="medic"?4.8:e.kind==="shield"?4.4:3.4);});
   if(PACT.active)plot(CP_PACT.pos.x,CP_PACT.pos.z,Math.sin(G.time*8)>0?"#c77dff":"#ffffff",5);
   if(CHEST.active&&CHEST.root)plot(CHEST.pos.x,CHEST.pos.z,Math.sin(G.time*8)>0?"#ffd23f":"#fff3b0",4.6);
   if(SHRINE.active&&SHRINE.root&&SHRINE.uses<CP_SHRINE.maxUses)plot(SHRINE.pos.x,SHRINE.pos.z,Math.sin(G.time*8)>0?"#2ee6d6":"#ffffff",4.6);
