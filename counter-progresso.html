@@ -174,7 +174,7 @@ summary{cursor:pointer;font-weight:700;color:#fff}
 <div class="overlay" id="start">
   <h1>🎯 Counter <span class="b">Progresso</span></h1>
   <div class="goal">🎯 Obiettivo: sopravvivi ai round — elimina i soldati nemici, compra armi tra un round e l'altro e scegli 1 upgrade su 3. Se cadi, la run finisce.</div>
-  <div class="controls">⌨️ WASD muoviti · mouse guarda · click spara · Shift corri · Spazio salta · C accovacciati · Shift+C scivolata 🛝 · Q/F sporgiti (lean) · B compra · R ricarica · G granata · X cambia granata · V coltello (kill $1500!) · T schiera torretta 🗼 · H piazza claymore 🪤 · Z rampino 🪝 (mira un tetto/muro) · P/Esc pausa ⚙️ · jetpack 🚀 nel buy: salta e tieni Spazio per volare<br>📱 Telefono in orizzontale: joystick, trascina per mirare, FUOCO per sparare.</div>
+  <div class="controls">⌨️ WASD muoviti · mouse guarda · click spara · Shift corri · Spazio salta · C accovacciati · Shift+C scivolata 🛝 · Q/F sporgiti (lean) · B compra · R ricarica · G granata · X cambia granata · V coltello (kill $1500!) · T schiera torretta 🗼 · H piazza claymore 🪤 · Z rampino 🪝 (mira un tetto/muro) · P/Esc pausa ⚙️ · jetpack 🚀 nel buy: salta e tieni Spazio per volare · zipline 🛝: pad luminoso alla base delle torri, poi E in cima<br>📱 Telefono in orizzontale: joystick, trascina per mirare, FUOCO per sparare.</div>
   <button class="bigbtn" id="newrun">▶ Nuova run</button>
   <button id="btnSettings" style="background:#1a2742;color:#cfe3ff;border:1px solid #456;border-radius:12px;padding:12px 22px;font-size:16px;font-weight:800;cursor:pointer">⚙️ Impostazioni</button>
   <div class="mpbox">👥 <input id="mpname" maxlength="16" placeholder="Il tuo nome"> <input id="mproom" maxlength="24" placeholder="Stanza"> <button id="mpinvite" type="button">🔗 Copia link invito</button></div>
@@ -231,7 +231,8 @@ summary{cursor:pointer;font-weight:700;color:#fff}
     <p><b>Fucile Tesla ⚡:</b> nel buy costa <b>$2600</b> (si seleziona ciclando le armi con <b>🔀</b> sul telefono, i tasti numerici sono finiti): spara un <b>fulmine vero</b> che colpisce il nemico mirato entro 26 metri e poi <b>salta da solo</b> al nemico più vicino, fino a <b>5 nemici</b> in catena — ogni salto fa un po' meno danno, ma tutti restano <b>storditi</b> quasi mezzo secondo (il boss molto meno) con scintille azzurre addosso. Le coperture bloccano il primo fulmine e anche i salti: se i nemici sono sparpagliati o dietro i muri, la catena si spezza. Perfetto contro rusher in gruppo, kamikaze (stordito = miccia ferma) e Fantasma (lo stordimento lo rivela). 8 cariche, poi ricarica.</p>
     <p><b>Achievement 🏅:</b> 18 traguardi permanenti salvati sul dispositivo (kill, headshot, boss, contratti, salvataggi, PvP…): quando ne sblocchi uno compare un <b>banner dorato</b> in partita e guadagni <b>Progresso Coins</b> da spendere nel negozio permanente. Nel menu iniziale vedi la griglia completa con i progressi (es. 37/50): quelli dorati sono fatti, gli altri dicono quanto manca. Restano per sempre, anche se la run finisce male.</p>
     <p><b>Skin 🎨:</b> nel menu iniziale scegli la <b>skin</b> delle tue armi e del tuo soldato: Standard gratis, poi Deserto, Neon Cyberpunk, Magma, Ghiaccio, Vuoto Viola e Oro Massiccio da sbloccare con le <b>Progresso Coins</b> (restano tue per sempre, salvate sul dispositivo). La skin colora <b>tutte le armi</b> che impugni — corpo, strisce luminose e guanti — e in <b>multiplayer</b> gli altri giocatori vedono il tuo soldato con la tua uniforme e i tuoi accenti: è così che ci si riconosce in arena.</p>
-    <p><b>Motore:</b> Babylon.js, modelli e animazioni procedurali, ombre dinamiche. Versione 53 del remake.</p>
+    <p><b>Zipline 🛝:</b> due <b>cavi diagonali</b> attraversano l'arena sopra le coperture, tra <b>4 torri</b> agli angoli (punti gialli sul radar). Alla base di ogni torre c'è un <b>pad luminoso</b>: <b>stacci sopra</b> e l'ascensore ti porta in cima; lì premi <b>E</b> (o 🧨) per agganciarti e <b>sfrecciare dall'altra parte</b> — in volo puoi <b>sparare</b>, e con <b>Spazio</b> ti sganci a metà strada e piombi dove vuoi. Veloce per ruotare da A a B o scappare, ma sul cavo sei scoperto: cecchini e Falco ti vedono benissimo.</p>
+    <p><b>Motore:</b> Babylon.js, modelli e animazioni procedurali, ombre dinamiche. Versione 54 del remake.</p>
   </details>
 </div>
 
@@ -535,6 +536,22 @@ function cpHookVelocity(dx,dy,dz){const d=Math.hypot(dx,dy,dz);
   return[dx*k,dy*k+CP_HOOK.lift,dz*k];}
 function cpHookArrived(dist,time){return dist<=CP_HOOK.arriveDist||(time||0)>=CP_HOOK.maxTime;}
 function cpHookRelease(vx,vy,vz,jump){return[vx*1.06,Math.max(vy||0,jump?CP_HOOK.releaseUp+1.6:CP_HOOK.releaseUp),vz*1.06];}
+// ---------- Zipline v54: due linee diagonali tra torri con ascensore luminoso ----------
+const CP_ZIP={hang:2.05,sag:1.1,grabRange:3.4,grabDy:2.6,liftRange:1.7,liftTime:1.5,
+  lines:[
+   {name:"Sud-Ovest ↔ Nord-Est",color:[1,.75,.15],
+    a:{x:-18,z:24,y:11.2,plat:9,name:"torre sud-ovest"},b:{x:14,z:-20,y:9.7,plat:7.5,name:"torre nord-est"}},
+   {name:"Sud-Est ↔ Nord-Ovest",color:[.2,.85,1],
+    a:{x:18,z:22,y:12.2,plat:10,name:"torre sud-est"},b:{x:-14,z:-20,y:10.7,plat:8.5,name:"torre nord-ovest"}}]};
+function cpZipClamp(t){return Math.max(0,Math.min(1,t||0));}
+function cpZipLen(line){return Math.hypot(line.b.x-line.a.x,line.b.y-line.a.y,line.b.z-line.a.z);}
+function cpZipPoint(line,from,t){t=cpZipClamp(t);const A=from?line.b:line.a,B=from?line.a:line.b;
+  return{x:A.x+(B.x-A.x)*t,y:A.y+(B.y-A.y)*t-CP_ZIP.sag*Math.sin(Math.PI*t),z:A.z+(B.z-A.z)*t};}
+function cpZipSpeed(t){return 8.5+7.5*Math.sin(Math.PI*cpZipClamp(t));}
+function cpZipCanGrab(state,dist,dy){return(state==="fight"||state==="buy")&&dist<=CP_ZIP.grabRange&&Math.abs(dy||0)<=CP_ZIP.grabDy;}
+function cpZipCanLift(state,dist,y){return(state==="fight"||state==="buy")&&dist<=CP_ZIP.liftRange&&(y||0)<1.2;}
+function cpZipDrop(dx,dz,speed){const d=Math.hypot(dx,dz)||1,k=(speed||10)*.85/d;return[dx*k,2.2,dz*k];}
+function cpZipEase(t){t=cpZipClamp(t);return t*t*(3-2*t);}
 const CP_PACT={fromRound:2,every:4,interactRange:3.6,pos:{x:6,z:15}};
 const CP_PACTS=[
  {id:"sangue",side:"diavolo",ico:"😈",name:"Patto di sangue",desc:"+30% danni per sempre, ma -20 vita max",dmg:1.3,speed:1,taken:1,crit:0,hp:-20,armor:0,money:0,heal:0},
@@ -968,7 +985,7 @@ function cpSkinBuy(coins,state,id){if(!cpSkinCanBuy(coins,state,id))return null;
 function cpSkinSelect(state,id){const st=cpSkinClean(state);
   if(!st.owned[id])return st;st.sel=id;return st;}
 /*ENDPURE*/
-if(typeof module!=="undefined"&&module.exports){module.exports={CP_WEAPONS,CP_UPGRADES,cpKillReward,cpRoundBonus,cpDamage,cpEnemyCount,cpEnemyHp,cpCoins,cpDraftPick,cpEnemyHitScale,cpDamageAngle,CP_ENEMY_TYPES,cpEnemyType,cpShieldDamage,CP_KNIFE,cpPellets,cpFalloff,cpKnifeDamage,CP_BOMB,CP_SITES,cpInSite,cpBombBeep,CP_BOSS,cpBossPhase,cpSlamDamage,CP_BOSS2,cpBossKind,cpBarrageDamage,cpBarrageHit,cpVentDamage,CP_DRONE,cpDroneCount,cpDroneDamage,cpDroneInterval,CP_ELITE,cpEliteAffix,cpEliteHp,cpEliteSpeed,cpEliteReward,cpVampHeal,cpExplosiveDamage,CP_CHEST,cpChestReward,CP_STAGES,cpStageForRound,CP_HOSTAGE,cpHostageRound,cpHostageState,CP_PERF,cpPerfScale,cpPerfNextTier,cpParticleCount,cpPerfStartTier,CP_MOVE,cpSlideCanStart,cpSlideSpeedAt,cpLeanTarget,CP_PACT,CP_PACTS,cpPactRound,cpPactOffer,cpPactTotals,CP_SYNERGIES,cpSynergyLevel,cpSynergyTotals,cpSynergyGain,CP_RECOIL,CP_PEN,CP_SURFACE,cpRecoilAt,cpBurstSpread,cpSurfaceOf,cpWallbangFactor,cpWallbangDamage,CP_TACTICS,cpEnemyMag,cpEnemyReload,cpRollCan,cpCrouchWant,CP_FX,cpFxForTier,CP_IMPACT,cpImpactKind,cpImpactFx,CP_WEATHER,cpWeatherForStage,cpWeatherRate,cpLightningDelay,cpStepVolume,CP_ENADE,cpEnemyNadeCan,cpEnemyNadeType,cpEnemyNadeCount,cpEnemyNadeDamage,cpEnemyNadeFlight,cpFlashStrength,CP_MEDIC,cpMedicHealRate,cpMedicPick,cpMedicCanHeal,CP_CONTRACTS,cpContractDef,cpContractPool,cpContractNeed,cpContractReward,cpContractPick,cpContractNew,cpContractApply,cpContractStreakBonus,cpContractText,CP_ROCKET,cpRocketDamage,cpRocketSelfDamage,cpWeaponOrder,cpNextWeapon,CP_FLAME,cpFlameDamage,cpFlameInCone,cpBurnDamage,CP_FALCO,cpFalcoCount,cpFalcoRadial,cpFalcoCrashDamage,cpFalcoCrashEnemyDamage,cpEnemyCenterY,CP_HOOK,cpHookCanFire,cpHookTargetOk,cpHookVelocity,cpHookArrived,cpHookRelease,CP_MUTATORS,CP_MUT_NEUTRAL,cpMutatorFull,cpMutatorForRound,cpMutatorText,cpMutatorHp,cpMutatorSpeed,cpMutatorReward,cpMutatorJump,CP_BOLT,cpBoltDamage,cpBoltBleed,cpBoltZone,cpBoltDrop,CP_SETTINGS,cpClampSetting,cpSettingsClean,cpLookDelta,cpBaseFov,cpCanPause,CP_JET,cpJetCanUse,cpJetFuel,cpJetVy,cpJetHud,CP_CRYO,cpCryoFreeze,cpCryoDamage,cpCryoSlowMul,CP_GHOST,cpGhostCount,cpGhostAlpha,cpGhostSpeedMul,cpGhostRadar};}
+if(typeof module!=="undefined"&&module.exports){module.exports={CP_WEAPONS,CP_UPGRADES,cpKillReward,cpRoundBonus,cpDamage,cpEnemyCount,cpEnemyHp,cpCoins,cpDraftPick,cpEnemyHitScale,cpDamageAngle,CP_ENEMY_TYPES,cpEnemyType,cpShieldDamage,CP_KNIFE,cpPellets,cpFalloff,cpKnifeDamage,CP_BOMB,CP_SITES,cpInSite,cpBombBeep,CP_BOSS,cpBossPhase,cpSlamDamage,CP_BOSS2,cpBossKind,cpBarrageDamage,cpBarrageHit,cpVentDamage,CP_DRONE,cpDroneCount,cpDroneDamage,cpDroneInterval,CP_ELITE,cpEliteAffix,cpEliteHp,cpEliteSpeed,cpEliteReward,cpVampHeal,cpExplosiveDamage,CP_CHEST,cpChestReward,CP_STAGES,cpStageForRound,CP_HOSTAGE,cpHostageRound,cpHostageState,CP_PERF,cpPerfScale,cpPerfNextTier,cpParticleCount,cpPerfStartTier,CP_MOVE,cpSlideCanStart,cpSlideSpeedAt,cpLeanTarget,CP_PACT,CP_PACTS,cpPactRound,cpPactOffer,cpPactTotals,CP_SYNERGIES,cpSynergyLevel,cpSynergyTotals,cpSynergyGain,CP_RECOIL,CP_PEN,CP_SURFACE,cpRecoilAt,cpBurstSpread,cpSurfaceOf,cpWallbangFactor,cpWallbangDamage,CP_TACTICS,cpEnemyMag,cpEnemyReload,cpRollCan,cpCrouchWant,CP_FX,cpFxForTier,CP_IMPACT,cpImpactKind,cpImpactFx,CP_WEATHER,cpWeatherForStage,cpWeatherRate,cpLightningDelay,cpStepVolume,CP_ENADE,cpEnemyNadeCan,cpEnemyNadeType,cpEnemyNadeCount,cpEnemyNadeDamage,cpEnemyNadeFlight,cpFlashStrength,CP_MEDIC,cpMedicHealRate,cpMedicPick,cpMedicCanHeal,CP_CONTRACTS,cpContractDef,cpContractPool,cpContractNeed,cpContractReward,cpContractPick,cpContractNew,cpContractApply,cpContractStreakBonus,cpContractText,CP_ROCKET,cpRocketDamage,cpRocketSelfDamage,cpWeaponOrder,cpNextWeapon,CP_FLAME,cpFlameDamage,cpFlameInCone,cpBurnDamage,CP_FALCO,cpFalcoCount,cpFalcoRadial,cpFalcoCrashDamage,cpFalcoCrashEnemyDamage,cpEnemyCenterY,CP_HOOK,cpHookCanFire,cpHookTargetOk,cpHookVelocity,cpHookArrived,cpHookRelease,CP_MUTATORS,CP_MUT_NEUTRAL,cpMutatorFull,cpMutatorForRound,cpMutatorText,cpMutatorHp,cpMutatorSpeed,cpMutatorReward,cpMutatorJump,CP_BOLT,cpBoltDamage,cpBoltBleed,cpBoltZone,cpBoltDrop,CP_SETTINGS,cpClampSetting,cpSettingsClean,cpLookDelta,cpBaseFov,cpCanPause,CP_JET,cpJetCanUse,cpJetFuel,cpJetVy,cpJetHud,CP_CRYO,cpCryoFreeze,cpCryoDamage,cpCryoSlowMul,CP_GHOST,cpGhostCount,cpGhostAlpha,cpGhostSpeedMul,cpGhostRadar,CP_ZIP,cpZipLen,cpZipPoint,cpZipSpeed,cpZipCanGrab,cpZipCanLift,cpZipDrop,cpZipEase};}
 </script>
 <script>
 "use strict";
@@ -1677,6 +1694,7 @@ renderSkins();
 const player={pos:new BABYLON.Vector3(0,0,26),vel:new BABYLON.Vector3(),yaw:0,pitch:0,
   grounded:true,crouch:false,eye:1.62,bob:0,lastShot:0,burst:0,lastBurstT:0,bloom:0,reloading:0,ads:false,switchT:0,slideT:0,slideCd:0,slideDir:new BABYLON.Vector3(0,0,-1),lean:0,dustT:0,adrenT:0,cryoSlowT:0};
 const JET={owned:false,fuel:CP_JET.fuelMax,delay:0,thrusting:false,fxT:0,sndT:0,hudT:0};
+const ZIP={ride:null,lift:null,built:false,pulley:null,wheel:null,pads:[],beacons:[],flags:[],t:0,uses:0,keyLatch:false,prompt:false,hudT:0,fxT:0};
 function up(id){return G.upgrades[id]||0;}
 function syn(){return cpSynergyTotals(G.upgrades);}
 function magSize(w){return cpAttachMag(w,G.attach,up("mag"));}
@@ -1695,7 +1713,7 @@ function updateHUD(){$("hp").textContent="❤️ "+Math.max(0,Math.ceil(G.hp));
   $("money").textContent="$"+G.money;
   $("roundinfo").textContent="· Round "+G.round+(G.state==="fight"?" · 👹 "+G.enemies.filter(e=>e.hp>0).length+" nemici":"");
   const gTot=Object.values(G.grenades).reduce((a,b)=>a+b,0);
-  $("weaponname").textContent=CP_WEAPONS[G.weapon].name+(cpAttachIcons(G.attach)?" "+cpAttachIcons(G.attach):"")+(up("drone")?" · 🛸×"+cpDroneCount(up("drone")):"")+(syn().active.length?" · 🔗"+syn().active.map(x=>x.ico+x.level).join(""):"")+(typeof ALLY!=="undefined"&&ALLY.sol?(ALLY.hp>0?" · 🤝"+Math.ceil(ALLY.hp):" · 🤝💀"):"")+(typeof TURRET!=="undefined"?(TURRET.carry>0?" · 🗼×"+TURRET.carry+" (T)":"")+(TURRET.root&&TURRET.hp>0?" · 🗼"+Math.ceil(TURRET.hp):""):"")+(typeof CLAY!=="undefined"?(CLAY.carry>0?" · 🪤×"+CLAY.carry+" (H)":"")+(CLAY.mines.length?" · 🪤"+CLAY.mines.length+" piazzate":""):"")+(gTot>0?" · "+CP_GRENADES[G.grenadeSel].ico+CP_GRENADES[G.grenadeSel].name+" ×"+G.grenades[G.grenadeSel]+" (G/X)":"")+(player.adrenT>0?" · 💉"+Math.ceil(player.adrenT)+"s":"")+(JET.owned?" · 🚀"+"█".repeat(Math.round(cpJetHud(JET.fuel)/10))+"░".repeat(10-Math.round(cpJetHud(JET.fuel)/10))+" "+cpJetHud(JET.fuel)+"%":"")+(typeof HOOK!=="undefined"?(HOOK.active?" · 🪝 VOLI!":HOOK.cd>0?" · 🪝 "+Math.ceil(HOOK.cd)+"s":" · 🪝 Z"):"");
+  $("weaponname").textContent=CP_WEAPONS[G.weapon].name+(cpAttachIcons(G.attach)?" "+cpAttachIcons(G.attach):"")+(up("drone")?" · 🛸×"+cpDroneCount(up("drone")):"")+(syn().active.length?" · 🔗"+syn().active.map(x=>x.ico+x.level).join(""):"")+(typeof ALLY!=="undefined"&&ALLY.sol?(ALLY.hp>0?" · 🤝"+Math.ceil(ALLY.hp):" · 🤝💀"):"")+(typeof TURRET!=="undefined"?(TURRET.carry>0?" · 🗼×"+TURRET.carry+" (T)":"")+(TURRET.root&&TURRET.hp>0?" · 🗼"+Math.ceil(TURRET.hp):""):"")+(typeof CLAY!=="undefined"?(CLAY.carry>0?" · 🪤×"+CLAY.carry+" (H)":"")+(CLAY.mines.length?" · 🪤"+CLAY.mines.length+" piazzate":""):"")+(gTot>0?" · "+CP_GRENADES[G.grenadeSel].ico+CP_GRENADES[G.grenadeSel].name+" ×"+G.grenades[G.grenadeSel]+" (G/X)":"")+(player.adrenT>0?" · 💉"+Math.ceil(player.adrenT)+"s":"")+(JET.owned?" · 🚀"+"█".repeat(Math.round(cpJetHud(JET.fuel)/10))+"░".repeat(10-Math.round(cpJetHud(JET.fuel)/10))+" "+cpJetHud(JET.fuel)+"%":"")+(typeof HOOK!=="undefined"?(HOOK.active?" · 🪝 VOLI!":HOOK.cd>0?" · 🪝 "+Math.ceil(HOOK.cd)+"s":" · 🪝 Z"):"")+(ZIP.ride?" · 🛝 VOLI!":ZIP.lift?" · 🛝 SALI…":"");
   $("btnUse").textContent=gTot>0?CP_GRENADES[G.grenadeSel].ico:"💣";
   $("ammocount").textContent=(G.ammo[G.weapon]??magSize(G.weapon))+" / ∞";}
 // ---------- contratti v30: chip HUD, premio immediato, streak ----------
@@ -3398,6 +3416,148 @@ function updatePortals(dt){if(!PORTALS.roots.length)return;PORTALS.t+=dt;
     const dist=Math.hypot(player.pos.x-sp.x,player.pos.z-sp.z);
     if(cpPortalCanUse(G.state,PORTALS.cd,dist)&&player.pos.y<2.6){usePortal(i);break;}}}
 
+// ---------- zipline v54: torri, ascensori luminosi, cavi diagonali ----------
+function zipPrompt(txt){const el=$("interact");if(txt){el.textContent=txt;el.style.display="block";ZIP.prompt=true;}
+  else if(ZIP.prompt){el.style.display="none";ZIP.prompt=false;}}
+function buildZip(){if(ZIP.built)return;ZIP.built=true;
+  const steel=mat("zipSteel",.32,.36,.42),dark=mat("zipDark",.12,.13,.16),
+    wood=mat("zipWood",.55,.4,.26),cableM=mat("zipCable",.16,.17,.2);
+  function part(parent,w,h,d,x,y,z,m,rx,rz){const q=BABYLON.MeshBuilder.CreateBox("zipPart",{width:w,height:h,depth:d},scene);
+    q.parent=parent;q.position.set(x,y,z);if(rx)q.rotation.x=rx;if(rz)q.rotation.z=rz;
+    q.material=m;q.isPickable=false;q.receiveShadows=true;shadows.addShadowCaster(q);return q;}
+  CP_ZIP.lines.forEach((line,li)=>{
+    const acc=mat("zipAcc"+li,line.color[0],line.color[1],line.color[2],
+      {emissive:[line.color[0]*.85,line.color[1]*.85,line.color[2]*.85]});
+    [line.a,line.b].forEach((st,end)=>{
+      const root=new BABYLON.TransformNode("zipTower",scene);root.position.set(st.x,0,st.z);
+      [-1.35,1.35].forEach(x=>[-1.35,1.35].forEach(z=>part(root,.3,st.plat,.3,x,st.plat/2,z,steel)));
+      [.33,.66].forEach(f=>{const y=st.plat*f;
+        part(root,3,.16,.16,0,y,-1.35,steel);part(root,3,.16,.16,0,y,1.35,steel);
+        part(root,.16,.16,3,-1.35,y,0,steel);part(root,.16,.16,3,1.35,y,0,steel);});
+      part(root,.14,st.plat*.62,.14,0,st.plat/2,-1.35,steel,0,.62);
+      part(root,.14,st.plat*.62,.14,0,st.plat/2,1.35,steel,0,-.62);
+      const plat=box("zipPlat",3.6,.35,3.6,st.x,st.plat-.175,st.z,wood,{collide:true});
+      plat.isPickable=true;
+      [-1.2,-.4,.4,1.2].forEach(off=>part(root,3.6,.06,.5,0,st.plat+.03,off,dark));
+      [-1.65,1.65].forEach(x=>[-1.65,1.65].forEach(z=>part(root,.12,1.05,.12,x,st.plat+.52,z,steel)));
+      part(root,3.45,.1,.1,0,st.plat+1.02,-1.65,acc);part(root,3.45,.1,.1,0,st.plat+1.02,1.65,acc);
+      part(root,.1,.1,3.45,-1.65,st.plat+1.02,0,acc);part(root,.1,.1,3.45,1.65,st.plat+1.02,0,acc);
+      const mast=BABYLON.MeshBuilder.CreateCylinder("zipMast",{height:2.2,diameter:.22},scene);
+      mast.parent=root;mast.position.set(0,st.plat+1.1,0);mast.material=steel;mast.isPickable=false;
+      shadows.addShadowCaster(mast);
+      const wheel=BABYLON.MeshBuilder.CreateTorus("zipWheel",{diameter:.62,thickness:.13,tessellation:20},scene);
+      wheel.parent=root;wheel.position.set(0,st.y,0);wheel.material=acc;wheel.isPickable=false;
+      const beacon=BABYLON.MeshBuilder.CreateSphere("zipBeacon",{diameter:.34,segments:10},scene);
+      beacon.parent=root;beacon.position.set(0,st.y+.55,0);beacon.material=acc;beacon.isPickable=false;
+      ZIP.beacons.push(beacon);
+      const flag=part(root,.95,.55,.05,.55,st.y+.28,0,acc);ZIP.flags.push(flag);
+      // ascensore luminoso alla base, verso il centro arena
+      const dl=Math.hypot(st.x,st.z)||1,px=st.x-st.x/dl*3.2,pz=st.z-st.z/dl*3.2;
+      const pad=BABYLON.MeshBuilder.CreateCylinder("zipPad",{height:.2,diameter:2.5,tessellation:26},scene);
+      pad.position.set(px,.1,pz);pad.material=acc;pad.isPickable=false;pad.receiveShadows=true;
+      const ring=BABYLON.MeshBuilder.CreateTorus("zipPadRing",{diameter:2.9,thickness:.11,tessellation:32},scene);
+      ring.rotation.x=Math.PI/2;ring.position.set(px,.22,pz);ring.material=acc;ring.isPickable=false;
+      const beamM=new BABYLON.StandardMaterial("zipBeam"+li+end,scene);
+      beamM.diffuseColor=new BABYLON.Color3(line.color[0],line.color[1],line.color[2]);
+      beamM.emissiveColor=new BABYLON.Color3(line.color[0]*.8,line.color[1]*.8,line.color[2]*.8);
+      beamM.alpha=.13;beamM.disableLighting=true;beamM.backFaceCulling=false;
+      const beam=BABYLON.MeshBuilder.CreateCylinder("zipBeam",{height:st.plat,diameter:2.05,tessellation:20},scene);
+      beam.position.set(px,st.plat/2,pz);beam.material=beamM;beam.isPickable=false;
+      const chevs=[];
+      for(let i=0;i<3;i++){const ch=BABYLON.MeshBuilder.CreateCone("zipChev",{height:.55,diameter:.6,tessellation:4},scene);
+        ch.position.set(px,.8+i*1.1,pz);ch.rotation.y=Math.PI/4;ch.material=acc;ch.isPickable=false;chevs.push(ch);}
+      ZIP.pads.push({x:px,z:pz,line:li,end,beam,ring,chevs});});
+    // cavo segmentato che segue la curva (sag) + luci lungo il percorso
+    const SEG=14;
+    for(let i=0;i<SEG;i++){const p0=cpZipPoint(line,0,i/SEG),p1=cpZipPoint(line,0,(i+1)/SEG);
+      const a=new BABYLON.Vector3(p0.x,p0.y,p0.z),b=new BABYLON.Vector3(p1.x,p1.y,p1.z);
+      const seg=BABYLON.MeshBuilder.CreateCylinder("zipCable",{height:BABYLON.Vector3.Distance(a,b),diameter:.07,tessellation:6},scene);
+      seg.position.copyFrom(a.add(b).scale(.5));seg.lookAt(b);seg.rotation.x+=Math.PI/2;
+      seg.material=cableM;seg.isPickable=false;}
+    for(let i=1;i<7;i++){const p=cpZipPoint(line,0,i/7);
+      const lamp=BABYLON.MeshBuilder.CreateSphere("zipLamp",{diameter:.2,segments:8},scene);
+      lamp.position.set(p.x,p.y-.22,p.z);lamp.material=acc;lamp.isPickable=false;ZIP.beacons.push(lamp);}});
+  // carrucola che viaggia col giocatore
+  const pul=new BABYLON.TransformNode("zipPulley",scene);
+  const wh=BABYLON.MeshBuilder.CreateTorus("zipPulleyWheel",{diameter:.55,thickness:.14,tessellation:20},scene);
+  wh.parent=pul;wh.material=mat("zipPulleyAcc",1,.72,.12,{emissive:[.85,.5,.05]});wh.isPickable=false;
+  part(pul,.34,.3,.2,0,-.32,0,dark);
+  part(pul,.09,1.55,.09,-.14,-1.15,0,steel);part(pul,.09,1.55,.09,.14,-1.15,0,steel);
+  part(pul,.85,.1,.12,0,-1.92,0,dark);
+  pul.setEnabled(false);ZIP.pulley=pul;ZIP.wheel=wh;
+  if(G.round<=1)feed("🛝 ZIPLINE attive: pad luminoso alla base delle 4 torri → sali → E in cima e sfrecci dall'altra parte!");}
+function zipStation(line,end){return end?line.b:line.a;}
+function dropZip(){const r=ZIP.ride;if(!r)return;const line=CP_ZIP.lines[r.line];
+  const A=zipStation(line,r.from),B=zipStation(line,r.from?0:1);
+  const v=cpZipDrop(B.x-A.x,B.z-A.z,cpZipSpeed(r.t));
+  player.vel.set(v[0],v[1],v[2]);player.grounded=false;
+  ZIP.ride=null;ZIP.pulley.setEnabled(false);zipPrompt(null);
+  feed("🛝 Sganciato dalla zipline!");beep(660,.12,"sine",.12,-220);updateHUD();}
+function updateZip(dt){if(!ZIP.built)return;ZIP.t+=dt;
+  ZIP.beacons.forEach((b,i)=>{const sc=1+Math.sin(ZIP.t*4+i*1.7)*.22;b.scaling.setAll(sc);});
+  ZIP.flags.forEach((f,i)=>{f.rotation.y=Math.sin(ZIP.t*5+i*2)*.45;});
+  ZIP.pads.forEach((pd,i)=>{pd.beam.material.alpha=.1+Math.sin(ZIP.t*3+i)*.045;
+    pd.ring.rotation.z+=dt*1.6;
+    pd.chevs.forEach((ch,j)=>{const st=zipStation(CP_ZIP.lines[pd.line],pd.end);
+      ch.position.y=.8+((ZIP.t*1.7+j*1.15)%Math.max(2,st.plat-1.4));ch.rotation.y+=dt*2.4;});});
+  const playing=G.state==="fight"||G.state==="buy";
+  if(!playing||G.hp<=0){if(ZIP.ride||ZIP.lift){ZIP.ride=null;ZIP.lift=null;
+    if(ZIP.pulley)ZIP.pulley.setEnabled(false);zipPrompt(null);}return;}
+  if(!keys["KeyE"])ZIP.keyLatch=false;
+  if(ZIP.lift){const L=ZIP.lift;L.t+=dt/CP_ZIP.liftTime;const st=zipStation(CP_ZIP.lines[L.line],L.end);
+    if(L.t<.6){const e=cpZipEase(L.t/.6);
+      player.pos.set(L.x,e*(st.plat+.12),L.z);}
+    else{const e=cpZipEase((L.t-.6)/.4);
+      player.pos.set(L.x+(st.x-L.x)*e,st.plat+.12,L.z+(st.z-L.z)*e);}
+    player.vel.set(0,0,0);player.grounded=false;
+    ZIP.fxT-=dt;if(ZIP.fxT<=0){ZIP.fxT=.06;
+      burst(player.pos.add(new BABYLON.Vector3(0,.4,0)),CP_ZIP.lines[L.line].color,4,1.5,.5,.22,1.6);}
+    zipPrompt("🛝 Ascensore… in cima premi E per la zipline");
+    if(L.t>=1){player.pos.set(st.x,st.plat,st.z);player.vel.set(0,0,0);player.grounded=true;
+      ZIP.lift=null;beep(990,.14,"sine",.14,330);updateHUD();}
+    return;}
+  if(ZIP.ride){const r=ZIP.ride,line=CP_ZIP.lines[r.line];
+    if(r.t>.03&&(keys["Space"]||(keys["KeyE"]&&!ZIP.keyLatch))){dropZip();return;}
+    r.t+=cpZipSpeed(r.t)*dt/r.len;
+    const A=zipStation(line,r.from),B=zipStation(line,r.from?0:1);
+    if(r.t>=1){player.pos.set(B.x,B.plat,B.z);
+      const dl=Math.hypot(B.x-A.x,B.z-A.z)||1;
+      player.vel.set((B.x-A.x)/dl*4.5,0,(B.z-A.z)/dl*4.5);player.grounded=true;
+      ZIP.ride=null;ZIP.pulley.setEnabled(false);zipPrompt(null);
+      feed("🛝 Arrivato alla "+B.name+"!");beep(880,.15,"sine",.14,440);updateHUD();return;}
+    const p=cpZipPoint(line,r.from,r.t),p2=cpZipPoint(line,r.from,Math.min(1,r.t+.012));
+    player.pos.set(p.x,p.y-CP_ZIP.hang,p.z);
+    const sp=cpZipSpeed(r.t),dl=Math.hypot(B.x-A.x,B.z-A.z)||1;
+    player.vel.set((B.x-A.x)/dl*sp,(p2.y-p.y)/Math.max(.001,(.012*r.len/sp)),(B.z-A.z)/dl*sp);
+    player.grounded=false;player.slideT=0;
+    ZIP.pulley.position.set(p.x,p.y,p.z);
+    ZIP.pulley.rotation.y=Math.atan2(B.x-A.x,B.z-A.z);
+    ZIP.wheel.rotation.x+=dt*sp*2.2;
+    ZIP.fxT-=dt;if(ZIP.fxT<=0){ZIP.fxT=.16;noiseBurst(.14,.045,650);}
+    ZIP.hudT-=dt;if(ZIP.hudT<=0){ZIP.hudT=.25;updateHUD();}
+    zipPrompt("🛝 Zipline! Spazio per sganciarti · spara pure");
+    return;}
+  // ascensore: stai sul pad luminoso
+  if(player.grounded){for(const pd of ZIP.pads){
+    const dist=Math.hypot(player.pos.x-pd.x,player.pos.z-pd.z);
+    if(cpZipCanLift(G.state,dist,player.pos.y)){
+      ZIP.lift={line:pd.line,end:pd.end,t:0,x:pd.x,z:pd.z};
+      feed("🛝 Ascensore zipline: sali alla "+zipStation(CP_ZIP.lines[pd.line],pd.end).name+"!");
+      beep(520,.18,"sine",.12,520);updateHUD();return;}}}
+  // aggancio in cima alla torre
+  for(let li=0;li<CP_ZIP.lines.length;li++){const line=CP_ZIP.lines[li];
+    for(let end=0;end<2;end++){const st=zipStation(line,end),other=zipStation(line,end?0:1);
+      const dist=Math.hypot(player.pos.x-st.x,player.pos.z-st.z);
+      if(cpZipCanGrab(G.state,dist,player.pos.y-st.plat)){
+        zipPrompt("E 🛝 Zipline verso la "+other.name);
+        if(keys["KeyE"]&&!ZIP.keyLatch){ZIP.keyLatch=true;ZIP.uses++;
+          if(typeof HOOK!=="undefined"&&HOOK.active)cancelHook(false);
+          ZIP.ride={line:li,from:end,t:0,len:cpZipLen(line)};
+          ZIP.pulley.setEnabled(true);player.grounded=false;player.slideT=0;
+          feed("🛝 Zipline "+line.name+" — via!");beep(740,.16,"sine",.14,520);updateHUD();}
+        return;}}}
+  zipPrompt(null);}
+
 // ---------- flow ----------
 function startRun(){achEvent({type:"run"});mpConnect();clearEnemies();const mt=metaTot();Object.assign(G,{state:"buy",round:0,money:mt.money,hp:mt.maxhp,maxhp:mt.maxhp,armor:mt.armor,
     kills:0,lossStreak:0,weapons:{usp:true},weapon:"usp",ammo:{},grenades:{he:0,flash:0,smoke:0,molotov:0,decoy:0,cryo:0},grenadeSel:"he",upgrades:{},pacts:{},attach:{}});
@@ -3407,7 +3567,7 @@ function startRun(){achEvent({type:"run"});mpConnect();clearEnemies();const mt=m
   if(isTouch)$("touch").style.display="block";
   nextRound();}
 function nextRound(){G.round++;achEvent({type:"round",round:G.round});const stg=applyStage(G.round,true);resetDestructibles();resetCars();clearEnemies();clearZones();resetBomb();clearChest(true);clearHostage();clearPact();clearShrine();clearAirdrop();clearDrops();player.adrenT=0;player.cryoSlowT=0;JET.fuel=CP_JET.fuelMax;JET.thrusting=false;syncDrones();G.state="buy";G.phaseT=12;
-  spawnChest();spawnPact();spawnShrine();spawnPortals();
+  spawnChest();spawnPact();spawnShrine();spawnPortals();buildZip();ZIP.ride=null;ZIP.lift=null;if(ZIP.pulley)ZIP.pulley.setEnabled(false);zipPrompt(null);
   player.pos.set(0,0,26);player.yaw=0;player.slideT=0;player.slideCd=0;player.lean=0;player.pitch=0;
   if(ALLY.sol&&ALLY.hp>0){ALLY.maxhp=Math.max(ALLY.maxhp,cpAllyHp(G.round));
     ALLY.hp=Math.min(ALLY.maxhp,ALLY.hp+CP_ALLY.healPerRound);
@@ -4023,6 +4183,7 @@ function drawRadar(){const c=$("radar").getContext("2d");c.clearRect(0,0,104,104
   if(CHEST.active&&CHEST.root)plot(CHEST.pos.x,CHEST.pos.z,Math.sin(G.time*8)>0?"#ffd23f":"#fff3b0",4.6);
   if(SHRINE.active&&SHRINE.root&&SHRINE.uses<CP_SHRINE.maxUses)plot(SHRINE.pos.x,SHRINE.pos.z,Math.sin(G.time*8)>0?"#2ee6d6":"#ffffff",4.6);
   CP_PORTAL.spots.forEach((sp,i)=>plot(sp.x,sp.z,PORTALS.cd>0?"#5a6a72":(i?"#ff4dd8":"#37e6ff"),4.4));
+  CP_ZIP.lines.forEach(l=>[l.a,l.b].forEach(st=>plot(st.x,st.z,Math.sin(G.time*8)>0?"#ffd23f":"#fff3b0",4.6)));
   if(AIRDROP.root&&!AIRDROP.looted)plot(AIRDROP.root.position.x,AIRDROP.root.position.z,Math.sin(G.time*10)>0?"#ff8c1a":"#ffffff",5);
   G.enemies.forEach(e=>{if(e.hp>0&&e.affix)plot(e.sol.root.position.x,e.sol.root.position.z,"#c77dff",e.boss?5.6:4.4);});
   Object.values(MP.remotes).forEach(r=>{if(r.hp>0)plot(r.sol.root.position.x,r.sol.root.position.z,"#4dd8ff",4);});
@@ -4156,7 +4317,7 @@ engine.runRenderLoop(()=>{const now=performance.now();const rawDt=(now-last)/100
     if(p.t<=0||(p.type==="molotov"&&p.m.position.y<=.16&&p.vel.y<0)){detonate(p);projectiles.splice(i,1);}}
   updateBurning(dt);updateBleeding(dt);
   lerpStage(dt);updateWeather(dt);updateZones(dt);updateBomb(dt);updateDrones(dt);updateChest(dt);updateHostage(dt);updatePact(dt);updateShrine(dt);updateAirdrop(dt);updatePortals(dt);updateAlly(dt);updateTurret(dt);updateClaymores(dt);updateStreak(dt);updateDestruct(dt);updateCars(dt);
-  updateFx(dt);updateLaser();updateHook(dt);updateDrops(dt);
+  updateFx(dt);updateLaser();updateHook(dt);updateDrops(dt);updateZip(dt);
   for(let i=tracers.length-1;i>=0;i--){tracers[i].t-=dt;
     if(tracers[i].t<=0){tracers[i].m.dispose();tracers.splice(i,1);}}
   if(G.state==="fight"||G.state==="buy")drawRadar();
