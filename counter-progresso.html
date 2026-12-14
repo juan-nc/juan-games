@@ -8,7 +8,7 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#0b0e14;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#fff}
 #game{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
-.overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:18px 14px;overflow-y:auto;background:linear-gradient(180deg,rgba(5,8,16,.88),rgba(5,8,16,.72) 55%,rgba(5,8,16,.35));z-index:30;text-align:center}
+.overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:18px 14px;overflow-y:auto;background:linear-gradient(180deg,rgba(5,8,16,.55),rgba(5,8,16,.38) 55%,rgba(5,8,16,.12));z-index:30;text-align:center}
 h1{margin:6px 0 4px;font-size:clamp(28px,6vw,52px);letter-spacing:.5px;text-shadow:0 3px 18px #000}
 h1 .b{color:#ffd23f}
 .goal{font-size:clamp(15px,2.6vw,20px);max-width:760px;line-height:1.35;margin:4px 0}
@@ -30,6 +30,8 @@ summary{cursor:pointer;font-weight:700;color:#fff}
 #feed{position:absolute;top:52px;right:12px;text-align:right;font-size:13px;font-weight:700;text-shadow:0 2px 6px #000;color:#ffe9a8}
 #cross{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:22px;color:rgba(255,255,255,.92);text-shadow:0 0 6px #000}
 #hitmarker{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(45deg);font-size:30px;color:#ffd23f;opacity:0;font-weight:900}
+#dmgdir{position:absolute;left:50%;top:50%;width:150px;height:150px;margin:-75px 0 0 -75px;opacity:0;transition:opacity .25s;pointer-events:none}
+#dmgdir:before{content:'';position:absolute;left:50%;top:0;transform:translateX(-50%);border:14px solid transparent;border-bottom:26px solid rgba(255,60,40,.95);filter:drop-shadow(0 0 6px #000)}
 #dmgvin{position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 55%,rgba(255,0,0,.55));opacity:0;transition:opacity .12s}
 #flashvin{position:absolute;inset:0;background:#fff;opacity:0}
 .panel{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:40;background:rgba(8,12,22,.94);border:1px solid #456;border-radius:18px;padding:18px;width:min(680px,94vw);max-height:92vh;overflow-y:auto;display:none;box-shadow:0 20px 60px rgba(0,0,0,.6)}
@@ -55,7 +57,7 @@ summary{cursor:pointer;font-weight:700;color:#fff}
 <canvas id="game"></canvas>
 
 <div id="hud">
-  <div id="dmgvin"></div><div id="flashvin"></div>
+  <div id="dmgvin"></div><div id="dmgdir"></div><div id="flashvin"></div>
   <div id="objective">🎯 Obiettivo: sopravvivi ai round</div>
   <div id="bossbar"><span id="bossname">👹 BOSS</span><div class="track"><div id="bossfill"></div></div></div>
   <canvas id="radar" width="104" height="104"></canvas>
@@ -100,7 +102,7 @@ summary{cursor:pointer;font-weight:700;color:#fff}
     <p><b>Armi:</b> USP gratis, MP5 $1200, AK-47 $2700, AWP $4750 (tasto destro / ADS per il mirino), Kevlar+elmo $1000, granata HE $300, flashbang $200, smoke $300 (blocca la vista dei nemici), molotov $400 (zona di fuoco). Tasti 1-4 per cambiare arma, G lancia la granata selezionata, X la cambia.</p>
     <p><b>Roguelike:</b> a fine round scegli 1 upgrade su 3 (danno, velocità, vita, ricarica, vampirismo...). Si impilano. Alla morte guadagni Progresso Coins in base ai round superati.</p>
     <p><b>Siti A/B:</b> le zone segnate in arena sono i punti caldi: i nemici avanzano da lì e cercano coperture. I barili rossi esplodono.</p>
-    <p><b>Motore:</b> Babylon.js, modelli e animazioni procedurali, ombre dinamiche. Versione 2 del remake: multiplayer e altro arrivano con gli aggiornamenti.</p>
+    <p><b>Motore:</b> Babylon.js, modelli e animazioni procedurali, ombre dinamiche. Versione 3 del remake: multiplayer e altro arrivano con gli aggiornamenti.</p>
   </details>
 </div>
 
@@ -136,6 +138,9 @@ const CP_GRENADES={he:{name:"HE",ico:"💣",price:300},flash:{name:"Flash",ico:"
 function cpSmokeBlocks(ax,az,bx,bz,sx,sz,r){const dx=bx-ax,dz=bz-az;const len2=dx*dx+dz*dz;
   let t=len2?((sx-ax)*dx+(sz-az)*dz)/len2:0;t=Math.max(0,Math.min(1,t));
   const px=ax+t*dx-sx,pz=az+t*dz-sz;return px*px+pz*pz<r*r;}
+function cpEnemyHitScale(round){return round<=1?.5:(round===2?.75:1);}
+function cpDamageAngle(yaw,dx,dz){const fx=-Math.sin(yaw),fz=-Math.cos(yaw),rx=Math.cos(yaw),rz=-Math.sin(yaw);
+  return Math.atan2(dx*rx+dz*rz,dx*fx+dz*fz)*180/Math.PI;}
 function cpMolotovDamage(dist,radius,dps,dt){if(dist>=radius)return 0;
   return Math.round(dps*dt*(1-.45*dist/radius));}
 function cpKillReward(headshot){return headshot?450:300;}
@@ -146,7 +151,7 @@ function cpEnemyHp(round,boss){return boss?900+round*160:70+round*12;}
 function cpCoins(roundsSurvived,kills){return roundsSurvived*10+Math.floor(kills/2);}
 function cpDraftPick(rng,n){const pool=CP_UPGRADES.slice();const out=[];while(out.length<(n||3)&&pool.length){out.push(pool.splice(Math.floor(rng()*pool.length),1)[0]);}return out;}
 /*ENDPURE*/
-if(typeof module!=="undefined"&&module.exports){module.exports={CP_WEAPONS,CP_UPGRADES,cpKillReward,cpRoundBonus,cpDamage,cpEnemyCount,cpEnemyHp,cpCoins,cpDraftPick};}
+if(typeof module!=="undefined"&&module.exports){module.exports={CP_WEAPONS,CP_UPGRADES,cpKillReward,cpRoundBonus,cpDamage,cpEnemyCount,cpEnemyHp,cpCoins,cpDraftPick,cpEnemyHitScale,cpDamageAngle};}
 </script>
 <script>
 "use strict";
@@ -380,7 +385,7 @@ const G={state:"menu",round:0,money:800,hp:100,maxhp:100,armor:0,kills:0,lossStr
   upgrades:{},phaseT:0,enemies:[],time:0,shake:0};
 let meta={coins:0,best:0};try{meta=JSON.parse(localStorage.getItem("cp-meta")||"{}");meta.coins=meta.coins||0;meta.best=meta.best||0;}catch(e){}
 $("meta").textContent="🪙 Progresso Coins: "+meta.coins+(meta.best?" · 🏆 Round record: "+meta.best:"");
-const player={pos:new BABYLON.Vector3(0,0,30),vel:new BABYLON.Vector3(),yaw:Math.PI,pitch:0,
+const player={pos:new BABYLON.Vector3(0,0,26),vel:new BABYLON.Vector3(),yaw:0,pitch:0,
   grounded:true,crouch:false,eye:1.62,bob:0,lastShot:0,reloading:0,ads:false,switchT:0};
 function up(id){return G.upgrades[id]||0;}
 function magSize(w){return Math.round(CP_WEAPONS[w].mag*(1+.4*up("mag")));}
@@ -425,7 +430,7 @@ function spawnEnemy(i,boss){const sol=makeSoldier("enemy",boss);
   const sp=boss?[0,-28]:spawnPts[i%spawnPts.length];
   sol.root.position.set(sp[0]+(Math.random()-.5)*4,0,sp[1]+(Math.random()-.5)*4);
   const e={sol,hp:cpEnemyHp(G.round,boss),maxhp:cpEnemyHp(G.round,boss),boss:!!boss,
-    speed:(boss?2.1:2.6+Math.random()*.9+Math.min(1.2,G.round*.06)),shootT:1+Math.random()*1.5,
+    speed:(boss?2.1:2.6+Math.random()*.9+Math.min(1.2,G.round*.06)),shootT:(boss?2:2.2+Math.random()*1.8)+(G.round<=1?1.8:0),
     burst:0,strafe:Math.random()<.5?-1:1,strafeT:0,cover:null,coverT:0,vel:new BABYLON.Vector3()};
   sol.meshes.forEach(m=>{m.metadata={enemy:e,zone:m.name==="head"?"head":(m.name==="thigh"||m.name==="shin"||m.name==="boot"?"leg":"body")};});
   G.enemies.push(e);return e;}
@@ -465,10 +470,12 @@ function explodeBarrel(b){if(b.metadata.dead)return;b.metadata.dead=true;
   if(ci>=0)colliders.splice(ci,1);
   G.enemies.forEach(e=>{if(e.hp>0){const d=BABYLON.Vector3.Distance(e.sol.root.position,p);
     if(d<7)damageEnemy(e,Math.round(120*(1-d/7)),"body",e.sol.root.position.add(new BABYLON.Vector3(0,1,0)));}});
-  const pd=BABYLON.Vector3.Distance(player.pos,p);if(pd<6)hurtPlayer(Math.round(55*(1-pd/6)));
+  const pd=BABYLON.Vector3.Distance(player.pos,p);if(pd<6)hurtPlayer(Math.round(55*(1-pd/6)),p);
   barrels.forEach(o=>{if(o!==b&&!o.metadata.dead&&BABYLON.Vector3.Distance(o.position,p)<6)
     setTimeout(()=>explodeBarrel(o),140);});}
-function hurtPlayer(dmg){if(G.state!=="fight"||G.hp<=0)return;
+function hurtPlayer(dmg,from){if(G.state!=="fight"||G.hp<=0)return;
+  if(from){const dd=$("dmgdir");dd.style.transform="rotate("+cpDamageAngle(player.yaw,from.x-player.pos.x,from.z-player.pos.z)+"deg)";
+    dd.style.opacity=1;clearTimeout(dd._t);dd._t=setTimeout(()=>dd.style.opacity=0,700);}
   dmg*=Math.pow(.9,up("armor"));
   if(G.armor>0){const absorbed=Math.min(G.armor,dmg*.55);G.armor-=absorbed;dmg-=absorbed;}
   G.hp-=dmg;G.shake=Math.min(.5,G.shake+.18);SFX.hurt();
@@ -545,7 +552,7 @@ function updateZones(dt){for(let i=zones.length-1;i>=0;i--){const z=zones[i];z.t
           if(dmg>0)damageEnemy(e,dmg,"body",e.sol.root.position.add(new BABYLON.Vector3(0,.8,0)));}});
         const pd=BABYLON.Vector3.Distance(player.pos,z.pos);
         const pdmg=cpMolotovDamage(pd,R,CP_GRENADES.molotov.dps,.5);
-        if(pdmg>0)hurtPlayer(pdmg);}}
+        if(pdmg>0)hurtPlayer(pdmg,z.pos);}}
     if(z.t<=0){z.meshes.forEach(m=>m.dispose());if(z.light)z.light.dispose();zones.splice(i,1);}}}
 function throwGrenade(){let type=G.grenades[G.grenadeSel]>0?G.grenadeSel:
     GRENADE_ORDER.find(t=>G.grenades[t]>0);
@@ -564,7 +571,7 @@ function detonate(p){const pos=p.m.position.clone();p.m.dispose();
     burst(pos,[1,.55,.15],55,7,.8,.5,-2);
     G.enemies.forEach(e=>{if(e.hp>0){const d=BABYLON.Vector3.Distance(e.sol.root.position,pos);
       if(d<8)damageEnemy(e,Math.round(110*(1-d/8)),"body",e.sol.root.position.add(new BABYLON.Vector3(0,1,0)));}});
-    const pd=BABYLON.Vector3.Distance(player.pos,pos);if(pd<6)hurtPlayer(Math.round(45*(1-pd/6)));
+    const pd=BABYLON.Vector3.Distance(player.pos,pos);if(pd<6)hurtPlayer(Math.round(45*(1-pd/6)),pos);
     barrels.forEach(b=>{if(!b.metadata.dead&&BABYLON.Vector3.Distance(b.position,pos)<7)setTimeout(()=>explodeBarrel(b),120);});
   }else if(p.type==="smoke"){spawnSmoke(pos);
   }else if(p.type==="molotov"){spawnMolotov(pos);
@@ -577,12 +584,12 @@ function detonate(p){const pos=p.m.position.clone();p.m.dispose();
 // ---------- flow ----------
 function startRun(){clearEnemies();Object.assign(G,{state:"buy",round:0,money:800,hp:100,maxhp:100,armor:0,
     kills:0,lossStreak:0,weapons:{usp:true},weapon:"usp",ammo:{},grenades:{he:0,flash:0,smoke:0,molotov:0},grenadeSel:"he",upgrades:{}});
-  player.pos.set(0,0,30);player.yaw=Math.PI;player.pitch=0;buildViewmodel("usp");
+  player.pos.set(0,0,26);player.yaw=0;player.pitch=0;buildViewmodel("usp");
   $("start").style.display="none";$("gameover").style.display="none";$("hud").style.display="block";
   if(isTouch)$("touch").style.display="block";
   nextRound();}
 function nextRound(){G.round++;clearEnemies();clearZones();G.state="buy";G.phaseT=12;
-  player.pos.set(0,0,30);player.yaw=Math.PI;player.pitch=0;
+  player.pos.set(0,0,26);player.yaw=0;player.pitch=0;
   G.hp=Math.min(G.maxhp,G.hp+20);
   objective("Round "+G.round+" — compra armi (B), poi elimina i nemici");
   openBuy();updateHUD();}
@@ -614,7 +621,7 @@ function gameOver(){G.state="over";SFX.boom();
   const coins=cpCoins(G.round-1,G.kills);meta.coins+=coins;meta.best=Math.max(meta.best,G.round);
   try{localStorage.setItem("cp-meta",JSON.stringify(meta));}catch(e){}
   if(document.pointerLockElement)document.exitPointerLock();
-  $("buypanel").style.display="none";$("draftpanel").style.display="none";$("touch").style.display="none";
+  $("buypanel").style.display="none";$("draftpanel").style.display="none";$("touch").style.display="none";$("hud").style.display="none";$("bossbar").style.display="none";
   $("gosummary").innerHTML="Sei caduto al round <b>"+G.round+"</b> con <b>"+G.kills+"</b> kill.<br>🪙 +"+coins+" Progresso Coins (totale "+meta.coins+") · 🏆 Record: round "+meta.best;
   $("gameover").style.display="flex";}
 // buy menu
@@ -735,8 +742,8 @@ function updateEnemy(e,dt){const sol=e.sol;
         const spread=.5+dist*.045+(player.crouch?.5:0);
         const hitPoint=pEye.add(new BABYLON.Vector3((Math.random()-.5)*2*spread,(Math.random()-.5)*1.4*spread,(Math.random()-.5)*2*spread));
         tracer(mw,hitPoint,[1,.45,.3]);burst(mw,[1,.7,.3],4,1,.12,.26,0);
-        const hitChance=Math.max(.08,.42-dist*.007-(player.crouch?.12:0)-(Math.abs(joyVec.x)+Math.abs(joyVec.y)>.2?.06:0));
-        if(Math.random()<hitChance)hurtPlayer(e.boss?13:8+Math.floor(G.round*.7));}}}
+        const hitChance=Math.max(.05,.42-dist*.007-(player.crouch?.12:0)-(Math.abs(joyVec.x)+Math.abs(joyVec.y)>.2?.06:0))*cpEnemyHitScale(G.round);
+        if(Math.random()<hitChance)hurtPlayer(e.boss?13:(G.round<=1?6:8+Math.floor(G.round*.7)),sol.root.position);}}}
   animateSoldier(sol,dt,speedNow,sees);
 }
 
@@ -787,7 +794,8 @@ engine.runRenderLoop(()=>{const now=performance.now();let dt=Math.min(.05,(now-l
   G.shake=Math.max(0,G.shake-dt*2.6);
   camera.position.set(player.pos.x,player.pos.y+player.eye+Math.sin(player.bob*2)*.028,player.pos.z);
   camera.rotation.set(player.pitch+(Math.random()-.5)*G.shake*.05,player.yaw+Math.PI+(Math.random()-.5)*G.shake*.05,0);
-  const targetFov=player.ads?1.25/CP_WEAPONS[G.weapon].zoom:1.25;
+  const asp=engine.getAspectRatio(camera),baseFov=asp<1?1.42:1.25;
+  const targetFov=player.ads?baseFov/CP_WEAPONS[G.weapon].zoom:baseFov;
   camera.fov+=(targetFov-camera.fov)*Math.min(1,dt*13);
   // viewmodel anim
   vmRecoil=Math.max(0,vmRecoil-dt*6);
@@ -795,7 +803,8 @@ engine.runRenderLoop(()=>{const now=performance.now();let dt=Math.min(.05,(now-l
     if(player.reloading<=0){G.ammo[G.weapon]=magSize(G.weapon);updateHUD();}}
   if(player.switchT>0)player.switchT-=dt;
   const adsP=player.ads?1:0;
-  vm.position.x+=(((player.ads?0:.24))-vm.position.x)*Math.min(1,dt*13);
+  vm.scaling.setAll(asp<1?.8:1);
+  vm.position.x+=((player.ads?0:Math.min(.24,.13*asp))-vm.position.x)*Math.min(1,dt*13);
   vm.position.y=(player.ads?-.148:-.24)+Math.sin(player.bob*2)*.012*(player.ads?.25:1)-vmRecoil*.03-(player.switchT>0?.22*Math.sin(player.switchT/.35*Math.PI):0);
   vm.position.z=.55+vmRecoil*.09;
   vm.rotation.x=vmRecoil*.24+(vmReload>0?Math.sin(vmReload*Math.PI)*.85:0);
