@@ -152,7 +152,7 @@ summary{cursor:pointer;font-weight:700;color:#fff}
 <div class="overlay" id="start">
   <h1>🎯 Counter <span class="b">Progresso</span></h1>
   <div class="goal">🎯 Obiettivo: sopravvivi ai round — elimina i soldati nemici, compra armi tra un round e l'altro e scegli 1 upgrade su 3. Se cadi, la run finisce.</div>
-  <div class="controls">⌨️ WASD muoviti · mouse guarda · click spara · Shift corri · Spazio salta · C accovacciati · Shift+C scivolata 🛝 · Q/F sporgiti (lean) · B compra · R ricarica · G granata · X cambia granata · V coltello (kill $1500!) · T schiera torretta 🗼 · H piazza claymore 🪤 · Z rampino 🪝 (mira un tetto/muro) · P/Esc pausa ⚙️<br>📱 Telefono in orizzontale: joystick, trascina per mirare, FUOCO per sparare.</div>
+  <div class="controls">⌨️ WASD muoviti · mouse guarda · click spara · Shift corri · Spazio salta · C accovacciati · Shift+C scivolata 🛝 · Q/F sporgiti (lean) · B compra · R ricarica · G granata · X cambia granata · V coltello (kill $1500!) · T schiera torretta 🗼 · H piazza claymore 🪤 · Z rampino 🪝 (mira un tetto/muro) · P/Esc pausa ⚙️ · jetpack 🚀 nel buy: salta e tieni Spazio per volare<br>📱 Telefono in orizzontale: joystick, trascina per mirare, FUOCO per sparare.</div>
   <button class="bigbtn" id="newrun">▶ Nuova run</button>
   <button id="btnSettings" style="background:#1a2742;color:#cfe3ff;border:1px solid #456;border-radius:12px;padding:12px 22px;font-size:16px;font-weight:800;cursor:pointer">⚙️ Impostazioni</button>
   <div class="mpbox">👥 <input id="mpname" maxlength="16" placeholder="Il tuo nome"> <input id="mproom" maxlength="24" placeholder="Stanza"> <button id="mpinvite" type="button">🔗 Copia link invito</button></div>
@@ -199,7 +199,8 @@ summary{cursor:pointer;font-weight:700;color:#fff}
     <p><b>Drop 🎁:</b> i nemici uccisi lasciano spesso qualcosa <b>a terra</b> dove cadono (anello luminoso + punto colorato sul radar): <b>🩹 medkit</b> (+vita, il medico lo lascia quasi sempre), <b>🛡️ piastra</b> (+armatura, dallo scudato), <b>💣 granata</b> casuale, <b>💰 bottino</b> in soldi, <b>💉 adrenalina</b> (+35% velocità per 8s, dai rusher). <b>Passaci sopra</b> per raccoglierlo — niente tasti, anche sul telefono. Il boss lascia <b>sempre</b> un drop, gli elite spesso. Spariscono dopo 25 secondi (lampeggiano prima): se sei a vita piena il medkit resta lì ad aspettarti invece di sprecarsi. Vale la pena deviare sotto il fuoco? A volte sì.</p>
     <p><b>Balestra 🏹:</b> nel buy costa <b>$1800</b> (tasto <b>0</b>): un <b>dardo vero</b> che vola con la <b>gravità</b> — da lontano devi mirare un po' sopra il bersaglio — e resta <b>conficcato</b> in muri e casse. Fa <b>95 danni</b> (headshot letale quasi sempre), è <b>silenziosa</b> e senza lampo, <b>perfora lo scudo</b> dello scudato e chi sopravvive <b>sanguina</b> per 4 secondi. Il prezzo: <b>1 dardo</b> alla volta e ricarica lenta, quindi ogni colpo deve contare. Il silenziatore non le serve, il laser sì.</p>
     <p><b>Pausa e impostazioni ⏸⚙️:</b> premi <b>P</b> o <b>Esc</b> (sul telefono il pulsante ⏸) per mettere in <b>pausa vera</b>: nemici, timer e bomba si fermano e nessuno può farti danno. Dal pannello regoli <b>sensibilità della mira</b>, <b>volume</b>, <b>campo visivo (FOV)</b>, <b>tremore dello schermo</b> e <b>mira invertita</b> — tutto salvato sul dispositivo, vale subito e resta per le prossime run. Da lì puoi anche <b>ricominciare la run</b> o tornare al <b>menu</b>. Le stesse impostazioni sono nel menu iniziale (⚙️). Se perdi il blocco del mouse in combattimento, il gioco va in pausa da solo.</p>
-    <p><b>Motore:</b> Babylon.js, modelli e animazioni procedurali, ombre dinamiche. Versione 46 del remake.</p>
+    <p><b>Jetpack 🚀:</b> nel buy costa <b>$2000</b> e resta tuo per tutta la run. Salta e <b>tieni premuto Spazio</b> (sul telefono tieni premuto ⬆) per volare: le fiamme ti spingono in alto e in aria ti muovi meglio, perfetto per salire sui tetti, scavalcare le coperture e piombare sui nemici. Il <b>carburante</b> (🚀 in HUD) dura ~3 secondi di spinta piena e si ricarica da solo a terra (piano anche in aria, dopo una breve pausa); a una certa altezza il motore taglia, e se finisce il carburante in alto… cadi. Atterraggi duri = nuvola di polvere, niente danni, ma sei scoperto: occhio ai cecchini, in volo sei un bersaglio facile.</p>
+    <p><b>Motore:</b> Babylon.js, modelli e animazioni procedurali, ombre dinamiche. Versione 47 del remake.</p>
   </details>
 </div>
 
@@ -809,8 +810,19 @@ function cpDropAmount(type,round){round=Math.max(1,round||1);
 function cpDropCanPickup(state,dist,age){return (state==="fight"||state==="buy")&&dist<=CP_DROPS.pickupDist&&(age||0)>=CP_DROPS.armDelay;}
 function cpDropExpired(age){return (age||0)>=CP_DROPS.life;}
 function cpAdrenSpeed(tLeft){return (tLeft||0)>0?CP_DROPS.adrenSpeed:1;}
+// ---------- Jetpack v47: zaino a razzo nel buy ----------
+const CP_JET={price:2000,fuelMax:100,drain:34,regen:26,regenDelay:.7,thrust:30,maxRise:5.2,maxHeight:14,airControl:5.5};
+function cpJetCanUse(owned,fuel,grounded,height,state){
+  return !!owned&&(fuel||0)>0&&!grounded&&(height||0)<CP_JET.maxHeight&&(state==="fight"||state==="buy");}
+function cpJetFuel(fuel,dt,thrusting,grounded,delayT){let f=Math.max(0,Math.min(CP_JET.fuelMax,fuel||0));
+  dt=Math.max(0,dt||0);
+  if(thrusting)f-=CP_JET.drain*dt;
+  else if(grounded||(delayT||0)<=0)f+=CP_JET.regen*dt;
+  return Math.max(0,Math.min(CP_JET.fuelMax,f));}
+function cpJetVy(vy,dt){return Math.min(CP_JET.maxRise,(vy||0)+CP_JET.thrust*Math.max(0,dt||0));}
+function cpJetHud(fuel){return Math.max(0,Math.min(100,Math.round((fuel||0)/CP_JET.fuelMax*100)));}
 /*ENDPURE*/
-if(typeof module!=="undefined"&&module.exports){module.exports={CP_WEAPONS,CP_UPGRADES,cpKillReward,cpRoundBonus,cpDamage,cpEnemyCount,cpEnemyHp,cpCoins,cpDraftPick,cpEnemyHitScale,cpDamageAngle,CP_ENEMY_TYPES,cpEnemyType,cpShieldDamage,CP_KNIFE,cpPellets,cpFalloff,cpKnifeDamage,CP_BOMB,CP_SITES,cpInSite,cpBombBeep,CP_BOSS,cpBossPhase,cpSlamDamage,CP_BOSS2,cpBossKind,cpBarrageDamage,cpBarrageHit,cpVentDamage,CP_DRONE,cpDroneCount,cpDroneDamage,cpDroneInterval,CP_ELITE,cpEliteAffix,cpEliteHp,cpEliteSpeed,cpEliteReward,cpVampHeal,cpExplosiveDamage,CP_CHEST,cpChestReward,CP_STAGES,cpStageForRound,CP_HOSTAGE,cpHostageRound,cpHostageState,CP_PERF,cpPerfScale,cpPerfNextTier,cpParticleCount,cpPerfStartTier,CP_MOVE,cpSlideCanStart,cpSlideSpeedAt,cpLeanTarget,CP_PACT,CP_PACTS,cpPactRound,cpPactOffer,cpPactTotals,CP_SYNERGIES,cpSynergyLevel,cpSynergyTotals,cpSynergyGain,CP_RECOIL,CP_PEN,CP_SURFACE,cpRecoilAt,cpBurstSpread,cpSurfaceOf,cpWallbangFactor,cpWallbangDamage,CP_TACTICS,cpEnemyMag,cpEnemyReload,cpRollCan,cpCrouchWant,CP_FX,cpFxForTier,CP_IMPACT,cpImpactKind,cpImpactFx,CP_WEATHER,cpWeatherForStage,cpWeatherRate,cpLightningDelay,cpStepVolume,CP_ENADE,cpEnemyNadeCan,cpEnemyNadeType,cpEnemyNadeCount,cpEnemyNadeDamage,cpEnemyNadeFlight,cpFlashStrength,CP_MEDIC,cpMedicHealRate,cpMedicPick,cpMedicCanHeal,CP_CONTRACTS,cpContractDef,cpContractPool,cpContractNeed,cpContractReward,cpContractPick,cpContractNew,cpContractApply,cpContractStreakBonus,cpContractText,CP_ROCKET,cpRocketDamage,cpRocketSelfDamage,cpWeaponOrder,cpNextWeapon,CP_FLAME,cpFlameDamage,cpFlameInCone,cpBurnDamage,CP_FALCO,cpFalcoCount,cpFalcoRadial,cpFalcoCrashDamage,cpFalcoCrashEnemyDamage,cpEnemyCenterY,CP_HOOK,cpHookCanFire,cpHookTargetOk,cpHookVelocity,cpHookArrived,cpHookRelease,CP_MUTATORS,CP_MUT_NEUTRAL,cpMutatorFull,cpMutatorForRound,cpMutatorText,cpMutatorHp,cpMutatorSpeed,cpMutatorReward,cpMutatorJump,CP_BOLT,cpBoltDamage,cpBoltBleed,cpBoltZone,cpBoltDrop,CP_SETTINGS,cpClampSetting,cpSettingsClean,cpLookDelta,cpBaseFov,cpCanPause};}
+if(typeof module!=="undefined"&&module.exports){module.exports={CP_WEAPONS,CP_UPGRADES,cpKillReward,cpRoundBonus,cpDamage,cpEnemyCount,cpEnemyHp,cpCoins,cpDraftPick,cpEnemyHitScale,cpDamageAngle,CP_ENEMY_TYPES,cpEnemyType,cpShieldDamage,CP_KNIFE,cpPellets,cpFalloff,cpKnifeDamage,CP_BOMB,CP_SITES,cpInSite,cpBombBeep,CP_BOSS,cpBossPhase,cpSlamDamage,CP_BOSS2,cpBossKind,cpBarrageDamage,cpBarrageHit,cpVentDamage,CP_DRONE,cpDroneCount,cpDroneDamage,cpDroneInterval,CP_ELITE,cpEliteAffix,cpEliteHp,cpEliteSpeed,cpEliteReward,cpVampHeal,cpExplosiveDamage,CP_CHEST,cpChestReward,CP_STAGES,cpStageForRound,CP_HOSTAGE,cpHostageRound,cpHostageState,CP_PERF,cpPerfScale,cpPerfNextTier,cpParticleCount,cpPerfStartTier,CP_MOVE,cpSlideCanStart,cpSlideSpeedAt,cpLeanTarget,CP_PACT,CP_PACTS,cpPactRound,cpPactOffer,cpPactTotals,CP_SYNERGIES,cpSynergyLevel,cpSynergyTotals,cpSynergyGain,CP_RECOIL,CP_PEN,CP_SURFACE,cpRecoilAt,cpBurstSpread,cpSurfaceOf,cpWallbangFactor,cpWallbangDamage,CP_TACTICS,cpEnemyMag,cpEnemyReload,cpRollCan,cpCrouchWant,CP_FX,cpFxForTier,CP_IMPACT,cpImpactKind,cpImpactFx,CP_WEATHER,cpWeatherForStage,cpWeatherRate,cpLightningDelay,cpStepVolume,CP_ENADE,cpEnemyNadeCan,cpEnemyNadeType,cpEnemyNadeCount,cpEnemyNadeDamage,cpEnemyNadeFlight,cpFlashStrength,CP_MEDIC,cpMedicHealRate,cpMedicPick,cpMedicCanHeal,CP_CONTRACTS,cpContractDef,cpContractPool,cpContractNeed,cpContractReward,cpContractPick,cpContractNew,cpContractApply,cpContractStreakBonus,cpContractText,CP_ROCKET,cpRocketDamage,cpRocketSelfDamage,cpWeaponOrder,cpNextWeapon,CP_FLAME,cpFlameDamage,cpFlameInCone,cpBurnDamage,CP_FALCO,cpFalcoCount,cpFalcoRadial,cpFalcoCrashDamage,cpFalcoCrashEnemyDamage,cpEnemyCenterY,CP_HOOK,cpHookCanFire,cpHookTargetOk,cpHookVelocity,cpHookArrived,cpHookRelease,CP_MUTATORS,CP_MUT_NEUTRAL,cpMutatorFull,cpMutatorForRound,cpMutatorText,cpMutatorHp,cpMutatorSpeed,cpMutatorReward,cpMutatorJump,CP_BOLT,cpBoltDamage,cpBoltBleed,cpBoltZone,cpBoltDrop,CP_SETTINGS,cpClampSetting,cpSettingsClean,cpLookDelta,cpBaseFov,cpCanPause,CP_JET,cpJetCanUse,cpJetFuel,cpJetVy,cpJetHud};}
 </script>
 <script>
 "use strict";
@@ -1468,6 +1480,7 @@ function renderMetaShop(){
 renderMetaShop();
 const player={pos:new BABYLON.Vector3(0,0,26),vel:new BABYLON.Vector3(),yaw:0,pitch:0,
   grounded:true,crouch:false,eye:1.62,bob:0,lastShot:0,burst:0,lastBurstT:0,bloom:0,reloading:0,ads:false,switchT:0,slideT:0,slideCd:0,slideDir:new BABYLON.Vector3(0,0,-1),lean:0,dustT:0,adrenT:0};
+const JET={owned:false,fuel:CP_JET.fuelMax,delay:0,thrusting:false,fxT:0,sndT:0,hudT:0};
 function up(id){return G.upgrades[id]||0;}
 function syn(){return cpSynergyTotals(G.upgrades);}
 function magSize(w){return cpAttachMag(w,G.attach,up("mag"));}
@@ -1486,7 +1499,7 @@ function updateHUD(){$("hp").textContent="❤️ "+Math.max(0,Math.ceil(G.hp));
   $("money").textContent="$"+G.money;
   $("roundinfo").textContent="· Round "+G.round+(G.state==="fight"?" · 👹 "+G.enemies.filter(e=>e.hp>0).length+" nemici":"");
   const gTot=Object.values(G.grenades).reduce((a,b)=>a+b,0);
-  $("weaponname").textContent=CP_WEAPONS[G.weapon].name+(cpAttachIcons(G.attach)?" "+cpAttachIcons(G.attach):"")+(up("drone")?" · 🛸×"+cpDroneCount(up("drone")):"")+(syn().active.length?" · 🔗"+syn().active.map(x=>x.ico+x.level).join(""):"")+(typeof ALLY!=="undefined"&&ALLY.sol?(ALLY.hp>0?" · 🤝"+Math.ceil(ALLY.hp):" · 🤝💀"):"")+(typeof TURRET!=="undefined"?(TURRET.carry>0?" · 🗼×"+TURRET.carry+" (T)":"")+(TURRET.root&&TURRET.hp>0?" · 🗼"+Math.ceil(TURRET.hp):""):"")+(typeof CLAY!=="undefined"?(CLAY.carry>0?" · 🪤×"+CLAY.carry+" (H)":"")+(CLAY.mines.length?" · 🪤"+CLAY.mines.length+" piazzate":""):"")+(gTot>0?" · "+CP_GRENADES[G.grenadeSel].ico+CP_GRENADES[G.grenadeSel].name+" ×"+G.grenades[G.grenadeSel]+" (G/X)":"")+(player.adrenT>0?" · 💉"+Math.ceil(player.adrenT)+"s":"")+(typeof HOOK!=="undefined"?(HOOK.active?" · 🪝 VOLI!":HOOK.cd>0?" · 🪝 "+Math.ceil(HOOK.cd)+"s":" · 🪝 Z"):"");
+  $("weaponname").textContent=CP_WEAPONS[G.weapon].name+(cpAttachIcons(G.attach)?" "+cpAttachIcons(G.attach):"")+(up("drone")?" · 🛸×"+cpDroneCount(up("drone")):"")+(syn().active.length?" · 🔗"+syn().active.map(x=>x.ico+x.level).join(""):"")+(typeof ALLY!=="undefined"&&ALLY.sol?(ALLY.hp>0?" · 🤝"+Math.ceil(ALLY.hp):" · 🤝💀"):"")+(typeof TURRET!=="undefined"?(TURRET.carry>0?" · 🗼×"+TURRET.carry+" (T)":"")+(TURRET.root&&TURRET.hp>0?" · 🗼"+Math.ceil(TURRET.hp):""):"")+(typeof CLAY!=="undefined"?(CLAY.carry>0?" · 🪤×"+CLAY.carry+" (H)":"")+(CLAY.mines.length?" · 🪤"+CLAY.mines.length+" piazzate":""):"")+(gTot>0?" · "+CP_GRENADES[G.grenadeSel].ico+CP_GRENADES[G.grenadeSel].name+" ×"+G.grenades[G.grenadeSel]+" (G/X)":"")+(player.adrenT>0?" · 💉"+Math.ceil(player.adrenT)+"s":"")+(JET.owned?" · 🚀"+"█".repeat(Math.round(cpJetHud(JET.fuel)/10))+"░".repeat(10-Math.round(cpJetHud(JET.fuel)/10))+" "+cpJetHud(JET.fuel)+"%":"")+(typeof HOOK!=="undefined"?(HOOK.active?" · 🪝 VOLI!":HOOK.cd>0?" · 🪝 "+Math.ceil(HOOK.cd)+"s":" · 🪝 Z"):"");
   $("btnUse").textContent=gTot>0?CP_GRENADES[G.grenadeSel].ico:"💣";
   $("ammocount").textContent=(G.ammo[G.weapon]??magSize(G.weapon))+" / ∞";}
 // ---------- contratti v30: chip HUD, premio immediato, streak ----------
@@ -3102,12 +3115,12 @@ function updatePortals(dt){if(!PORTALS.roots.length)return;PORTALS.t+=dt;
 // ---------- flow ----------
 function startRun(){mpConnect();clearEnemies();const mt=metaTot();Object.assign(G,{state:"buy",round:0,money:mt.money,hp:mt.maxhp,maxhp:mt.maxhp,armor:mt.armor,
     kills:0,lossStreak:0,weapons:{usp:true},weapon:"usp",ammo:{},grenades:{he:0,flash:0,smoke:0,molotov:0,decoy:0},grenadeSel:"he",upgrades:{},pacts:{},attach:{}});
-  player.pos.set(0,0,26);player.yaw=0;player.slideT=0;player.slideCd=0;player.lean=0;player.pitch=0;buildViewmodel("usp");syncDrones();clearAlly();ALLY.everBought=false;clearTurret();TURRET.carry=0;clearClaymores();CLAY.carry=0;
+  player.pos.set(0,0,26);player.yaw=0;player.slideT=0;player.slideCd=0;player.lean=0;player.pitch=0;buildViewmodel("usp");syncDrones();clearAlly();ALLY.everBought=false;clearTurret();TURRET.carry=0;clearClaymores();CLAY.carry=0;JET.owned=false;JET.fuel=CP_JET.fuelMax;JET.thrusting=false;
   MUT.cur=null;MUT.lastId=null;mutatorRender();CONTRACT.cur=null;CONTRACT.streak=0;CONTRACT.done=0;CONTRACT.lastId=null;contractRender();streakResetAll();
   $("start").style.display="none";$("gameover").style.display="none";$("hud").style.display="block";
   if(isTouch)$("touch").style.display="block";
   nextRound();}
-function nextRound(){G.round++;const stg=applyStage(G.round,true);resetDestructibles();resetCars();clearEnemies();clearZones();resetBomb();clearChest(true);clearHostage();clearPact();clearShrine();clearAirdrop();clearDrops();player.adrenT=0;syncDrones();G.state="buy";G.phaseT=12;
+function nextRound(){G.round++;const stg=applyStage(G.round,true);resetDestructibles();resetCars();clearEnemies();clearZones();resetBomb();clearChest(true);clearHostage();clearPact();clearShrine();clearAirdrop();clearDrops();player.adrenT=0;JET.fuel=CP_JET.fuelMax;JET.thrusting=false;syncDrones();G.state="buy";G.phaseT=12;
   spawnChest();spawnPact();spawnShrine();spawnPortals();
   player.pos.set(0,0,26);player.yaw=0;player.slideT=0;player.slideCd=0;player.lean=0;player.pitch=0;
   if(ALLY.sol&&ALLY.hp>0){ALLY.maxhp=Math.max(ALLY.maxhp,cpAllyHp(G.round));
@@ -3173,6 +3186,7 @@ const SHOP=[{id:"deagle",label:"🦅 Desert Eagle",desc:"Pistola pesante: 53 dan
   {id:"ally",label:"🤝 Compagno alleato",desc:"Soldato AI blu: ti segue, spara ai nemici, attira il fuoco (se muore, ricompralo a $900)",price:1500},
   {id:"turret",label:"🗼 Torretta automatica",desc:"T per schierarla: doppia canna, scansiona e spara da sola, attira il fuoco (max 2 in tasca)",price:900},
   {id:"claymore",label:"🪤 Claymore",desc:"H per piazzarla dove guardi: cono laser frontale, esplode al passaggio (max 3 in tasca)",price:450},
+  {id:"jetpack",label:"🚀 Jetpack",desc:"Salta e tieni Spazio (⬆ su touch) per volare: tetti e coperture scavalcati, carburante ricaricabile, tuo per tutta la run",price:2000},
   {id:"armor",label:"🛡️ Kevlar + elmo",desc:"+100 armatura",price:1000},
   {id:"he",label:"💣 Granata HE",desc:"Esplosiva, tasto G",price:300},
   {id:"flash",label:"✨ Flashbang",desc:"Acceca i nemici, tasto G",price:200},
@@ -3184,7 +3198,7 @@ function openBuy(){renderShop();$("buypanel").style.display="block";
 function closeBuy(){$("buypanel").style.display="none";}
 function renderShop(){$("buymoney").textContent="Soldi: $"+G.money+" · Arma attuale: "+CP_WEAPONS[G.weapon].name;
   const grid=$("shopgrid");grid.innerHTML="";
-  SHOP.forEach(it=>{const owned=((it.id in CP_WEAPONS)&&G.weapons[it.id])||(it.att&&G.attach[it.att])||(it.id==="ally"&&ALLY.sol&&ALLY.hp>0)||(it.id==="turret"&&TURRET.carry>=CP_TURRET.maxCarry)||(it.id==="claymore"&&CLAY.carry>=CP_CLAY.maxCarry);
+  SHOP.forEach(it=>{const owned=((it.id in CP_WEAPONS)&&G.weapons[it.id])||(it.att&&G.attach[it.att])||(it.id==="ally"&&ALLY.sol&&ALLY.hp>0)||(it.id==="turret"&&TURRET.carry>=CP_TURRET.maxCarry)||(it.id==="claymore"&&CLAY.carry>=CP_CLAY.maxCarry)||(it.id==="jetpack"&&JET.owned);
     const price=it.id==="ally"?cpAllyPrice(ALLY.everBought):it.price;
     const b=document.createElement("button");b.className="item"+(owned?" owned":"");
     b.innerHTML="<span class='price'>"+(owned?"✓":"$"+price)+"</span><b>"+it.label+"</b><small>"+it.desc+"</small>";
@@ -3197,6 +3211,8 @@ function renderShop(){$("buymoney").textContent="Soldi: $"+G.money+" · Arma att
       else if(it.id==="ally")spawnAlly();
       else if(it.id==="turret"){TURRET.carry++;feed("🗼 Torretta in tasca ×"+TURRET.carry+": premi T per schierarla");}
       else if(it.id==="claymore"){CLAY.carry++;feed("🪤 Claymore in tasca ×"+CLAY.carry+": premi H per piazzarla dove guardi");}
+      else if(it.id==="jetpack"){JET.owned=true;JET.fuel=CP_JET.fuelMax;
+        feed("🚀 Jetpack montato: salta e TIENI Spazio (⬆ su touch) per volare!");}
       else if(it.id==="armor")G.armor=100;
       else{G.grenades[it.id]++;G.grenadeSel=it.id;}
       renderShop();updateHUD();};
@@ -3283,7 +3299,9 @@ function bindTouch(){isTouch=true;
   $("btnFire").addEventListener("touchstart",e=>{e.preventDefault();mouseDown=true;shoot();
     fireInt=setInterval(()=>{if(CP_WEAPONS[G.weapon].auto)shoot();},90);},{passive:false});
   $("btnFire").addEventListener("touchend",()=>{mouseDown=false;clearInterval(fireInt);});
-  $("btnJump").addEventListener("touchstart",e=>{e.preventDefault();keys["Space"]=true;setTimeout(()=>keys["Space"]=false,180);},{passive:false});
+  $("btnJump").addEventListener("touchstart",e=>{e.preventDefault();keys["Space"]=true;},{passive:false});
+  $("btnJump").addEventListener("touchend",()=>keys["Space"]=false);
+  $("btnJump").addEventListener("touchcancel",()=>keys["Space"]=false);
   $("btnPause").addEventListener("touchstart",e=>{e.preventDefault();openPause(false);},{passive:false});
   $("btnReload").addEventListener("touchstart",e=>{e.preventDefault();reload();},{passive:false});
   $("btnUse").addEventListener("touchstart",e=>{e.preventDefault();throwGrenade();},{passive:false});
@@ -3719,7 +3737,17 @@ engine.runRenderLoop(()=>{const now=performance.now();const rawDt=(now-last)/100
   const sin=Math.sin(player.yaw),cos=Math.cos(player.yaw);
   const wish=new BABYLON.Vector3(-sin*iz+cos*ix,0,-cos*iz-sin*ix);
   if(wish.length()>1)wish.normalize();
-  const accel=player.grounded?14:3.5;
+  JET.thrusting=playing&&!!keys["Space"]&&cpJetCanUse(JET.owned,JET.fuel,player.grounded,player.pos.y,G.state);
+  if(JET.thrusting){player.vel.y=cpJetVy(player.vel.y,dt);JET.fuel=cpJetFuel(JET.fuel,dt,true,false,0);
+    JET.delay=CP_JET.regenDelay;JET.fxT-=dt;JET.sndT-=dt;
+    if(JET.fxT<=0){JET.fxT=.03;const rx=Math.cos(player.yaw),rz=-Math.sin(player.yaw);
+      [-1,1].forEach(sd=>{const fp=player.pos.add(new BABYLON.Vector3(rx*.38*sd,.55,rz*.38*sd));
+        burst(fp,[1,.55,.15],3,1.6,.34,.3,2.6);burst(fp,[.45,.8,1],2,1.2,.22,.2,2.2);});}
+    if(JET.sndT<=0){JET.sndT=.14;noiseBurst(.13,.05,420);}}
+  else{JET.delay=Math.max(0,JET.delay-dt);
+    if(JET.owned)JET.fuel=cpJetFuel(JET.fuel,dt,false,player.grounded,JET.delay);}
+  if(JET.owned){JET.hudT-=dt;if(JET.hudT<=0){JET.hudT=.15;updateHUD();}}
+  const accel=player.grounded?14:(JET.thrusting?CP_JET.airControl:3.5);
   player.vel.x+=(wish.x*baseSpeed-player.vel.x)*Math.min(1,dt*accel);
   player.vel.z+=(wish.z*baseSpeed-player.vel.z)*Math.min(1,dt*accel);
   if(sliding&&player.grounded){const ss=cpSlideSpeedAt(player.slideT)*Math.pow(1.08,up("speed"))*cpPactTotals(G.pacts).speed*syn().speed*metaTot().speed;
@@ -3728,7 +3756,9 @@ engine.runRenderLoop(()=>{const now=performance.now();const rawDt=(now-last)/100
   player.vel.y-=17*mut().gravity*dt;
   player.pos.x+=player.vel.x*dt;player.pos.z+=player.vel.z*dt;player.pos.y+=player.vel.y*dt;
   const gh=groundHeight(player.pos);
-  if(player.pos.y<=gh){player.pos.y=gh;player.vel.y=0;player.grounded=true;}
+  if(player.pos.y<=gh){if(!player.grounded&&player.vel.y<-8&&playing){
+      burst(player.pos.add(new BABYLON.Vector3(0,.22,0)),[.78,.7,.56],18,2.6,.65,.36,1);noiseBurst(.12,.07,300);}
+    player.pos.y=gh;player.vel.y=0;player.grounded=true;}
   collideXZ(player.pos,.48,player.pos.y);
   const hSpeed=Math.hypot(player.vel.x,player.vel.z);
   if(player.grounded&&hSpeed>.5){player.bob+=dt*hSpeed*1.55;
@@ -3744,7 +3774,7 @@ engine.runRenderLoop(()=>{const now=performance.now();const rawDt=(now-last)/100
     player.pos.y+player.eye+Math.sin(player.bob*2)*.028,
     player.pos.z-Math.sin(player.yaw)*player.lean);
   camera.rotation.set(player.pitch+(Math.random()-.5)*G.shake*.05*SET.shake,player.yaw+Math.PI+(Math.random()-.5)*G.shake*.05*SET.shake,
-    -(player.lean/CP_MOVE.leanMax)*CP_MOVE.leanRoll+(sliding?.16:0));
+    -(player.lean/CP_MOVE.leanMax)*CP_MOVE.leanRoll+(sliding?.16:0)+(JET.thrusting?Math.sin(G.time*31)*.012:0));
   const asp=engine.getAspectRatio(camera),baseFov=cpBaseFov(asp,SET.fov);
   const targetFov=player.ads?baseFov/CP_WEAPONS[G.weapon].zoom:baseFov+(sliding?.13:0);
   camera.fov+=(targetFov-camera.fov)*Math.min(1,dt*13);
