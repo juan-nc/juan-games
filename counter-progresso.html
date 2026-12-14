@@ -32,6 +32,7 @@ summary{cursor:pointer;font-weight:700;color:#fff}
 #streak{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);background:rgba(34,16,4,.7);border:1px solid rgba(255,140,40,.65);color:#ffd9ae;border-radius:999px;padding:4px 13px;font-size:clamp(11px,1.7vw,14px);font-weight:700;white-space:nowrap;max-width:78vw;overflow:hidden;text-overflow:ellipsis;display:none}
 #contract{position:absolute;top:46px;left:50%;transform:translateX(-50%);background:rgba(20,10,34,.66);border:1px solid rgba(199,125,255,.55);color:#ecd9ff;border-radius:999px;padding:4px 13px;font-size:clamp(11px,1.7vw,14px);font-weight:700;white-space:nowrap;max-width:78vw;overflow:hidden;text-overflow:ellipsis;display:none}
 #contract.done{border-color:#2ee66b;color:#baffd2}#contract.failed{border-color:#ff5040;color:#ffc4bc}
+#takechip{position:absolute;bottom:92px;left:50%;transform:translateX(-50%);background:rgba(30,4,26,.8);border:1px solid rgba(255,90,200,.85);color:#ffd7f2;border-radius:999px;padding:5px 15px;font-size:clamp(12px,2vw,16px);font-weight:900;white-space:nowrap;max-width:88vw;overflow:hidden;text-overflow:ellipsis;display:none;text-shadow:0 1px 3px #000}
 #pingchip{position:absolute;top:114px;left:50%;transform:translateX(-50%);background:rgba(40,4,4,.72);border:1px solid rgba(255,70,50,.8);color:#ffd9d2;border-radius:999px;padding:4px 13px;font-size:clamp(11px,1.7vw,14px);font-weight:800;white-space:nowrap;max-width:82vw;overflow:hidden;text-overflow:ellipsis;display:none}
 #mutator{position:absolute;top:80px;left:50%;transform:translateX(-50%);background:rgba(4,26,30,.68);border:1px solid rgba(45,225,210,.6);color:#c8fff8;border-radius:999px;padding:4px 13px;font-size:clamp(11px,1.7vw,14px);font-weight:700;white-space:nowrap;max-width:82vw;overflow:hidden;text-overflow:ellipsis;display:none}
 #feed{position:absolute;top:52px;right:12px;text-align:right;font-size:13px;font-weight:700;text-shadow:0 2px 6px #000;color:#ffe9a8}
@@ -105,6 +106,7 @@ summary{cursor:pointer;font-weight:700;color:#fff}
   <div id="contract"></div>
   <div id="mutator"></div>
   <div id="pingchip"></div>
+  <div id="takechip"></div>
   <div id="combo"></div>
   <div id="streak"></div>
   <div id="bossbar"><span id="bossname">👹 BOSS</span><div class="track"><div id="bossfill"></div></div></div>
@@ -189,7 +191,7 @@ summary{cursor:pointer;font-weight:700;color:#fff}
 <div class="overlay" id="start">
   <h1>🎯 Counter <span class="b">Progresso</span></h1>
   <div class="goal">🎯 Obiettivo: sopravvivi ai round — elimina i soldati nemici, compra armi tra un round e l'altro e scegli 1 upgrade su 3. Se cadi, la run finisce.</div>
-  <div class="controls">⌨️ WASD muoviti · mouse guarda · click spara · Shift corri · Spazio salta · C accovacciati · Shift+C scivolata 🛝 · Q/F sporgiti (lean) · B compra · R ricarica · G tieni premuto = anteprima traiettoria 🎯, rilascia = lancia · X cambia granata · V coltello (kill $1500!) · - Vulcano 🌋 (spin-up: tieni premuto il fuoco) · T schiera torretta 🗼 · H piazza claymore 🪤 · Z rampino 🪝 (mira un tetto/muro) · Alt scatto 💨 nella direzione in cui ti muovi · N visore termico 🔭 (nemici incandescenti, batteria limitata) · I o click centrale segnala 📍 (nemico/posizione, alleati lo puntano) · P/Esc pausa ⚙️ · jetpack 🚀 nel buy: salta e tieni Spazio per volare · zipline 🛝: pad luminoso alla base delle torri, poi E in cima · 🚗 auto guidabile: vicino a un'auto viva premi E per salire, WASD guida, Shift freno a mano, E per scendere<br>📱 Telefono in orizzontale: joystick, trascina per mirare, FUOCO per sparare.</div>
+  <div class="controls">⌨️ WASD muoviti · mouse guarda · click spara · Shift corri · Spazio salta · C accovacciati · Shift+C scivolata 🛝 · Q/F sporgiti (lean) · B compra · R ricarica · G tieni premuto = anteprima traiettoria 🎯, rilascia = lancia · X cambia granata · V coltello (kill $1500; da dietro o nemico quasi morto = ESECUZIONE 🥷) · - Vulcano 🌋 (spin-up: tieni premuto il fuoco) · T schiera torretta 🗼 · H piazza claymore 🪤 · Z rampino 🪝 (mira un tetto/muro) · Alt scatto 💨 nella direzione in cui ti muovi · N visore termico 🔭 (nemici incandescenti, batteria limitata) · I o click centrale segnala 📍 (nemico/posizione, alleati lo puntano) · P/Esc pausa ⚙️ · jetpack 🚀 nel buy: salta e tieni Spazio per volare · zipline 🛝: pad luminoso alla base delle torri, poi E in cima · 🚗 auto guidabile: vicino a un'auto viva premi E per salire, WASD guida, Shift freno a mano, E per scendere<br>📱 Telefono in orizzontale: joystick, trascina per mirare, FUOCO per sparare.</div>
   <div style="font-weight:800;margin-top:4px">⚔️ Difficoltà</div>
   <div id="diffgrid" style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:4px 0 2px"></div>
   <div id="diffdesc" style="font-size:13px;color:#cfe3ff;font-weight:700"></div>
@@ -208,6 +210,7 @@ summary{cursor:pointer;font-weight:700;color:#fff}
     <summary>📖 Come si gioca / enciclopedia</summary>
     <p><b>Round:</b> ogni round inizia con una fase buy (12 secondi, o premi B). Poi arrivano i soldati nemici: eliminali tutti per vincere il round, <b>oppure pianta la bomba</b> in un sito A/B (tieni premuto E, o 🧨 su touch, 3 secondi, +$300) e difendila 35 secondi: se esplode vinci (+$600), ma un nemico correrà a disinnescarla — uccidilo prima che finisca (6 secondi). Ogni 5 round c'è un <b>boss</b> gigante con barra vita: da vicino carica uno <b>SLAM</b> (cerchio rosso a terra: salta o allontanati!) e sotto il 35% di vita va in <b>enrage</b> — più veloce, raffiche più fitte e chiama 2 rusher. Nei round <b>10, 20, 30…</b> arriva invece <b>⚙️ IL MIETITORE</b>: niente slam, ma una <b>minigun</b> che carica per ~1s (senti il fischio salire: <b>copriti</b>) e poi spara una raffica lunghissima — le coperture lo fermano, muoverti e accovacciarti aiuta. Finita la raffica la minigun si <b>surriscalda</b> per ~2s: vapore e <b>+35% danni subiti</b>, è il momento di punirlo. È più lento e più corazzato del boss classico. Ogni 5 round cambia lo <b>stage</b>: giorno, tramonto, notte neon, tempesta.</p>
     <p><b>Economia CS:</b> parti con $800. Kill +$300, headshot $450, coltello (V, da vicino) $1500. Vittoria round +$1400, sconfitta (morte) fine run; se sopravvivi ma il tempo scade, bonus sconfitta crescente $900→$2100.</p>
+    <p><b>Esecuzioni 🥷:</b> avvicinati a un nemico <b>da dietro</b> (o accecato/congelato/stordito), oppure a uno con <b>vita sotto il 32%</b>: compare il prompt rosa in basso, premi <b>V</b> (o 🔪 su touch) e lo finisci in un colpo con animazione dedicata. Bonus +$500 stealth / +$250 finisher oltre ai $1500 del coltello, +12 vita e carica Focus. Boss e Falco sono immuni; il kamikaze eseguito NON esplode.</p>
     <p><b>Armi:</b> USP gratis, Desert Eagle $700, Nova a pompa $1050 (8 pallini, forte da vicino), MP5 $1200, P90 $2350 (50 colpi), AK-47 $2700, RPG-7 $3200 (🚀 razzo vero con scia: esplode ad area, occhio a non spararti addosso), Lanciafiamme $2400 (🔥 cono di fuoco 13m: chi prende fuoco brucia 3s e spara più piano; occhio, il kamikaze si accende e scoppia), AWP $4750 (tasto destro / ADS per il mirino), Kevlar+elmo $1000, granata HE $300, flashbang $200, smoke $300 (blocca la vista dei nemici), molotov $400 (zona di fuoco), decoy $200 (📻 spara a vuoto: i nemici lo attaccano al posto tuo, il boss non ci casca), crio $350 (❄️ congela i nemici sul posto e lascia ghiaccio che rallenta), vortice $600 (🌀 attira i nemici e poi collassa). Tasti 1-9 e 0 per cambiare arma (sul telefono bottone 🔀), V coltello (kill $1500), 🎯 <b>Anteprima traiettoria:</b> tieni premuto <b>G</b> (o il bottone granata sul telefono) e vedi l'arco puntinato e l'anello dove esploderà, colore per tipo di granata: miri con calma, rilasci e parte. X cambia granata. 🌋 <b>Vulcano:</b> minigun $3400 (tasto <b>-</b>), 200 colpi e riserva 400: tieni premuto il fuoco ~0,.9s per far girare le 6 canne, poi spara a ~14 colpi/s (danno 11) con dispersione che cresce — rilasciando mantieni lo spin ~0,.7s e ripremendo spari quasi subito. Mentre gira vai al 72% di velocità, niente sprint/slide, e dopo ~250 colpi continui si surriscalda e ventila (~2,2s). ⭐ <b>Maestria armi:</b> ogni arma (coltello incluso) sale di livello con le kill personali (5/15/30/60/110): +3% danni e -6% tempo di ricarica per livello, permanente tra le run; livello e progresso accanto al nome dell'arma in HUD.</p>
     <p><b>Roguelike:</b> a fine round scegli 1 upgrade su 3 (danno, velocità, vita, ricarica, vampirismo, <b>drone familiare</b> 🛸 che ti orbita sopra la testa e spara da solo ai nemici in vista, fino a 3) e <b>scudo energetico</b> 🔷 che assorbe i danni prima della vita e si ricarica dopo 4s senza colpi. Si impilano. <b>Sinergie 🔗:</b> coppie di upgrade sbloccano bonus extra (livello = il più basso dei due, max 3): 🌧️ Pioggia di piombo (danni+caricatori), 🔭 Cecchino nato (danni+critico), 🩸 Sanguisuga (vampirismo+vita), 🧱 Muro vivente (armatura+vita), 🌪️ Tempesta (velocità+ricarica), 🐝 Sciame (drone+caricatori). La carta del draft te le segnala in verde prima di scegliere. Alla morte guadagni Progresso Coins in base ai round superati.</p>
     <p><b>Siti A/B:</b> le zone segnate in arena sono i punti caldi: i nemici avanzano da lì e cercano coperture. I barili rossi esplodono.</p>
@@ -272,7 +275,7 @@ summary{cursor:pointer;font-weight:700;color:#fff}
     <p><b>Focus ⏳:</b> premi <b>O</b> (o il bottone ⏳) e il tempo rallenta: nemici, proiettili, granate, artiglieria e miccia della bomba vanno al <b>32% della velocità</b>, mentre tu ti muovi, spari e ricarichi normale (anzi, +8% velocità). La barra si consuma mentre è attivo e si ricarica piano da sola, ma soprattutto con le <b>uccisioni</b>: +14 a kill, +22 headshot, +20 coltello, +40 boss. Servono almeno <b>25 punti</b> per accenderlo; premi di nuovo O per spegnerlo e risparmiare carica. Compagno, torretta e droni restano a velocità piena: è il momento per riposizionarti, piantare o finire il boss.</p>
     <p><b>Lancia-granate M79 "Thumper" 💣:</b> nel buy costa <b>$2600</b> (tasto <b>=</b>, dopo il <b>-</b> della Vulcano, o cicla con 🔀): lancia una granata da 40mm con <b>gravità vera</b> — da lontano mira un po' sopra — che <b>rimbalza su terreno, muri, casse e auto (max 2 rimbalzi)</b> smorzando la spinta, poi <b>esplode</b>: a impatto diretto su un nemico, alla <b>miccia di 1,6 secondi</b> oppure al <b>terzo contatto</b>. Fa ~120 danni ad area a scalare su 6 metri, <b>autolesione ridotta</b> se sei troppo vicino, e innesca <b>barili, auto e coperture distruttibili</b> in catena; le kill contano come "boom" per contratti, killstreak e focus, e in PvP colpiscono via mpHit come l'RPG. Caricatore da <b>1</b>, ricarica <b>2,4s</b> con la canna che si apre e ruota; niente wallbang, niente silenziatore/laser/caricatore esteso (come RPG e balestra per lo zoom). Perfetto per gli angoli ciechi e gli scudati: fai rimbalzare la granata dietro la copertura… o dritta sui piedi del nemico.</p>
     <p><b>Marcatura tattica 📍:</b> premi <b>I</b>, il <b>click centrale</b> o 📍 su touch mirando un nemico: resta <b>marcato 6 secondi</b> con un rombo rosso visibile <b>attraverso i muri</b>, anello ai piedi, punto grosso sul radar e chip in HUD con tipo/distanza. <b>Compagno, torretta e droni alleati lo puntano per primo</b> se lo vedono. Se non miri nessun nemico segnali la <b>posizione</b> colpita dallo sguardo. In <b>multiplayer</b> il segnale arriva anche ai compagni di stanza (rombo azzurro col loro nome nel feed). Se il marcato muore, il segnale si spegne subito.</p>
-    <p><b>Motore:</b> Babylon.js, modelli e animazioni procedurali, ombre dinamiche. Versione 79 del remake.</p>
+    <p><b>Motore:</b> Babylon.js, modelli e animazioni procedurali, ombre dinamiche. Versione 80 del remake.</p>
   </details>
 </div>
 
@@ -1389,8 +1392,20 @@ function cpPingClean(o){if(!o||typeof o.x!=="number"||typeof o.z!=="number"||!is
   const cl=v=>Math.max(-60,Math.min(60,v));
   return{x:cl(o.x),y:Math.max(0,Math.min(30,typeof o.y==="number"&&isFinite(o.y)?o.y:0)),z:cl(o.z),
     name:cpNameClean(o.name),kind:typeof o.kind==="string"?o.kind.slice(0,24):"posizione"};}
+// ---------- Esecuzioni v80: stealth da dietro / finisher su nemico quasi morto ----------
+const CP_TAKEDOWN={range:2.7,behindDot:.45,lowFrac:.32,stealthBonus:500,finisherBonus:250,heal:12,focus:15,cooldown:1.1};
+function cpTakedownKind(hp,maxhp,kind,boss,dist,behind,disabled){
+  if(boss||kind==="falco"||(hp||0)<=0||(dist||99)>CP_TAKEDOWN.range)return "";
+  if((behind||0)>=CP_TAKEDOWN.behindDot||disabled)return "stealth";
+  if((hp||0)/Math.max(1,maxhp||1)<=CP_TAKEDOWN.lowFrac)return "finisher";
+  return "";}
+function cpTakedownBonus(kind){return kind==="stealth"?CP_TAKEDOWN.stealthBonus:kind==="finisher"?CP_TAKEDOWN.finisherBonus:0;}
+function cpTakedownHeal(kind){return kind?CP_TAKEDOWN.heal:0;}
+function cpTakedownDamage(hp){return Math.max(1,Math.ceil(hp||0))+999;}
+function cpTakedownPrompt(kind,label){if(!kind)return "";
+  return (kind==="stealth"?"🥷 ESECUZIONE STEALTH":"🩸 FINISHER")+(label?" · "+label:"")+" — V / 🔪";}
 /*ENDPURE*/
-if(typeof module!=="undefined"&&module.exports){module.exports={CP_WEAPONS,CP_UPGRADES,cpKillReward,cpRoundBonus,cpDamage,cpEnemyCount,cpEnemyHp,cpCoins,cpDraftPick,cpEnemyHitScale,cpDamageAngle,CP_ENEMY_TYPES,cpEnemyType,cpShieldDamage,CP_KNIFE,cpPellets,cpFalloff,cpKnifeDamage,CP_BOMB,CP_SITES,cpInSite,cpBombBeep,CP_BOSS,cpBossPhase,cpSlamDamage,CP_BOSS2,cpBossKind,cpBarrageDamage,cpBarrageHit,cpVentDamage,CP_DRONE,cpDroneCount,cpDroneDamage,cpDroneInterval,CP_ELITE,cpEliteAffix,cpEliteHp,cpEliteSpeed,cpEliteReward,cpVampHeal,cpExplosiveDamage,CP_CHEST,cpChestReward,CP_STAGES,cpStageForRound,CP_HOSTAGE,cpHostageRound,cpHostageState,CP_PERF,cpPerfScale,cpPerfNextTier,cpParticleCount,cpPerfStartTier,CP_MOVE,cpSlideCanStart,cpSlideSpeedAt,cpLeanTarget,CP_PACT,CP_PACTS,cpPactRound,cpPactOffer,cpPactTotals,CP_SYNERGIES,cpSynergyLevel,cpSynergyTotals,cpSynergyGain,CP_RECOIL,CP_PEN,CP_SURFACE,cpRecoilAt,cpBurstSpread,cpSurfaceOf,cpWallbangFactor,cpWallbangDamage,CP_TACTICS,cpEnemyMag,cpEnemyReload,cpRollCan,cpCrouchWant,CP_FX,cpFxForTier,CP_IMPACT,cpImpactKind,cpImpactFx,CP_WEATHER,cpWeatherForStage,cpWeatherRate,cpLightningDelay,cpStepVolume,CP_ENADE,cpEnemyNadeCan,cpEnemyNadeType,cpEnemyNadeCount,cpEnemyNadeDamage,cpEnemyNadeFlight,cpFlashStrength,CP_MEDIC,cpMedicHealRate,cpMedicPick,cpMedicCanHeal,CP_CONTRACTS,cpContractDef,cpContractPool,cpContractNeed,cpContractReward,cpContractPick,cpContractNew,cpContractApply,cpContractStreakBonus,cpContractText,CP_ROCKET,cpRocketDamage,cpRocketSelfDamage,cpWeaponOrder,cpNextWeapon,CP_FLAME,cpFlameDamage,cpFlameInCone,cpBurnDamage,CP_FALCO,cpFalcoCount,cpFalcoRadial,cpFalcoCrashDamage,cpFalcoCrashEnemyDamage,cpEnemyCenterY,CP_HOOK,cpHookCanFire,cpHookTargetOk,cpHookVelocity,cpHookArrived,cpHookRelease,CP_MUTATORS,CP_MUT_NEUTRAL,cpMutatorFull,cpMutatorForRound,cpMutatorText,cpMutatorHp,cpMutatorSpeed,cpMutatorReward,cpMutatorJump,CP_BOLT,cpBoltDamage,cpBoltBleed,cpBoltZone,cpBoltDrop,CP_SETTINGS,cpClampSetting,cpSettingsClean,cpLookDelta,cpBaseFov,cpCanPause,CP_JET,cpJetCanUse,cpJetFuel,cpJetVy,cpJetHud,CP_CRYO,cpCryoFreeze,cpCryoDamage,cpCryoSlowMul,CP_GHOST,cpGhostCount,cpGhostAlpha,cpGhostSpeedMul,cpGhostRadar,CP_ZIP,cpZipLen,cpZipPoint,cpZipSpeed,cpZipCanGrab,cpZipCanLift,cpZipDrop,cpZipEase,CP_MUSIC,cpMusicStepDur,cpMidiFreq,cpMusicIntensity,cpMusicNote,CP_DIFFS,cpDiffClean,cpDiffDef,cpDiffHpMul,cpDiffScale,CP_COMBO,cpComboNext,cpComboBonus,cpComboText,cpComboCounts,CP_SHIELD,cpShieldMax,cpShieldAbsorb,cpShieldRegen,CP_DASH,cpDashCanStart,cpDashSpeedAt,cpDashDir,cpDashHud,CP_THERM,cpThermCanToggle,cpThermBatt,cpThermGlow,cpThermHud,CP_ENG,cpEngCount,cpEngCanBuild,cpMineDamage,cpMineBlast,cpMineTriggers,CP_DEFIB,cpDefibReviveHp,cpDefibCan,cpDefibShock,CP_MEDKIT,cpMedkitCanUse,cpMedkitAmount,cpMedkitHud,cpMedkitSpeed,CP_REPULSE,cpRepulseHit,cpRepulseCan,cpRepulseHud,CP_CLOAK,cpCloakCan,cpCloakHidden,cpCloakSpeed,cpCloakHud,CP_PARRY,cpParryCan,cpParryMul,cpParrySpeed,cpParryHud,CP_FOCUS,cpFocusCan,cpFocusScale,cpFocusSpeed,cpFocusGain,cpFocusStep,cpFocusHud,CP_VORTEX,cpVortexPull,cpVortexDamageTick,cpVortexCollapseDamage,cpVortexSelfDamage,cpVortexFireMul,CP_MINIGUN,cpMinigunSpinStep,cpMinigunCanFire,cpMinigunRate,cpMinigunSpreadMul,cpMinigunHeatStep,cpMinigunMoveMul,cpMinigunCanSlide,cpMinigunCanSprint,cpMinigunWhirFreq,cpMinigunHud,CP_M79,CP_M79_CRITERIA,cpM79Bounce,cpM79Damage,cpM79SelfDamage,cpM79Fuse,cpM79CanBounce,cpM79ShouldHop,cpM79AfterBounce,cpM79BoundaryExplode,cpM79Blocked,CP_K9,cpK9Hp,cpK9MaxHp,cpK9BiteDamage,cpK9Price,cpK9PickTarget,cpK9CanBite,cpK9DrawsFire,cpK9Knockback,cpK9Stagger,cpK9BarkVolume,CP_CAR,cpCarStage,cpCarDamage,cpCarSelfDamage,cpCarBlastDamage,cpCarAlarmOn,CP_DRIVE,cpCarCanEnter,cpCarCanExit,cpCarForward,cpCarRight,cpCarSpeedKph,cpCarEngineFreq,cpCarRamDamage,cpCarCrashCarDamage,cpCarPassengerDamage,cpCarExplosionDriverDamage,cpCarHeadlightsOn,cpCarHud,cpCarRamAllowed,cpCarDriveStep,CP_FORT,cpFortCanDeploy,cpFortStage,cpFortDamage,cpFortShotDamage,cpFortBlastDamage,cpFortRepair,cpFortWallbangFactor,cpFortBlockedMelee,cpFortFx,cpFortHud,CP_PING,cpPingCan,cpPingScore,cpPingPick,cpPingExpired,cpPingPriority,cpPingText,cpPingClean}};
+if(typeof module!=="undefined"&&module.exports){module.exports={CP_WEAPONS,CP_UPGRADES,cpKillReward,cpRoundBonus,cpDamage,cpEnemyCount,cpEnemyHp,cpCoins,cpDraftPick,cpEnemyHitScale,cpDamageAngle,CP_ENEMY_TYPES,cpEnemyType,cpShieldDamage,CP_KNIFE,cpPellets,cpFalloff,cpKnifeDamage,CP_BOMB,CP_SITES,cpInSite,cpBombBeep,CP_BOSS,cpBossPhase,cpSlamDamage,CP_BOSS2,cpBossKind,cpBarrageDamage,cpBarrageHit,cpVentDamage,CP_DRONE,cpDroneCount,cpDroneDamage,cpDroneInterval,CP_ELITE,cpEliteAffix,cpEliteHp,cpEliteSpeed,cpEliteReward,cpVampHeal,cpExplosiveDamage,CP_CHEST,cpChestReward,CP_STAGES,cpStageForRound,CP_HOSTAGE,cpHostageRound,cpHostageState,CP_PERF,cpPerfScale,cpPerfNextTier,cpParticleCount,cpPerfStartTier,CP_MOVE,cpSlideCanStart,cpSlideSpeedAt,cpLeanTarget,CP_PACT,CP_PACTS,cpPactRound,cpPactOffer,cpPactTotals,CP_SYNERGIES,cpSynergyLevel,cpSynergyTotals,cpSynergyGain,CP_RECOIL,CP_PEN,CP_SURFACE,cpRecoilAt,cpBurstSpread,cpSurfaceOf,cpWallbangFactor,cpWallbangDamage,CP_TACTICS,cpEnemyMag,cpEnemyReload,cpRollCan,cpCrouchWant,CP_FX,cpFxForTier,CP_IMPACT,cpImpactKind,cpImpactFx,CP_WEATHER,cpWeatherForStage,cpWeatherRate,cpLightningDelay,cpStepVolume,CP_ENADE,cpEnemyNadeCan,cpEnemyNadeType,cpEnemyNadeCount,cpEnemyNadeDamage,cpEnemyNadeFlight,cpFlashStrength,CP_MEDIC,cpMedicHealRate,cpMedicPick,cpMedicCanHeal,CP_CONTRACTS,cpContractDef,cpContractPool,cpContractNeed,cpContractReward,cpContractPick,cpContractNew,cpContractApply,cpContractStreakBonus,cpContractText,CP_ROCKET,cpRocketDamage,cpRocketSelfDamage,cpWeaponOrder,cpNextWeapon,CP_FLAME,cpFlameDamage,cpFlameInCone,cpBurnDamage,CP_FALCO,cpFalcoCount,cpFalcoRadial,cpFalcoCrashDamage,cpFalcoCrashEnemyDamage,cpEnemyCenterY,CP_HOOK,cpHookCanFire,cpHookTargetOk,cpHookVelocity,cpHookArrived,cpHookRelease,CP_MUTATORS,CP_MUT_NEUTRAL,cpMutatorFull,cpMutatorForRound,cpMutatorText,cpMutatorHp,cpMutatorSpeed,cpMutatorReward,cpMutatorJump,CP_BOLT,cpBoltDamage,cpBoltBleed,cpBoltZone,cpBoltDrop,CP_SETTINGS,cpClampSetting,cpSettingsClean,cpLookDelta,cpBaseFov,cpCanPause,CP_JET,cpJetCanUse,cpJetFuel,cpJetVy,cpJetHud,CP_CRYO,cpCryoFreeze,cpCryoDamage,cpCryoSlowMul,CP_GHOST,cpGhostCount,cpGhostAlpha,cpGhostSpeedMul,cpGhostRadar,CP_ZIP,cpZipLen,cpZipPoint,cpZipSpeed,cpZipCanGrab,cpZipCanLift,cpZipDrop,cpZipEase,CP_MUSIC,cpMusicStepDur,cpMidiFreq,cpMusicIntensity,cpMusicNote,CP_DIFFS,cpDiffClean,cpDiffDef,cpDiffHpMul,cpDiffScale,CP_COMBO,cpComboNext,cpComboBonus,cpComboText,cpComboCounts,CP_SHIELD,cpShieldMax,cpShieldAbsorb,cpShieldRegen,CP_DASH,cpDashCanStart,cpDashSpeedAt,cpDashDir,cpDashHud,CP_THERM,cpThermCanToggle,cpThermBatt,cpThermGlow,cpThermHud,CP_ENG,cpEngCount,cpEngCanBuild,cpMineDamage,cpMineBlast,cpMineTriggers,CP_DEFIB,cpDefibReviveHp,cpDefibCan,cpDefibShock,CP_MEDKIT,cpMedkitCanUse,cpMedkitAmount,cpMedkitHud,cpMedkitSpeed,CP_REPULSE,cpRepulseHit,cpRepulseCan,cpRepulseHud,CP_CLOAK,cpCloakCan,cpCloakHidden,cpCloakSpeed,cpCloakHud,CP_PARRY,cpParryCan,cpParryMul,cpParrySpeed,cpParryHud,CP_FOCUS,cpFocusCan,cpFocusScale,cpFocusSpeed,cpFocusGain,cpFocusStep,cpFocusHud,CP_VORTEX,cpVortexPull,cpVortexDamageTick,cpVortexCollapseDamage,cpVortexSelfDamage,cpVortexFireMul,CP_MINIGUN,cpMinigunSpinStep,cpMinigunCanFire,cpMinigunRate,cpMinigunSpreadMul,cpMinigunHeatStep,cpMinigunMoveMul,cpMinigunCanSlide,cpMinigunCanSprint,cpMinigunWhirFreq,cpMinigunHud,CP_M79,CP_M79_CRITERIA,cpM79Bounce,cpM79Damage,cpM79SelfDamage,cpM79Fuse,cpM79CanBounce,cpM79ShouldHop,cpM79AfterBounce,cpM79BoundaryExplode,cpM79Blocked,CP_K9,cpK9Hp,cpK9MaxHp,cpK9BiteDamage,cpK9Price,cpK9PickTarget,cpK9CanBite,cpK9DrawsFire,cpK9Knockback,cpK9Stagger,cpK9BarkVolume,CP_CAR,cpCarStage,cpCarDamage,cpCarSelfDamage,cpCarBlastDamage,cpCarAlarmOn,CP_DRIVE,cpCarCanEnter,cpCarCanExit,cpCarForward,cpCarRight,cpCarSpeedKph,cpCarEngineFreq,cpCarRamDamage,cpCarCrashCarDamage,cpCarPassengerDamage,cpCarExplosionDriverDamage,cpCarHeadlightsOn,cpCarHud,cpCarRamAllowed,cpCarDriveStep,CP_FORT,cpFortCanDeploy,cpFortStage,cpFortDamage,cpFortShotDamage,cpFortBlastDamage,cpFortRepair,cpFortWallbangFactor,cpFortBlockedMelee,cpFortFx,cpFortHud,CP_PING,cpPingCan,cpPingScore,cpPingPick,cpPingExpired,cpPingPriority,cpPingText,cpPingClean,CP_TAKEDOWN,cpTakedownKind,cpTakedownBonus,cpTakedownHeal,cpTakedownDamage,cpTakedownPrompt}};
 </script>
 <script>
 "use strict";
@@ -1851,7 +1866,14 @@ function animateSoldier(sol,dt,speed,aiming){
     sol.legL.hip.rotation.x=r.legL*e-fl*.6;sol.legR.hip.rotation.x=r.legR*e+fl*.6;
     sol.legL.knee.rotation.x=r.kneeL*e+Math.abs(fl)*.7;
     sol.legR.knee.rotation.x=r.kneeR*e+Math.abs(fl)*.5;
-    sol.gun.rotation.x=1.2*e+fl*.9;return;}
+    sol.gun.rotation.x=1.2*e+fl*.9;
+    if(a.execute>0){a.execute=Math.max(0,a.execute-dt*1.7);const xp=Math.sin(Math.min(1,1-a.execute)*Math.PI);
+      sol.torso.rotation.x-=.55*xp;sol.headG.rotation.x-=.8*xp;sol.headG.rotation.z+=.5*xp;
+      sol.armL.sh.rotation.x=-2.8*xp;sol.armR.sh.rotation.x=-2.5*xp;
+      sol.armL.el.rotation.x=-.3*xp;sol.armR.el.rotation.x=-.5*xp;
+      sol.legL.knee.rotation.x+=1.3*xp;sol.legR.knee.rotation.x+=1.1*xp;
+      sol.hips.position.y-=.34*xp;}
+    return;}
   const moving=speed>.3;
   if(moving)a.phase+=dt*(4.5+speed*1.15);
   const sw=moving?Math.sin(a.phase)*Math.min(.85,.35+speed*.09):0;
@@ -2227,6 +2249,26 @@ function updatePing(dt){PING.cd=Math.max(0,PING.cd-dt);
       MPING.marker.position.set(MPING.pos.x,2+Math.sin(G.time*6)*.16,MPING.pos.z);
       MPING.marker.rotation.y-=dt*4.2;
       MPING.ring.position.set(MPING.pos.x,.14,MPING.pos.z);}}}
+// ---------- Esecuzioni v80 (runtime) ----------
+const TAKE={target:null,kind:"",used:0};
+function takedownCandidate(){if(PAUSED||(G.state!=="fight"&&G.state!=="buy")||G.hp<=0||(typeof DRIVE!=="undefined"&&DRIVE.on))return null;
+  let best=null,bestD=CP_TAKEDOWN.range;
+  G.enemies.forEach(e=>{if(e.hp<=0)return;
+    const dx=e.sol.root.position.x-player.pos.x,dz=e.sol.root.position.z-player.pos.z;
+    const d=Math.hypot(dx,dz);if(d>bestD||d<=0)return;
+    const fx=Math.sin(e.sol.root.rotation.y),fz=Math.cos(e.sol.root.rotation.y);
+    const behind=-((player.pos.x-e.sol.root.position.x)*fx+(player.pos.z-e.sol.root.position.z)*fz)/d;
+    const disabled=(e.blindT||0)>0||(e.freezeT||0)>0||(e.shockT||0)>0;
+    const kind=cpTakedownKind(e.hp,e.maxhp,e.kind,!!e.boss,d,behind,disabled);
+    if(kind){best={e:e,kind:kind,dist:d};bestD=d;}});
+  return best;}
+function updateTakedown(dt){const chip=$("takechip");const c=takedownCandidate();
+  TAKE.target=c?c.e:null;TAKE.kind=c?c.kind:"";
+  if(c){const def=CP_ENEMY_TYPES[c.e.kind||"grunt"]||CP_ENEMY_TYPES.grunt;
+    chip.textContent=cpTakedownPrompt(c.kind,def.ico+" "+def.name);
+    chip.style.display="block";
+    const b=$("btnKnife");if(b)b.style.background="rgba(190,30,140,.75)";}
+  else{chip.style.display="none";const b=$("btnKnife");if(b)b.style.background="";}}
 function fireRepulse(){if(!cpRepulseCan(REPULSE.cd,G.state,G.hp)){
     if(REPULSE.cd>0&&(G.state==="fight"||G.state==="buy"))beep(220,.08,"square",.07);return;}
   REPULSE.cd=CP_REPULSE.cooldown;REPULSE.used++;REPULSE.hudSec=-1;
@@ -2837,7 +2879,7 @@ function damageEnemy(e,dmg,zone,point,quiet,source){if(e.hp<=0)return;
     const reward=cpDiffScale(cpMutatorReward(cpEliteReward(baseReward,zone,e.affix),MUT.cur),DIFF,"reward");G.money+=reward;
     if(mut().healKill&&cpStreakCounts(source))G.hp=Math.min(G.maxhp,G.hp+mut().healKill);
     const eliteTxt=e.affix?"ELITE "+e.affix+" eliminato ":"";
-    feed((source==="k9"?"🐕 K9 morde ":e.kind==="kamikaze"&&zone==="head"?"💣 Kamikaze disinnescato! ":zone==="knife"?"🔪 COLTELLATA ":zone==="head"?"🎯 HEADSHOT ":T.ico+" "+T.name+" eliminato ")+eliteTxt+"+$"+reward+comboKill(source));SFX.kill();
+    feed((e.executed?(e.executed==="stealth"?"🥷 ESECUZIONE STEALTH ":"🩸 FINISHER "):source==="k9"?"🐕 K9 morde ":e.kind==="kamikaze"&&zone==="head"?"💣 Kamikaze disinnescato! ":zone==="knife"?"🔪 COLTELLATA ":zone==="head"?"🎯 HEADSHOT ":T.ico+" "+T.name+" eliminato ")+eliteTxt+"+$"+reward+comboKill(source));SFX.kill();
     contractEvent({type:"kill",zone:zone,kind:e.kind,affix:e.affix,boss:!!e.boss,dist:BABYLON.Vector3.Distance(player.pos,e.sol.root.position),slide:player.slideT>0,t:G.time,source:source||"player"});
     streakKill(source);focusKill(zone,!!e.boss,source);if(!source||source==="player")masteryKill(zone==="knife"?"knife":G.weapon);maybeDrop(e);
     if(up("vamp"))G.hp=Math.min(G.maxhp,G.hp+3*up("vamp")+syn().vampHeal);
@@ -2851,7 +2893,7 @@ function damageEnemy(e,dmg,zone,point,quiet,source){if(e.hp<=0)return;
         burst(p.add(new BABYLON.Vector3(0,1,0)),[1,.5,.15],50,6.5,.7,.45,-2);
         const pd=BABYLON.Vector3.Distance(player.pos,e.sol.root.position);
         const dmg=cpExplosiveDamage(pd);if(dmg>0)hurtPlayer(dmg,e.sol.root.position);}},CP_ELITE.explosiveDelay*1000);}
-    if(e.kind==="kamikaze"&&!e.kamiDone){
+    if(e.kind==="kamikaze"&&!e.kamiDone&&!e.executed){
       if(cpKamiDeathBoom(zone,Math.random())){feed("💣 Il kamikaze sta per esplodere!");beep(1560,.14,"square",.18,-700);
         e.sol.anim.kamiFuse=1;
         setTimeout(()=>{if(!e.sol.root.isDisposed())explodeKamikaze(e);},380);}
@@ -4104,6 +4146,18 @@ function knifeAttack(){if(PAUSED||(G.state!=="fight"&&G.state!=="buy")||(typeof 
   const now=performance.now()/1000;if(now-lastKnife<CP_KNIFE.cooldown||player.switchT>0)return;
   lastKnife=now;knifeT=1;SFX.knife();
   const fx=-Math.sin(player.yaw),fz=-Math.cos(player.yaw);
+  const take=takedownCandidate();
+  if(take){const e=take.e,dx=e.sol.root.position.x-player.pos.x,dz=e.sol.root.position.z-player.pos.z;
+    if((dx*fx+dz*fz)/(Math.hypot(dx,dz)||1)>.15){SFX.knifeHit();TAKE.used++;
+      e.executed=take.kind;e.sol.anim.execute=1;lastKnife=now+CP_TAKEDOWN.cooldown-CP_KNIFE.cooldown;
+      G.shake=Math.min(.7,G.shake+.28);beep(140,.35,"sawtooth",.2,-90);noiseBurst(.18,.2,900);
+      burst(e.sol.root.position.add(new BABYLON.Vector3(0,1.45,0)),[.85,.12,.3],30,3.6,.65,.2);
+      damageEnemy(e,cpTakedownDamage(e.hp),"knife",e.sol.root.position.add(new BABYLON.Vector3(0,1.45,0)));
+      const bonus=cpTakedownBonus(take.kind);G.money+=bonus;
+      G.hp=Math.min(G.maxhp,G.hp+cpTakedownHeal(take.kind));
+      if(typeof FOCUS!=="undefined")FOCUS.charge=Math.min(CP_FOCUS.max,FOCUS.charge+CP_TAKEDOWN.focus);
+      feed("🥷 Bonus esecuzione +$"+bonus+" · +"+cpTakedownHeal(take.kind)+" vita · Focus +"+CP_TAKEDOWN.focus);
+      updateHUD();return;}}
   let best=null,bestD=CP_KNIFE.range;
   G.enemies.forEach(e=>{if(e.hp<=0||e.kind==="falco")return; // il falco vola: niente coltello
     const dx=e.sol.root.position.x-player.pos.x,dz=e.sol.root.position.z-player.pos.z;
@@ -6055,7 +6109,7 @@ engine.runRenderLoop(()=>{const now=performance.now();const rawDt=(now-last)/100
     if(p.m.position.y<.12){p.m.position.y=.12;p.vel.y*=-.42;p.vel.x*=.7;p.vel.z*=.7;}
     if(p.t<=0||(p.type==="molotov"&&p.m.position.y<=.16&&p.vel.y<0)){detonate(p);projectiles.splice(i,1);}}
   updateBurning(wdt);updateBleeding(wdt);
-  lerpStage(dt);updateWeather(dt);updateMusic();updateZones(wdt);updateBomb(wdt);updateDrones(dt);updateChest(dt);updateHostage(dt);updatePact(dt);updateShrine(dt);updateAirdrop(dt);updatePortals(dt);updateAlly(dt);updateK9(dt);updateTurret(dt);updateClaymores(dt);updateStreak(dt);updateDestruct(dt);updateCars(dt);updateFortifications(wdt);updatePing(dt);
+  lerpStage(dt);updateWeather(dt);updateMusic();updateZones(wdt);updateBomb(wdt);updateDrones(dt);updateChest(dt);updateHostage(dt);updatePact(dt);updateShrine(dt);updateAirdrop(dt);updatePortals(dt);updateAlly(dt);updateK9(dt);updateTurret(dt);updateClaymores(dt);updateStreak(dt);updateDestruct(dt);updateCars(dt);updateFortifications(wdt);updatePing(dt);updateTakedown(dt);
   updateFx(dt);updateLaser();updateNadePreview();updateHook(dt);updateDrops(dt);updateZip(dt);updateArty(wdt);updateTox(wdt);updateDrive(wdt);
   for(let i=tracers.length-1;i>=0;i--){tracers[i].t-=wdt;
     if(tracers[i].t<=0){tracers[i].m.dispose();tracers.splice(i,1);}}
