@@ -54,7 +54,7 @@ summary{cursor:pointer;font-weight:700;color:#fff}
 .tbtn{position:absolute;width:62px;height:62px;border-radius:50%;background:rgba(10,16,28,.55);border:1px solid rgba(255,255,255,.45);color:#fff;font-weight:900;font-size:13px;pointer-events:auto;touch-action:none}
 .tbtn:active{background:rgba(255,210,63,.55)}
 #btnFire{right:24px;bottom:88px;width:86px;height:86px;font-size:16px;background:rgba(180,40,30,.55)}
-#btnJump{right:124px;bottom:70px}#btnSlide{right:196px;bottom:192px;width:56px;height:56px;font-size:22px}#btnLeanL{left:16px;bottom:216px;width:52px;height:52px;font-size:18px}#btnLeanR{left:78px;bottom:216px;width:52px;height:52px;font-size:18px}#btnPlant{right:196px;bottom:64px;background:rgba(180,120,20,.55)}#btnKnife{right:196px;bottom:128px}#btnReload{right:36px;bottom:190px}#btnUse{right:118px;bottom:150px}#btnBuy{right:16px;top:110px;width:54px;height:54px}#btnTurret{right:118px;bottom:222px;width:56px;height:56px;font-size:22px}#btnStreak{right:196px;bottom:256px;width:56px;height:56px;font-size:22px;background:rgba(160,70,10,.55)}
+#btnJump{right:124px;bottom:70px}#btnSlide{right:196px;bottom:192px;width:56px;height:56px;font-size:22px}#btnLeanL{left:16px;bottom:216px;width:52px;height:52px;font-size:18px}#btnLeanR{left:78px;bottom:216px;width:52px;height:52px;font-size:18px}#btnPlant{right:196px;bottom:64px;background:rgba(180,120,20,.55)}#btnKnife{right:196px;bottom:128px}#btnReload{right:36px;bottom:190px}#btnUse{right:118px;bottom:150px}#btnBuy{right:16px;top:110px;width:54px;height:54px}#btnSwap{right:82px;top:110px;width:54px;height:54px;font-size:22px}#btnTurret{right:118px;bottom:222px;width:56px;height:56px;font-size:22px}#btnStreak{right:196px;bottom:256px;width:56px;height:56px;font-size:22px;background:rgba(160,70,10,.55)}
 .metagrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;max-width:760px;width:100%;margin:8px 0 2px}
 .metabtn{background:rgba(26,39,66,.9);border:1px solid #a8842c;border-radius:12px;color:#fff;padding:9px 10px;font-size:13px;font-weight:700;cursor:pointer;text-align:left;line-height:1.35}
 .metabtn small{display:block;color:#cfe3ff;font-weight:400}
@@ -89,6 +89,7 @@ summary{cursor:pointer;font-weight:700;color:#fff}
 <div id="touch">
   <div id="joy"><div id="joynub"></div></div>
   <button class="tbtn" id="btnFire">FUOCO</button>
+  <button class="tbtn" id="btnSwap">🔀</button>
   <button class="tbtn" id="btnJump">⬆</button>
   <button class="tbtn" id="btnReload">R</button>
   <button class="tbtn" id="btnUse">💣</button>
@@ -137,7 +138,7 @@ summary{cursor:pointer;font-weight:700;color:#fff}
     <summary>📖 Come si gioca / enciclopedia</summary>
     <p><b>Round:</b> ogni round inizia con una fase buy (12 secondi, o premi B). Poi arrivano i soldati nemici: eliminali tutti per vincere il round, <b>oppure pianta la bomba</b> in un sito A/B (tieni premuto E, o 🧨 su touch, 3 secondi, +$300) e difendila 35 secondi: se esplode vinci (+$600), ma un nemico correrà a disinnescarla — uccidilo prima che finisca (6 secondi). Ogni 5 round c'è un <b>boss</b> gigante con barra vita: da vicino carica uno <b>SLAM</b> (cerchio rosso a terra: salta o allontanati!) e sotto il 35% di vita va in <b>enrage</b> — più veloce, raffiche più fitte e chiama 2 rusher. Ogni 5 round cambia lo <b>stage</b>: giorno, tramonto, notte neon, tempesta.</p>
     <p><b>Economia CS:</b> parti con $800. Kill +$300, headshot $450, coltello (V, da vicino) $1500. Vittoria round +$1400, sconfitta (morte) fine run; se sopravvivi ma il tempo scade, bonus sconfitta crescente $900→$2100.</p>
-    <p><b>Armi:</b> USP gratis, Desert Eagle $700, Nova a pompa $1050 (8 pallini, forte da vicino), MP5 $1200, P90 $2350 (50 colpi), AK-47 $2700, AWP $4750 (tasto destro / ADS per il mirino), Kevlar+elmo $1000, granata HE $300, flashbang $200, smoke $300 (blocca la vista dei nemici), molotov $400 (zona di fuoco), decoy $200 (📻 spara a vuoto: i nemici lo attaccano al posto tuo, il boss non ci casca). Tasti 1-7 per cambiare arma, V coltello (kill $1500), G lancia la granata selezionata, X la cambia.</p>
+    <p><b>Armi:</b> USP gratis, Desert Eagle $700, Nova a pompa $1050 (8 pallini, forte da vicino), MP5 $1200, P90 $2350 (50 colpi), AK-47 $2700, RPG-7 $3200 (🚀 razzo vero con scia: esplode ad area, occhio a non spararti addosso), AWP $4750 (tasto destro / ADS per il mirino), Kevlar+elmo $1000, granata HE $300, flashbang $200, smoke $300 (blocca la vista dei nemici), molotov $400 (zona di fuoco), decoy $200 (📻 spara a vuoto: i nemici lo attaccano al posto tuo, il boss non ci casca). Tasti 1-8 per cambiare arma (sul telefono bottone 🔀), V coltello (kill $1500), G lancia la granata selezionata, X la cambia.</p>
     <p><b>Roguelike:</b> a fine round scegli 1 upgrade su 3 (danno, velocità, vita, ricarica, vampirismo, <b>drone familiare</b> 🛸 che ti orbita sopra la testa e spara da solo ai nemici in vista, fino a 3). Si impilano. <b>Sinergie 🔗:</b> coppie di upgrade sbloccano bonus extra (livello = il più basso dei due, max 3): 🌧️ Pioggia di piombo (danni+caricatori), 🔭 Cecchino nato (danni+critico), 🩸 Sanguisuga (vampirismo+vita), 🧱 Muro vivente (armatura+vita), 🌪️ Tempesta (velocità+ricarica), 🐝 Sciame (drone+caricatori). La carta del draft te le segnala in verde prima di scegliere. Alla morte guadagni Progresso Coins in base ai round superati.</p>
     <p><b>Siti A/B:</b> le zone segnate in arena sono i punti caldi: i nemici avanzano da lì e cercano coperture. I barili rossi esplodono.</p>
     <p><b>Multiplayer:</b> scrivi nome e stanza (o apri il link invito di un amico): vi vedete come soldati animati con nome sopra la testa, puntini azzurri sul radar, e potete spararvi (PvP). I bot e i round restano personali: ognuno combatte la sua run nella stessa arena.</p>
@@ -161,7 +162,7 @@ summary{cursor:pointer;font-weight:700;color:#fff}
     <p><b>Contratti 📜:</b> ogni round hai <b>1 contratto secondario</b> (chip viola sotto l'obiettivo, annunciato anche nel buy): headshot, kill di coltello, doppietta lampo, kill da lontano o in scivolata, esplosioni, piantare la bomba, cacciare elite/medico/scudato, salvare l'ostaggio o vincere <b>senza subire danni</b>. Il pool si adatta al round (niente contratti impossibili). Completarlo paga <b>subito</b> in soldi; completarne <b>di fila</b> dà un bonus streak crescente. È opzionale: ignorarlo non penalizza, ma è il modo più veloce per finanziare l'AWP.</p>
     <p><b>Killstreak 🔥:</b> le kill personali di fila nello stesso round (armi, coltello, granate, barili — non quelle di compagno/torretta/droni) accendono la serie in basso: a <b>3</b> sblocchi l'<b>UAV 📡</b> (12s: rombi rossi sopra i nemici, visibili anche attraverso i muri), a <b>5</b> il <b>Bombardamento 💥</b> (3 colpi d'artiglieria sul gruppo nemico più fitto, cerchi rossi di preavviso — allontanati anche tu), a <b>7</b> l'<b>Elicottero 🚁</b> (16s: gira sopra l'arena e mitraglia i nemici in vista). Premi <b>Y</b> (o 🔥 su touch) per usare la ricompensa pronta; quelle non usate restano per il round dopo, la serie si azzera a ogni round.</p>
     <p><b>Negozio permanente 🏪:</b> le <b>Progresso Coins</b> guadagnate morendo ora si <b>spendono</b> nel menu (e a fine run) in 6 potenziamenti <b>permanenti</b>, 5 livelli ciascuno, salvati sul telefono: <b>❤️ Cuore</b> +10 vita massima, <b>👛 Portafoglio</b> +$150 a inizio run, <b>🛡️ Corazza</b> +25 armatura iniziale, <b>🥾 Stivali</b> +3% velocità, <b>🎯 Mira</b> +4% danni, <b>🍀 Fortuna</b> +15% Coins a fine run. Ogni livello costa più del precedente: muori, investi, riparti più forte.</p>
-    <p><b>Motore:</b> Babylon.js, modelli e animazioni procedurali, ombre dinamiche. Versione 32 del remake.</p>
+    <p><b>Motore:</b> Babylon.js, modelli e animazioni procedurali, ombre dinamiche. Versione 33 del remake.</p>
   </details>
 </div>
 
@@ -185,8 +186,18 @@ const CP_WEAPONS={
   awp:{name:"AWP",price:4750,dmg:110,rpm:42,mag:5,reload:3.2,auto:false,spread:.0015,kick:.05,range:220,zoom:3.2},
   deagle:{name:"Desert Eagle",price:700,dmg:53,rpm:267,mag:7,reload:2.2,auto:false,spread:.008,kick:.028,range:100,zoom:1.35},
   nova:{name:"Nova",price:1050,dmg:13,rpm:68,mag:8,reload:3.0,auto:false,spread:.055,kick:.045,range:45,zoom:1.15,pellets:8},
-  p90:{name:"P90",price:2350,dmg:19,rpm:857,mag:50,reload:2.6,auto:true,spread:.032,kick:.006,range:65,zoom:1.15}
+  p90:{name:"P90",price:2350,dmg:19,rpm:857,mag:50,reload:2.6,auto:true,spread:.032,kick:.006,range:65,zoom:1.15},
+  rpg:{name:"RPG-7",price:3200,dmg:165,rpm:30,mag:1,reload:2.8,auto:false,spread:.004,kick:.06,range:170,zoom:1.2,rocket:true}
 };
+// ---------- RPG-7 v33: razzo vero, esplosione ad area ----------
+const CP_ROCKET={speed:34,radius:7.5,dmg:165,selfDmg:70,life:5,hitDist:1.15};
+function cpRocketDamage(dist,mult){if(dist>=CP_ROCKET.radius)return 0;
+  return Math.round(CP_ROCKET.dmg*(1-dist/CP_ROCKET.radius)*(mult||1));}
+function cpRocketSelfDamage(dist){if(dist>=CP_ROCKET.radius)return 0;
+  return Math.round(CP_ROCKET.selfDmg*(1-dist/CP_ROCKET.radius));}
+function cpWeaponOrder(){return ["usp","deagle","mp5","nova","p90","ak","awp","rpg"];}
+function cpNextWeapon(owned,cur){const o=cpWeaponOrder().filter(w=>owned&&owned[w]);
+  if(!o.length)return cur;const i=o.indexOf(cur);return o[(i+1)%o.length];}
 const CP_KNIFE={dmg:55,range:2.4,cooldown:.55,reward:1500};
 function cpPellets(w){return (CP_WEAPONS[w]&&CP_WEAPONS[w].pellets)||1;}
 function cpFalloff(w,dist){if(w==="nova"){if(dist<=8)return 1;if(dist>=30)return .3;return 1-.7*(dist-8)/22;}
@@ -400,8 +411,9 @@ const CP_RECOIL={
   awp:[[0,1.6]],
   deagle:[[0,1.1],[.2,1],[-.2,1],[.25,.95],[-.25,.95]],
   nova:[[0,1.4]],
+  rpg:[[0,1.8]],
   p90:[[0,.3],[.15,.4],[-.2,.45],[.3,.45],[-.35,.5],[.4,.5],[-.45,.45],[.45,.45],[-.4,.4],[.35,.4],[-.3,.35],[.25,.35]]};
-const CP_PEN={usp:.25,mp5:.35,p90:.35,nova:.4,deagle:.65,ak:.75,awp:1};
+const CP_PEN={usp:.25,mp5:.35,p90:.35,nova:.4,deagle:.65,ak:.75,awp:1,rpg:0};
 const CP_SURFACE={legno:{factor:.75,depth:3.4},muro:{factor:.5,depth:2.1},edificio:{factor:.16,depth:1.2}};
 function cpRecoilAt(w,shot){const pat=CP_RECOIL[w]||CP_RECOIL.usp;const k=(CP_WEAPONS[w]||CP_WEAPONS.usp).kick;
   const v=pat[Math.max(0,Math.min(pat.length-1,shot|0))];return{x:v[0]*k,y:v[1]*k};}
@@ -595,7 +607,7 @@ function cpMetaTotals(levels){return {
   coins:1+.15*cpMetaLevel(levels,"fortuna")};}
 function cpMetaCoinsEarned(base,levels){return Math.round((base||0)*cpMetaTotals(levels).coins);}
 /*ENDPURE*/
-if(typeof module!=="undefined"&&module.exports){module.exports={CP_WEAPONS,CP_UPGRADES,cpKillReward,cpRoundBonus,cpDamage,cpEnemyCount,cpEnemyHp,cpCoins,cpDraftPick,cpEnemyHitScale,cpDamageAngle,CP_ENEMY_TYPES,cpEnemyType,cpShieldDamage,CP_KNIFE,cpPellets,cpFalloff,cpKnifeDamage,CP_BOMB,CP_SITES,cpInSite,cpBombBeep,CP_BOSS,cpBossPhase,cpSlamDamage,CP_DRONE,cpDroneCount,cpDroneDamage,cpDroneInterval,CP_ELITE,cpEliteAffix,cpEliteHp,cpEliteSpeed,cpEliteReward,cpVampHeal,cpExplosiveDamage,CP_CHEST,cpChestReward,CP_STAGES,cpStageForRound,CP_HOSTAGE,cpHostageRound,cpHostageState,CP_PERF,cpPerfScale,cpPerfNextTier,cpParticleCount,cpPerfStartTier,CP_MOVE,cpSlideCanStart,cpSlideSpeedAt,cpLeanTarget,CP_PACT,CP_PACTS,cpPactRound,cpPactOffer,cpPactTotals,CP_SYNERGIES,cpSynergyLevel,cpSynergyTotals,cpSynergyGain,CP_RECOIL,CP_PEN,CP_SURFACE,cpRecoilAt,cpBurstSpread,cpSurfaceOf,cpWallbangFactor,cpWallbangDamage,CP_TACTICS,cpEnemyMag,cpEnemyReload,cpRollCan,cpCrouchWant,CP_FX,cpFxForTier,CP_IMPACT,cpImpactKind,cpImpactFx,CP_WEATHER,cpWeatherForStage,cpWeatherRate,cpLightningDelay,cpStepVolume,CP_ENADE,cpEnemyNadeCan,cpEnemyNadeType,cpEnemyNadeCount,cpEnemyNadeDamage,cpEnemyNadeFlight,cpFlashStrength,CP_MEDIC,cpMedicHealRate,cpMedicPick,cpMedicCanHeal,CP_CONTRACTS,cpContractDef,cpContractPool,cpContractNeed,cpContractReward,cpContractPick,cpContractNew,cpContractApply,cpContractStreakBonus,cpContractText};}
+if(typeof module!=="undefined"&&module.exports){module.exports={CP_WEAPONS,CP_UPGRADES,cpKillReward,cpRoundBonus,cpDamage,cpEnemyCount,cpEnemyHp,cpCoins,cpDraftPick,cpEnemyHitScale,cpDamageAngle,CP_ENEMY_TYPES,cpEnemyType,cpShieldDamage,CP_KNIFE,cpPellets,cpFalloff,cpKnifeDamage,CP_BOMB,CP_SITES,cpInSite,cpBombBeep,CP_BOSS,cpBossPhase,cpSlamDamage,CP_DRONE,cpDroneCount,cpDroneDamage,cpDroneInterval,CP_ELITE,cpEliteAffix,cpEliteHp,cpEliteSpeed,cpEliteReward,cpVampHeal,cpExplosiveDamage,CP_CHEST,cpChestReward,CP_STAGES,cpStageForRound,CP_HOSTAGE,cpHostageRound,cpHostageState,CP_PERF,cpPerfScale,cpPerfNextTier,cpParticleCount,cpPerfStartTier,CP_MOVE,cpSlideCanStart,cpSlideSpeedAt,cpLeanTarget,CP_PACT,CP_PACTS,cpPactRound,cpPactOffer,cpPactTotals,CP_SYNERGIES,cpSynergyLevel,cpSynergyTotals,cpSynergyGain,CP_RECOIL,CP_PEN,CP_SURFACE,cpRecoilAt,cpBurstSpread,cpSurfaceOf,cpWallbangFactor,cpWallbangDamage,CP_TACTICS,cpEnemyMag,cpEnemyReload,cpRollCan,cpCrouchWant,CP_FX,cpFxForTier,CP_IMPACT,cpImpactKind,cpImpactFx,CP_WEATHER,cpWeatherForStage,cpWeatherRate,cpLightningDelay,cpStepVolume,CP_ENADE,cpEnemyNadeCan,cpEnemyNadeType,cpEnemyNadeCount,cpEnemyNadeDamage,cpEnemyNadeFlight,cpFlashStrength,CP_MEDIC,cpMedicHealRate,cpMedicPick,cpMedicCanHeal,CP_CONTRACTS,cpContractDef,cpContractPool,cpContractNeed,cpContractReward,cpContractPick,cpContractNew,cpContractApply,cpContractStreakBonus,cpContractText,CP_ROCKET,cpRocketDamage,cpRocketSelfDamage,cpWeaponOrder,cpNextWeapon};}
 </script>
 <script>
 "use strict";
@@ -963,7 +975,7 @@ function noiseBurst(dur,vol,low){const ac=audio();if(!ac)return;const n=ac.sampl
   const src=ac.createBufferSource();src.buffer=buf;
   const f=ac.createBiquadFilter();f.type="lowpass";f.frequency.value=low||1800;
   const g=ac.createGain();g.gain.value=vol;src.connect(f).connect(g).connect(ac.destination);src.start();}
-const SFX={shoot(w,sil){const big=w==="awp"||w==="nova"||w==="deagle";if(sil){noiseBurst(.07,.10,900);beep(320,.05,"sine",.05,-140);return;}noiseBurst(big?.35:.13,big?.5:.3,big?700:2400);beep(big?90:160,.09,"triangle",.18,-80);},
+const SFX={shoot(w,sil){const big=w==="awp"||w==="nova"||w==="deagle"||w==="rpg";if(w==="rpg"&&!sil){noiseBurst(.5,.45,500);beep(140,.45,"sawtooth",.14,260);return;}if(sil){noiseBurst(.07,.10,900);beep(320,.05,"sine",.05,-140);return;}noiseBurst(big?.35:.13,big?.5:.3,big?700:2400);beep(big?90:160,.09,"triangle",.18,-80);},
   knife(){noiseBurst(.16,.16,4200);beep(900,.12,"sine",.05,-650);},
   knifeHit(){noiseBurst(.1,.25,900);beep(220,.12,"triangle",.2,-120);},
   eshoot(){noiseBurst(.1,.12,1500);},reload(){beep(500,.06,"square",.07);setTimeout(()=>beep(750,.06,"square",.07),180);},
@@ -1190,13 +1202,20 @@ const vm=new BABYLON.TransformNode("vm",scene);vm.parent=camera;vm.position.set(
 let vmParts=[],vmRecoil=0,vmReload=0;
 function buildViewmodel(w){vmParts.forEach(m=>m.dispose());vmParts=[];
   const dark=mat("vmDark",.1,.1,.12),wood=mat("vmWood",.45,.28,.15),tan=mat("vmTan",.55,.48,.34);
-  const bodyMat=w==="ak"?wood:(w==="awp"||w==="nova"?tan:(w==="deagle"?mat("vmChrome",.75,.78,.82):dark));
-  const L=w==="awp"?.95:(w==="ak"?.78:(w==="nova"?.72:(w==="mp5"||w==="p90"?.6:.42)));
+  const bodyMat=w==="ak"?wood:(w==="awp"||w==="nova"?tan:(w==="deagle"?mat("vmChrome",.75,.78,.82):(w==="rpg"?mat("vmOlive",.32,.38,.2):dark)));
+  const L=w==="rpg"?1.05:(w==="awp"?.95:(w==="ak"?.78:(w==="nova"?.72:(w==="mp5"||w==="p90"?.6:.42))));
   function vp(ww,hh,dd,x,y,z,m){const p=BABYLON.MeshBuilder.CreateBox("vm",{width:ww,height:hh,depth:dd},scene);
     p.parent=vm;p.position.set(x,y,z);p.material=m;p.isPickable=false;p.renderingGroupId=2;vmParts.push(p);return p;}
   vp(.055,.11,L,0,0,L/2-.1,bodyMat);
   vp(.04,.04,.34,0,.025,L+.02,dark);
-  if(w!=="usp"&&w!=="deagle")vp(.05,.17,.08,0,-.13,.12,dark);
+  if(w!=="usp"&&w!=="deagle"&&w!=="rpg")vp(.05,.17,.08,0,-.13,.12,dark);
+  if(w==="rpg"){const tube=BABYLON.MeshBuilder.CreateCylinder("rpgTube",{height:1.15,diameter:.13,tessellation:12},scene);
+    tube.parent=vm;tube.rotation.x=Math.PI/2;tube.position.set(0,.02,.42);tube.material=bodyMat;tube.isPickable=false;tube.renderingGroupId=2;vmParts.push(tube);
+    const war=BABYLON.MeshBuilder.CreateCylinder("rpgWarhead",{height:.34,diameterTop:0,diameterBottom:.17,tessellation:12},scene);
+    war.parent=vm;war.rotation.x=Math.PI/2;war.position.set(0,.02,1.12);war.material=mat("vmWarhead",.45,.5,.28);war.isPickable=false;war.renderingGroupId=2;vmParts.push(war);
+    const noz=BABYLON.MeshBuilder.CreateCylinder("rpgNozzle",{height:.22,diameterTop:.2,diameterBottom:.1,tessellation:12},scene);
+    noz.parent=vm;noz.rotation.x=Math.PI/2;noz.position.set(0,.02,-.22);noz.material=dark;noz.isPickable=false;noz.renderingGroupId=2;vmParts.push(noz);
+    vp(.045,.14,.06,0,-.12,.18,dark);vp(.03,.1,.03,0,.13,.55,dark);vp(.02,.02,.02,0,.19,.55,mat("rpgSight",1,.2,.1,{emissive:[1,.1,.05]}));}
   if(w==="nova")vp(.06,.07,.3,0,-.07,L*.62,wood); // pompa scorrevole
   if(w==="p90")vp(.045,.06,.42,0,.1,.3,mat("vmMag",.35,.4,.3)); // caricatore superiore
   if(w==="deagle")vp(.06,.05,.2,0,.07,.18,mat("vmChrome",.75,.78,.82)); // slitta cromata
@@ -1205,7 +1224,7 @@ function buildViewmodel(w){vmParts.forEach(m=>m.dispose());vmParts=[];
   if(w==="awp"){const sc=BABYLON.MeshBuilder.CreateCylinder("scope",{height:.24,diameter:.07},scene);
     sc.parent=vm;sc.rotation.x=Math.PI/2;sc.position.set(0,.11,.12);sc.material=dark;sc.isPickable=false;vmParts.push(sc);}
   // accessori montati (v27): si vedono sul modello
-  if(G.attach&&G.attach.silencer){const sil=BABYLON.MeshBuilder.CreateCylinder("silencer",{height:.27,diameter:.078,tessellation:10},scene);
+  if(G.attach&&G.attach.silencer&&w!=="rpg"){const sil=BABYLON.MeshBuilder.CreateCylinder("silencer",{height:.27,diameter:.078,tessellation:10},scene);
     sil.parent=vm;sil.rotation.x=Math.PI/2;sil.position.set(0,.025,L+.24);sil.material=dark;sil.isPickable=false;sil.renderingGroupId=2;vmParts.push(sil);}
   if(G.attach&&G.attach.laser){vp(.036,.036,.13,0,-.078,L*.76,dark);
     vp(.02,.02,.015,0,-.078,L*.76+.07,mat("laserLens",1,.08,.08,{emissive:[1,.05,.05]}));}
@@ -1543,6 +1562,10 @@ function shoot(){if(G.state!=="fight"&&G.state!=="buy")return;
   BABYLON.Vector3.TransformCoordinatesToRef(new BABYLON.Vector3(0,.03,.8),vm.getWorldMatrix(),muzzleWorld);
   burst(muzzleWorld,[1,.75,.3],att.flash<.5?1:5,1.2,.14,.3,0);
   muzzleLight.position.copyFrom(muzzleWorld);muzzleLight.intensity=((G.weapon==="awp"||G.weapon==="nova")?3.4:2.1)*att.flash;
+  if(w.rocket){const dir=camera.getForwardRay(1).direction.clone();
+    dir.x+=(Math.random()-.5)*2*spread;dir.y+=(Math.random()-.5)*2*spread;dir.z+=(Math.random()-.5)*2*spread;dir.normalize();
+    spawnRocket(muzzleWorld,dir,Math.pow(1.15,up("dmg"))*cpPactTotals(G.pacts).dmg*syn().dmg*metaTot().dmg);
+    burst(muzzleWorld,[.75,.75,.78],16,2.2,.7,.34,1.2);updateHUD();return;}
   ejectCasing();
   for(let pi=0;pi<cpPellets(G.weapon);pi++){
     const dir=camera.getForwardRay(1).direction.clone();
@@ -1679,7 +1702,29 @@ function throwGrenade(){let type=G.grenades[G.grenadeSel]>0?G.grenadeSel:
   beep(500,.06,"square",.07);
   if(G.grenades[type]===0){const nx=GRENADE_ORDER.find(t=>G.grenades[t]>0);if(nx)G.grenadeSel=nx;}
   updateHUD();}
+function spawnRocket(from,dir,mult){const root=new BABYLON.TransformNode("rocket",scene);
+  root.position.copyFrom(from);root.lookAt(from.add(dir));
+  const body=BABYLON.MeshBuilder.CreateCylinder("rocketBody",{height:.62,diameter:.13,tessellation:10},scene);
+  body.parent=root;body.rotation.x=Math.PI/2;body.material=mat("rocketOlive",.35,.42,.22);body.isPickable=false;
+  const tip=BABYLON.MeshBuilder.CreateCylinder("rocketTip",{height:.3,diameterTop:0,diameterBottom:.17,tessellation:10},scene);
+  tip.parent=root;tip.rotation.x=Math.PI/2;tip.position.z=.46;tip.material=mat("rocketTipMat",.85,.3,.1,{emissive:[.5,.12,.02]});tip.isPickable=false;
+  for(let fi=0;fi<4;fi++){const fin=BABYLON.MeshBuilder.CreateBox("rocketFin",{width:.02,height:.24,depth:.16},scene);
+    fin.parent=root;fin.position.z=-.3;fin.rotation.z=fi*Math.PI/2;fin.material=mat("rocketFinMat",.25,.28,.16);fin.isPickable=false;}
+  const flame=BABYLON.MeshBuilder.CreateSphere("rocketFlame",{diameter:.3,segments:8},scene);
+  flame.parent=root;flame.position.z=-.42;flame.scaling.set(.8,.8,1.9);
+  flame.material=mat("rocketFlameMat",1,.55,.12,{emissive:[1,.45,.05],alpha:.9});flame.isPickable=false;
+  projectiles.push({m:root,type:"rocket",vel:dir.scale(CP_ROCKET.speed),t:CP_ROCKET.life,mult:mult||1,trailT:0});}
 function detonate(p){const pos=p.m.position.clone();p.m.dispose();
+  if(p.type==="rocket"){SFX.boom();G.shake=Math.min(.65,G.shake+.4);
+    burst(pos,[1,.55,.15],70,8,.85,.55,-2);burst(pos,[.45,.45,.5],34,4.5,1.3,.65,1);
+    G.enemies.forEach(e=>{if(e.hp>0){const d=BABYLON.Vector3.Distance(e.sol.root.position,pos);
+      const dmg=cpRocketDamage(d,p.mult);if(dmg>0)damageEnemy(e,dmg,"body",e.sol.root.position.add(new BABYLON.Vector3(0,1,0)),false,"boom");}});
+    Object.values(MP.remotes).forEach(r=>{if(r.hp>0){const d=BABYLON.Vector3.Distance(r.sol.root.position,pos);
+      const dmg=cpRocketDamage(d,p.mult);if(dmg>0)mpHit(r,dmg,"body",r.sol.root.position.add(new BABYLON.Vector3(0,1,0)));}});
+    const pd=BABYLON.Vector3.Distance(player.pos,pos),sd=cpRocketSelfDamage(pd);
+    if(sd>0)hurtPlayer(sd,pos);
+    barrels.forEach(b=>{if(!b.metadata.dead&&BABYLON.Vector3.Distance(b.position,pos)<CP_ROCKET.radius)setTimeout(()=>explodeBarrel(b),120);});
+    return;}
   if(p.type==="he"){SFX.boom();G.shake=Math.min(.6,G.shake+.3);
     burst(pos,[1,.55,.15],55,7,.8,.5,-2);
     G.enemies.forEach(e=>{if(e.hp>0){const d=BABYLON.Vector3.Distance(e.sol.root.position,pos);
@@ -2216,6 +2261,7 @@ const SHOP=[{id:"deagle",label:"🦅 Desert Eagle",desc:"Pistola pesante: 53 dan
   {id:"mp5",label:"🔫 MP5",desc:"SMG rapida, kill $300",price:1200},
   {id:"p90",label:"🐝 P90",desc:"50 colpi, raffica velocissima",price:2350},
   {id:"ak",label:"🔫 AK-47",desc:"Fucile potente, spray",price:2700},
+  {id:"rpg",label:"🚀 RPG-7",desc:"Razzo vero: esplosione ad area, 1 colpo poi ricarica (tasto 8)",price:3200},
   {id:"awp",label:"🎯 AWP",desc:"Cecchino: 1 colpo, 1 kill",price:4750},
   {id:"att_silencer",att:"silencer",label:"🤫 Silenziatore",desc:"Tutte le armi: -32% rinculo, sparo ovattato, -8% danni",price:600},
   {id:"att_laser",att:"laser",label:"🔴 Laser",desc:"Fascio rosso: -45% dispersione da anca",price:500},
@@ -2265,7 +2311,7 @@ addEventListener("keydown",e=>{keys[e.code]=true;
   if(e.code==="Digit1")switchWeapon("usp");if(e.code==="Digit2")switchWeapon("deagle");
   if(e.code==="Digit3")switchWeapon("mp5");if(e.code==="Digit4")switchWeapon("nova");
   if(e.code==="Digit5")switchWeapon("p90");if(e.code==="Digit6")switchWeapon("ak");
-  if(e.code==="Digit7")switchWeapon("awp");});
+  if(e.code==="Digit7")switchWeapon("awp");if(e.code==="Digit8")switchWeapon("rpg");});
 addEventListener("keyup",e=>keys[e.code]=false);
 canvas.addEventListener("click",()=>{if(!isTouch&&(G.state==="fight")&&document.pointerLockElement!==canvas)canvas.requestPointerLock();});
 document.addEventListener("pointerlockchange",()=>{});
@@ -2296,6 +2342,7 @@ function bindTouch(){isTouch=true;
   canvas.addEventListener("touchstart",e=>{for(const t of e.changedTouches)
     if(t.clientX>innerWidth*.35)lookTouch={id:t.identifier,x:t.clientX,y:t.clientY};},{passive:true});
   let fireInt=null;
+  $("btnSwap").addEventListener("touchstart",e=>{e.preventDefault();switchWeapon(cpNextWeapon(G.weapons,G.weapon));},{passive:false});
   $("btnFire").addEventListener("touchstart",e=>{e.preventDefault();mouseDown=true;shoot();
     fireInt=setInterval(()=>{if(CP_WEAPONS[G.weapon].auto)shoot();},90);},{passive:false});
   $("btnFire").addEventListener("touchend",()=>{mouseDown=false;clearInterval(fireInt);});
@@ -2677,6 +2724,15 @@ engine.runRenderLoop(()=>{const now=performance.now();const rawDt=(now-last)/100
   if(G.state==="fight")G.enemies.forEach(e=>updateEnemy(e,dt));
   else G.enemies.forEach(e=>animateSoldier(e.sol,dt,0,false));
   for(let i=projectiles.length-1;i>=0;i--){const p=projectiles[i];p.t-=dt;
+    if(p.type==="rocket"){p.m.position.addInPlace(p.vel.scale(dt));const rp=p.m.position;
+      p.trailT-=dt;if(p.trailT<=0){p.trailT=.03;burst(rp,[.8,.8,.82],2,.5,.55,.3,1.4);
+        burst(rp,[1,.6,.18],2,.7,.22,.22,0);}
+      let boom=p.t<=0||rp.y<=.14||Math.abs(rp.x)>38||Math.abs(rp.z)>38;
+      if(!boom)for(const c of colliders){if(rp.x>c.minX&&rp.x<c.maxX&&rp.z>c.minZ&&rp.z<c.maxZ&&rp.y<c.top){boom=true;break;}}
+      if(!boom)for(const e of G.enemies){if(e.hp>0&&BABYLON.Vector3.Distance(rp,e.sol.root.position.add(new BABYLON.Vector3(0,1.15*e.sol.scale,0)))<CP_ROCKET.hitDist*e.sol.scale){boom=true;break;}}
+      if(!boom)for(const r of Object.values(MP.remotes)){if(r.hp>0&&BABYLON.Vector3.Distance(rp,r.sol.root.position.add(new BABYLON.Vector3(0,1.15,0)))<CP_ROCKET.hitDist){boom=true;break;}}
+      if(!boom)for(const b of barrels){if(!b.metadata.dead&&BABYLON.Vector3.Distance(rp,b.position)<1.05){boom=true;break;}}
+      if(boom){detonate(p);projectiles.splice(i,1);}continue;}
     p.vel.y-=13*dt;p.m.position.addInPlace(p.vel.scale(dt));
     p.m.rotation.x+=dt*9;
     if(p.m.position.y<.12){p.m.position.y=.12;p.vel.y*=-.42;p.vel.x*=.7;p.vel.z*=.7;}
