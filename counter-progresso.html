@@ -147,11 +147,24 @@ function cpKillReward(headshot){return headshot?450:300;}
 function cpRoundBonus(won,lossStreak){return won?1400:Math.min(2100,900+lossStreak*400);}
 function cpDamage(base,zone,crit,mult){let d=base*(mult||1);if(zone==="head")d*=2.2;if(zone==="leg")d*=.7;if(crit)d*=2;return Math.round(d);}
 function cpEnemyCount(round){return round%5===0?3+Math.floor(round/5):Math.min(4+round,14);}
-function cpEnemyHp(round,boss){return boss?900+round*160:70+round*12;}
+const CP_ENEMY_TYPES={
+  grunt:{name:"Soldato",ico:"🪖",hp:1,speed:1,dmg:1,range:48,preferred:13,burst:4,burstGap:.17,cooldown:1.9,hit:0,reward:300,color:"#ff6b5e"},
+  rusher:{name:"Rusher",ico:"🏃",hp:.62,speed:1.6,dmg:.55,range:20,preferred:4.5,burst:6,burstGap:.07,cooldown:1.5,hit:.08,reward:350,color:"#ff9f1a"},
+  sniper:{name:"Cecchino",ico:"🎯",hp:.8,speed:.72,dmg:2.6,range:80,preferred:30,burst:1,burstGap:.5,cooldown:3.1,hit:.2,reward:500,color:"#c77dff"},
+  shield:{name:"Scudato",ico:"🛡️",hp:2.1,speed:.6,dmg:1.1,range:42,preferred:9,burst:4,burstGap:.2,cooldown:2.2,hit:-.04,reward:550,color:"#ffd23f"},
+  boss:{name:"Boss",ico:"👹",hp:1,speed:1,dmg:1.5,range:52,preferred:9,burst:7,burstGap:.13,cooldown:1.35,hit:.05,reward:300,color:"#ff3b30"}};
+function cpEnemyType(round,i,boss){if(boss)return"boss";
+  if(round>=4&&i%5===3)return"sniper";
+  if(round>=3&&i%5===2)return"shield";
+  if(round>=2&&i%3===1)return"rusher";
+  return"grunt";}
+function cpEnemyHp(round,boss,kind){const base=boss?900+round*160:70+round*12;
+  return Math.round(base*(CP_ENEMY_TYPES[kind||(boss?"boss":"grunt")]||CP_ENEMY_TYPES.grunt).hp);}
+function cpShieldDamage(dmg,zone){return zone==="shield"?Math.max(1,Math.round(dmg*.18)):dmg;}
 function cpCoins(roundsSurvived,kills){return roundsSurvived*10+Math.floor(kills/2);}
 function cpDraftPick(rng,n){const pool=CP_UPGRADES.slice();const out=[];while(out.length<(n||3)&&pool.length){out.push(pool.splice(Math.floor(rng()*pool.length),1)[0]);}return out;}
 /*ENDPURE*/
-if(typeof module!=="undefined"&&module.exports){module.exports={CP_WEAPONS,CP_UPGRADES,cpKillReward,cpRoundBonus,cpDamage,cpEnemyCount,cpEnemyHp,cpCoins,cpDraftPick,cpEnemyHitScale,cpDamageAngle};}
+if(typeof module!=="undefined"&&module.exports){module.exports={CP_WEAPONS,CP_UPGRADES,cpKillReward,cpRoundBonus,cpDamage,cpEnemyCount,cpEnemyHp,cpCoins,cpDraftPick,cpEnemyHitScale,cpDamageAngle,CP_ENEMY_TYPES,cpEnemyType,cpShieldDamage};}
 </script>
 <script>
 "use strict";
@@ -259,12 +272,13 @@ for(let i=0;i<14;i++){const cl=new BABYLON.TransformNode("cloud",scene);
 // ---------- soldier factory (articulated, animated) ----------
 function part(parent,w,h,d,x,y,z,material,name){const m=BABYLON.MeshBuilder.CreateBox(name||"part",{width:w,height:h,depth:d},scene);
   m.parent=parent;m.position.set(x,y,z);m.material=material;m.receiveShadows=true;shadows.addShadowCaster(m);return m;}
-function makeSoldier(team,boss){
-  const s=boss?1.55:1;
-  const uniform=team==="enemy"?mat("uniE",.32,.36,.24):mat("uniF",.2,.3,.45);
-  const vest=team==="enemy"?mat("vestE",.16,.17,.14):mat("vestF",.1,.14,.22);
+function makeSoldier(team,boss,kind){
+  kind=kind||(boss?"boss":"grunt");
+  const s=boss?1.55:(kind==="shield"?1.14:(kind==="rusher"?.95:1));
+  const uniform=kind==="sniper"?mat("uniS",.16,.2,.34):kind==="rusher"?mat("uniR",.5,.24,.12):kind==="shield"?mat("uniSh",.3,.3,.34):team==="enemy"?mat("uniE",.32,.36,.24):mat("uniF",.2,.3,.45);
+  const vest=kind==="shield"?mat("vestSh",.42,.44,.48):team==="enemy"?mat("vestE",.16,.17,.14):mat("vestF",.1,.14,.22);
   const skin=mat("skin",.85,.62,.45),dark=mat("dark",.08,.08,.1);
-  const accent=boss?mat("bossAcc",.85,.15,.1,{emissive:[.5,.05,.02]}):(team==="enemy"?mat("accE",.8,.45,.1):mat("accF",.2,.6,1));
+  const accent=boss?mat("bossAcc",.85,.15,.1,{emissive:[.5,.05,.02]}):kind==="rusher"?mat("accR",1,.5,.05,{emissive:[.45,.18,0]}):kind==="sniper"?mat("accS",.55,.25,1,{emissive:[.25,.08,.5]}):kind==="shield"?mat("accSh",1,.78,.1,{emissive:[.4,.28,0]}):(team==="enemy"?mat("accE",.8,.45,.1):mat("accF",.2,.6,1));
   const root=new BABYLON.TransformNode("soldier",scene);root.scaling.setAll(s);
   const hips=new BABYLON.TransformNode("hips",scene);hips.parent=root;hips.position.y=.98;
   part(hips,.46,.3,.3,0,0,0,uniform,"pelvis");
@@ -278,6 +292,14 @@ function makeSoldier(team,boss){
   part(headG,.42,.2,.42,0,.4,0,vest,"helmet");
   part(headG,.44,.06,.2,0,.33,.22,vest,"brim");
   part(headG,.36,.1,.05,0,.2,.18,dark,"visor");
+  if(kind==="rusher"){part(headG,.38,.1,.38,0,.5,0,accent,"mohawk");
+    part(torso,.58,.16,.36,0,-.02,0,accent,"belt");}
+  if(kind==="sniper"){part(headG,.4,.34,.12,0,.22,-.2,uniform,"hood");
+    part(headG,.12,.12,.06,.1,.22,.2,mat("scopeLens",1,.1,.1,{emissive:[.9,.05,.05]}),"lens");}
+  if(kind==="shield"){part(torso,.92,1.18,.1,0,.08,.42,vest,"shield");
+    part(torso,.92,.14,.12,0,.62,.42,accent,"shieldstripe");
+    part(torso,.2,.34,.05,0,.28,.48,dark,"shieldslit");
+    part(headG,.48,.3,.48,0,.36,0,vest,"heavyhelmet");}
   function arm(side){const sh=new BABYLON.TransformNode("sh",scene);sh.parent=torso;
     sh.position.set(.36*side,.52,0);
     part(sh,.17,.42,.19,0,-.18,0,uniform,"upperarm");
@@ -296,11 +318,13 @@ function makeSoldier(team,boss){
   const armL=arm(-1),armR=arm(1),legL=leg(-1),legR=leg(1);
   // gun in right hand
   const gun=new BABYLON.TransformNode("gun",scene);gun.parent=armR.el;gun.position.set(0,-.42,.1);
-  part(gun,.07,.13,.62,0,0,.18,dark,"gunbody");
-  part(gun,.05,.05,.3,0,.03,.6,dark,"barrel");
+  part(gun,kind==="rusher"?.1:.07,.13,kind==="sniper"?.95:.62,0,0,kind==="sniper"?.34:.18,dark,"gunbody");
+  part(gun,.05,.05,kind==="sniper"?.55:.3,0,.03,kind==="sniper"?.95:.6,dark,"barrel");
+  if(kind==="sniper")part(gun,.07,.1,.24,0,.14,.3,dark,"scope");
+  if(kind==="rusher")part(gun,.09,.09,.3,0,-.08,.42,accent,"pump");
   part(gun,.06,.2,.09,0,-.14,.12,dark,"mag");
   part(gun,.06,.09,.22,0,.1,.1,dark,"sight");
-  const muzzle=new BABYLON.TransformNode("muzzle",scene);muzzle.parent=gun;muzzle.position.set(0,.03,.78);
+  const muzzle=new BABYLON.TransformNode("muzzle",scene);muzzle.parent=gun;muzzle.position.set(0,.03,kind==="sniper"?1.25:.78);
   const meshes=[];root.getChildMeshes().forEach(m=>meshes.push(m));
   return{root,hips,torso,headG,head,armL,armR,legL,legR,gun,muzzle,meshes,scale:s,
     anim:{phase:Math.random()*6,state:"idle",t:0,dead:0,recoil:0,reload:0}};
@@ -426,13 +450,14 @@ buildViewmodel("usp");
 // ---------- enemies ----------
 const spawnPts=[[-22,-22],[22,-22],[0,-30],[-30,-8],[30,-8],[-14,-26],[14,-26],[0,-18]];
 const coverPts=[[-6,-8],[7,-4],[0,6],[-14,2],[14,4],[-18,-14],[18,-16],[0,-12],[-12,14],[13,-2],[4,-18],[10,20]];
-function spawnEnemy(i,boss){const sol=makeSoldier("enemy",boss);
+function spawnEnemy(i,boss){const kind=cpEnemyType(G.round,i,boss);const T=CP_ENEMY_TYPES[kind];
+  const sol=makeSoldier("enemy",boss,kind);
   const sp=boss?[0,-28]:spawnPts[i%spawnPts.length];
   sol.root.position.set(sp[0]+(Math.random()-.5)*4,0,sp[1]+(Math.random()-.5)*4);
-  const e={sol,hp:cpEnemyHp(G.round,boss),maxhp:cpEnemyHp(G.round,boss),boss:!!boss,
-    speed:(boss?2.1:2.6+Math.random()*.9+Math.min(1.2,G.round*.06)),shootT:(boss?2:2.2+Math.random()*1.8)+(G.round<=1?1.8:0),
+  const e={sol,kind,hp:cpEnemyHp(G.round,boss,kind),maxhp:cpEnemyHp(G.round,boss,kind),boss:!!boss,
+    speed:(boss?2.1:2.6+Math.random()*.9+Math.min(1.2,G.round*.06))*T.speed,shootT:(boss?2:kind==="sniper"?3.4:2.2+Math.random()*1.8)+(G.round<=1?1.8:0),
     burst:0,strafe:Math.random()<.5?-1:1,strafeT:0,cover:null,coverT:0,vel:new BABYLON.Vector3()};
-  sol.meshes.forEach(m=>{m.metadata={enemy:e,zone:m.name==="head"?"head":(m.name==="thigh"||m.name==="shin"||m.name==="boot"?"leg":"body")};});
+  sol.meshes.forEach(m=>{m.metadata={enemy:e,zone:m.name==="head"||m.name==="lens"?"head":(m.name==="shield"||m.name==="shieldstripe"||m.name==="shieldslit"?"shield":(m.name==="thigh"||m.name==="shin"||m.name==="boot"?"leg":"body"))};});
   G.enemies.push(e);return e;}
 function clearEnemies(){G.enemies.forEach(e=>e.sol.root.dispose());G.enemies=[];}
 function collideXZ(pos,r,feetY){for(const c of colliders){
@@ -451,13 +476,16 @@ function losClear(from,to){const dir=to.subtract(from);const dist=dir.length();
 
 // ---------- combat ----------
 function damageEnemy(e,dmg,zone,point){if(e.hp<=0)return;
-  e.hp-=dmg;burst(point,zone==="head"?[1,.25,.2]:[.9,.3,.25],zone==="head"?16:9,2.6,.45,.16);
+  dmg=cpShieldDamage(dmg,zone);
+  e.hp-=dmg;burst(point,zone==="shield"?[.85,.85,.9]:zone==="head"?[1,.25,.2]:[.9,.3,.25],zone==="head"?16:9,2.6,.45,.16);
+  if(zone==="shield")beep(1400,.06,"square",.05);
   $("hitmarker").style.opacity=1;$("hitmarker").style.color=zone==="head"?"#ff5040":"#ffd23f";
   setTimeout(()=>$("hitmarker").style.opacity=0,90);SFX.hit();
   if(e.boss)$("bossfill").style.width=Math.max(0,e.hp/e.maxhp*100)+"%";
   if(e.hp<=0){e.sol.anim.dead=.001;G.kills++;
-    const reward=cpKillReward(zone==="head");G.money+=reward;
-    feed((zone==="head"?"🎯 HEADSHOT ":"💀 Kill ")+"+$"+reward);SFX.kill();
+    const T=CP_ENEMY_TYPES[e.kind||"grunt"];
+    const reward=(zone==="head"?450:T.reward);G.money+=reward;
+    feed((zone==="head"?"🎯 HEADSHOT ":T.ico+" "+T.name+" eliminato ")+"+$"+reward);SFX.kill();
     if(up("vamp"))G.hp=Math.min(G.maxhp,G.hp+3*up("vamp"));
     burst(e.sol.root.position.add(new BABYLON.Vector3(0,1.2,0)),[1,.6,.2],26,3.4,.7,.22);
     setTimeout(()=>{e.sol.root.dispose();},2600);
@@ -600,7 +628,11 @@ function startFight(){closeBuy();G.state="fight";
   if(bossRound){const b=spawnEnemy(0,true);$("bossbar").style.display="block";
     $("bossname").textContent="👹 BOSS DEL ROUND "+G.round;$("bossfill").style.width="100%";}
   objective(bossRound?"Elimina il BOSS e la sua scorta!":"Elimina tutti i nemici ("+G.enemies.length+")");
-  feed("⚔️ Round "+G.round+" — "+G.enemies.length+" nemici");updateHUD();}
+  feed("⚔️ Round "+G.round+" — "+G.enemies.length+" nemici");
+  const mix={};G.enemies.forEach(e=>{if(e.kind!=="grunt"&&!e.boss)mix[e.kind]=(mix[e.kind]||0)+1;});
+  const mixTxt=Object.keys(mix).map(k=>CP_ENEMY_TYPES[k].ico+" "+CP_ENEMY_TYPES[k].name+" ×"+mix[k]).join(" · ");
+  if(mixTxt)feed("⚠️ "+mixTxt+" — scudo: mira testa/gambe, cecchino: usa le coperture");
+  updateHUD();}
 function checkRoundEnd(){if(G.state!=="fight")return;
   if(G.enemies.every(e=>e.hp<=0)){G.state="draft";G.lossStreak=0;
     const bonus=cpRoundBonus(true,0);G.money+=bonus;SFX.win();
@@ -713,15 +745,16 @@ function updateEnemy(e,dt){const sol=e.sol;
   let move=new BABYLON.Vector3(),speedNow=0;
   e.strafeT-=dt;if(e.strafeT<=0){e.strafeT=1.2+Math.random()*1.6;e.strafe*=-1;
     if(Math.random()<.35){const c=coverPts[Math.floor(Math.random()*coverPts.length)];e.cover=c;e.coverT=2.5;}}
+  const T=CP_ENEMY_TYPES[e.kind||"grunt"];
   const fire=zones.find(z=>z.type==="molotov"&&BABYLON.Vector3.Distance(sol.root.position,z.pos)<CP_GRENADES.molotov.radius+1.2);
   if(fire){const away=sol.root.position.subtract(fire.pos);away.y=0;
     move=away.length()>.1?away.normalize():dir.scale(-1);}
-  else if(e.coverT>0&&e.cover){e.coverT-=dt;
+  else if(e.coverT>0&&e.cover&&e.kind!=="rusher"&&e.kind!=="shield"){e.coverT-=dt;
     const cp=new BABYLON.Vector3(e.cover[0],0,e.cover[1]).subtract(sol.root.position);cp.y=0;
     if(cp.length()>1.6)move=cp.normalize();
-  }else if(dist>(e.boss?9:13))move=dir.clone();
-  else if(dist<6)move=dir.scale(-.7);
-  if(sees&&dist<26){const side=new BABYLON.Vector3(-dir.z,0,dir.x).scale(e.strafe*.55);
+  }else if(dist>T.preferred+1.5)move=dir.clone();
+  else if(dist<T.preferred-2.5)move=dir.scale(-.8);
+  if(sees&&dist<26&&e.kind!=="shield"){const side=new BABYLON.Vector3(-dir.z,0,dir.x).scale(e.strafe*(e.kind==="rusher"?.3:.55));
     move=move.add(side);}
   if(move.length()>.01){move.normalize();speedNow=e.speed*(e.blindT>0?.35:1);
     sol.root.position.addInPlace(move.scale(speedNow*dt));
@@ -732,18 +765,19 @@ function updateEnemy(e,dt){const sol=e.sol;
   sol.root.rotation.y+=dy*Math.min(1,dt*6);
   // shooting
   e.shootT-=dt;
-  if(sees&&G.state==="fight"&&dist<48){
-    if(e.shootT<=0){e.burst=e.boss?7:3+Math.floor(Math.random()*3);e.shootT=(e.boss?.9:1.5)+Math.random()*1.3;
-      sol.anim.reload=Math.random()<.18?1.4:0;}
+  if(sees&&G.state==="fight"&&dist<T.range){
+    if(e.shootT<=0){e.burst=T.burst+Math.floor(Math.random()*2);e.shootT=T.cooldown+Math.random()*1.1;
+      sol.anim.reload=Math.random()<.18?1.4:0;
+      if(e.kind==="sniper")beep(1900,.12,"sine",.05);}
     if(e.burst>0){e.burstT=(e.burstT||0)-dt;
-      if(e.burstT<=0){e.burstT=e.boss?.13:.17;e.burst--;sol.anim.recoil=1;SFX.eshoot();
+      if(e.burstT<=0){e.burstT=T.burstGap;e.burst--;sol.anim.recoil=1;SFX.eshoot();
         const mw=new BABYLON.Vector3();sol.muzzle.computeWorldMatrix(true);
         sol.muzzle.getWorldMatrix().getTranslationToRef(mw);
         const spread=.5+dist*.045+(player.crouch?.5:0);
         const hitPoint=pEye.add(new BABYLON.Vector3((Math.random()-.5)*2*spread,(Math.random()-.5)*1.4*spread,(Math.random()-.5)*2*spread));
-        tracer(mw,hitPoint,[1,.45,.3]);burst(mw,[1,.7,.3],4,1,.12,.26,0);
-        const hitChance=Math.max(.05,.42-dist*.007-(player.crouch?.12:0)-(Math.abs(joyVec.x)+Math.abs(joyVec.y)>.2?.06:0))*cpEnemyHitScale(G.round);
-        if(Math.random()<hitChance)hurtPlayer(e.boss?13:(G.round<=1?6:8+Math.floor(G.round*.7)),sol.root.position);}}}
+        tracer(mw,hitPoint,e.kind==="sniper"?[1,.15,.4]:[1,.45,.3]);burst(mw,[1,.7,.3],4,1,.12,.26,0);
+        const hitChance=Math.max(.04,.42+T.hit-dist*.007-(player.crouch?.12:0)-(Math.abs(joyVec.x)+Math.abs(joyVec.y)>.2?.06:0))*cpEnemyHitScale(G.round);
+        if(Math.random()<hitChance)hurtPlayer(Math.round((e.boss?13:(G.round<=1?6:8+Math.floor(G.round*.7)))*T.dmg),sol.root.position);}}}
   animateSoldier(sol,dt,speedNow,sees);
 }
 
@@ -758,7 +792,7 @@ function drawRadar(){const c=$("radar").getContext("2d");c.clearRect(0,0,104,104
     if(Math.hypot(rx,rz)>49)return;
     c.fillStyle=color;c.beginPath();c.arc(52+rx,52+rz,r,0,7);c.fill();}
   plot(-22,-22,"#ffa028",4);plot(22,-22,"#4da3ff",4);
-  G.enemies.forEach(e=>{if(e.hp>0)plot(e.sol.root.position.x,e.sol.root.position.z,e.boss?"#ff3b30":"#ff6b5e",e.boss?5:3.4);});
+  G.enemies.forEach(e=>{if(e.hp>0)plot(e.sol.root.position.x,e.sol.root.position.z,CP_ENEMY_TYPES[e.kind||"grunt"].color,e.boss?5:e.kind==="shield"?4.4:3.4);});
   c.fillStyle="#fff";c.beginPath();c.moveTo(52,44);c.lineTo(47,58);c.lineTo(57,58);c.closePath();c.fill();}
 
 // ---------- main loop ----------
