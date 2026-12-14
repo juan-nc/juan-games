@@ -26,6 +26,7 @@ summary{cursor:pointer;font-weight:700;color:#fff}
 #stats .hp{color:#7ee787}#stats .money{color:#ffd23f}#stats .armor{color:#7cc4ff}
 #ammo{position:absolute;right:16px;bottom:12px;text-align:right;font-size:clamp(20px,4vw,34px);font-weight:900;text-shadow:0 2px 8px #000}
 #weaponname{font-size:clamp(12px,2vw,16px);color:#cfe3ff;font-weight:700}
+#perf{position:absolute;top:164px;left:12px;font-size:11px;font-weight:700;color:#bfe8c8;background:rgba(4,20,10,.45);border-radius:999px;padding:2px 8px;text-shadow:0 1px 4px #000}
 #radar{position:absolute;top:52px;left:12px;width:104px;height:104px;border-radius:50%;background:rgba(4,20,10,.55);border:1px solid rgba(126,231,135,.55)}
 #feed{position:absolute;top:52px;right:12px;text-align:right;font-size:13px;font-weight:700;text-shadow:0 2px 6px #000;color:#ffe9a8}
 #interact{position:absolute;left:50%;bottom:18%;transform:translateX(-50%);background:rgba(5,8,16,.72);border:1px solid #ffd23f;color:#ffe9a8;border-radius:999px;padding:7px 18px;font-size:clamp(14px,2.4vw,19px);font-weight:800;display:none;white-space:nowrap;text-shadow:0 2px 6px #000}
@@ -55,7 +56,7 @@ summary{cursor:pointer;font-weight:700;color:#fff}
 .mpbox input{background:rgba(8,12,22,.85);border:1px solid #456;border-radius:10px;color:#fff;padding:10px 12px;font-size:15px;width:150px;text-align:center}
 .mpbox button{background:#1a2742;color:#cfe3ff;border:1px solid #456;border-radius:10px;padding:10px 14px;font-size:14px;font-weight:700;cursor:pointer}
 #mpstatus{color:#7ee787;font-size:13px;font-weight:700;min-height:16px}
-@media (max-height:500px){#radar{width:76px;height:76px}#joy{bottom:52px;width:100px;height:100px}#btnFire{bottom:56px}#stats{bottom:6px}#ammo{bottom:6px}}
+@media (max-height:500px){#radar{width:76px;height:76px}#perf{top:136px}#joy{bottom:52px;width:100px;height:100px}#btnFire{bottom:56px}#stats{bottom:6px}#ammo{bottom:6px}}
 </style>
 </head>
 <body>
@@ -66,6 +67,7 @@ summary{cursor:pointer;font-weight:700;color:#fff}
   <div id="objective">🎯 Obiettivo: sopravvivi ai round</div>
   <div id="bossbar"><span id="bossname">👹 BOSS</span><div class="track"><div id="bossfill"></div></div></div>
   <canvas id="radar" width="104" height="104"></canvas>
+  <div id="perf">⚡ qualità auto</div>
   <div id="feed"></div>
   <div id="interact"></div>
   <div id="cross">+</div><div id="hitmarker">+</div>
@@ -240,8 +242,14 @@ function cpHostageState(following,distPlayer,distExtract){
   if(following&&distExtract<=CP_HOSTAGE.extractRadius)return"rescued";
   if(following)return distPlayer>CP_HOSTAGE.followDist?"follow":"wait-near";
   return distPlayer<=CP_HOSTAGE.interactRange?"can-free":"waiting";}
+const CP_PERF=[{name:"alta",scaleMul:1,particles:1,blur:24,shadows:true},{name:"media",scaleMul:1.4,particles:.7,blur:16,shadows:true},{name:"bassa",scaleMul:1.9,particles:.45,blur:8,shadows:true},{name:"minima",scaleMul:2.6,particles:.25,blur:0,shadows:false}];
+function cpPerfClampTier(t){return Math.max(0,Math.min(CP_PERF.length-1,Math.round(t)||0));}
+function cpPerfScale(tier,dpr){const base=1/Math.min(Math.max(dpr||1,1),2);return Math.min(1.6,base*CP_PERF[cpPerfClampTier(tier)].scaleMul);}
+function cpPerfNextTier(tier,fps){tier=cpPerfClampTier(tier);if(fps<42)return cpPerfClampTier(tier+1);if(fps>57)return cpPerfClampTier(tier-1);return tier;}
+function cpParticleCount(count,tier){return Math.max(2,Math.round(count*CP_PERF[cpPerfClampTier(tier)].particles));}
+function cpPerfStartTier(dpr,touch){return (touch||(dpr||1)>2)?1:0;}
 /*ENDPURE*/
-if(typeof module!=="undefined"&&module.exports){module.exports={CP_WEAPONS,CP_UPGRADES,cpKillReward,cpRoundBonus,cpDamage,cpEnemyCount,cpEnemyHp,cpCoins,cpDraftPick,cpEnemyHitScale,cpDamageAngle,CP_ENEMY_TYPES,cpEnemyType,cpShieldDamage,CP_KNIFE,cpPellets,cpFalloff,cpKnifeDamage,CP_BOMB,CP_SITES,cpInSite,cpBombBeep,CP_BOSS,cpBossPhase,cpSlamDamage,CP_DRONE,cpDroneCount,cpDroneDamage,cpDroneInterval,CP_ELITE,cpEliteAffix,cpEliteHp,cpEliteSpeed,cpEliteReward,cpVampHeal,cpExplosiveDamage,CP_CHEST,cpChestReward,CP_STAGES,cpStageForRound,CP_HOSTAGE,cpHostageRound,cpHostageState};}
+if(typeof module!=="undefined"&&module.exports){module.exports={CP_WEAPONS,CP_UPGRADES,cpKillReward,cpRoundBonus,cpDamage,cpEnemyCount,cpEnemyHp,cpCoins,cpDraftPick,cpEnemyHitScale,cpDamageAngle,CP_ENEMY_TYPES,cpEnemyType,cpShieldDamage,CP_KNIFE,cpPellets,cpFalloff,cpKnifeDamage,CP_BOMB,CP_SITES,cpInSite,cpBombBeep,CP_BOSS,cpBossPhase,cpSlamDamage,CP_DRONE,cpDroneCount,cpDroneDamage,cpDroneInterval,CP_ELITE,cpEliteAffix,cpEliteHp,cpEliteSpeed,cpEliteReward,cpVampHeal,cpExplosiveDamage,CP_CHEST,cpChestReward,CP_STAGES,cpStageForRound,CP_HOSTAGE,cpHostageRound,cpHostageState,CP_PERF,cpPerfScale,cpPerfNextTier,cpParticleCount,cpPerfStartTier};}
 </script>
 <script>
 "use strict";
@@ -260,6 +268,19 @@ const sun=new BABYLON.DirectionalLight("sun",new BABYLON.Vector3(-.55,-1,-.35),s
 sun.position=new BABYLON.Vector3(40,60,25);sun.intensity=1.35;
 const shadows=new BABYLON.ShadowGenerator(2048,sun);
 shadows.useBlurExponentialShadowMap=true;shadows.blurKernel=24;shadows.darkness=.55;
+// prestazioni adattive: risoluzione/particelle/ombre scalano sugli FPS reali (telefono)
+const PERF={tier:cpPerfStartTier(window.devicePixelRatio||1,"ontouchstart" in window),ema:60,timer:0,cool:3,shown:-1};
+function applyPerf(){const q=CP_PERF[PERF.tier];
+  engine.setHardwareScalingLevel(cpPerfScale(PERF.tier,window.devicePixelRatio||1));
+  shadows.blurKernel=q.blur;sun.shadowEnabled=q.shadows;}
+function perfTick(rawDt){if(rawDt<=0||rawDt>.25)return;
+  PERF.ema+=(1/rawDt-PERF.ema)*.04;PERF.timer+=rawDt;PERF.cool-=rawDt;
+  if(PERF.timer>=2){PERF.timer=0;const fps=Math.round(PERF.ema);
+    if(PERF.cool<=0){const nt=cpPerfNextTier(PERF.tier,PERF.ema);
+      if(nt!==PERF.tier){PERF.tier=nt;PERF.cool=5;applyPerf();}}
+    const el=$("perf");if(el&&fps!==PERF.shown){PERF.shown=fps;
+      el.textContent="⚡ "+fps+" FPS · qualità "+CP_PERF[PERF.tier].name;}}}
+applyPerf();
 
 // ---------- materials ----------
 const MATS={};
@@ -498,7 +519,7 @@ function flareTexture(){const t=new BABYLON.DynamicTexture("flare",{width:64,hei
   g.addColorStop(0,"rgba(255,255,255,1)");g.addColorStop(.4,"rgba(255,220,150,.8)");g.addColorStop(1,"rgba(255,180,60,0)");
   c.fillStyle=g;c.fillRect(0,0,64,64);t.update();t.hasAlpha=true;return t;}
 const flareTex=flareTexture();
-function burst(pos,color,count,speed,life,size,gravity){
+function burst(pos,color,count,speed,life,size,gravity){count=cpParticleCount(count,PERF.tier);
   const ps=new BABYLON.ParticleSystem("p",count,scene);ps.particleTexture=flareTex;
   ps.emitter=pos.clone();ps.minEmitBox=new BABYLON.Vector3(-.1,-.1,-.1);ps.maxEmitBox=new BABYLON.Vector3(.1,.1,.1);
   ps.color1=new BABYLON.Color4(color[0],color[1],color[2],1);ps.color2=new BABYLON.Color4(color[0],color[1],color[2],.6);
@@ -1336,7 +1357,7 @@ function drawRadar(){const c=$("radar").getContext("2d");c.clearRect(0,0,104,104
 
 // ---------- main loop ----------
 let last=performance.now();
-engine.runRenderLoop(()=>{const now=performance.now();let dt=Math.min(.05,(now-last)/1000);last=now;
+engine.runRenderLoop(()=>{const now=performance.now();const rawDt=(now-last)/1000;let dt=Math.min(.05,rawDt);last=now;perfTick(rawDt);
   G.time+=dt;
   if(G.state==="buy"){G.phaseT-=dt;$("buytimer").textContent="· "+Math.max(0,Math.ceil(G.phaseT))+"s";
     if(G.phaseT<=0)startFight();}
@@ -1400,7 +1421,7 @@ engine.runRenderLoop(()=>{const now=performance.now();let dt=Math.min(.05,(now-l
   if(G.state==="fight"||G.state==="buy")drawRadar();
   mpTick(dt);
   scene.render();});
-addEventListener("resize",()=>engine.resize());
+addEventListener("resize",()=>{engine.resize();applyPerf();});
 updateHUD();
 </script>
 </body>
