@@ -130,7 +130,8 @@ summary{cursor:pointer;font-weight:700;color:#fff}
     <p><b>Ostaggio 🙋:</b> ogni 3 round (dal 3) un civile in arancione aspetta a mani in alto vicino ad A o B (punto bianco sul radar): avvicinati e premi <b>E</b> (o 🧨) per liberarlo, poi scortalo fino all'anello verde a sud (punto verde sul radar): <b>+$800</b> e +30 vita. Se finisci il round prima, niente ricompensa ma nessuna penalità.</p>
     <p><b>Movimento 🛝:</b> mentre corri (Shift) premi <b>C</b> per la <b>scivolata</b>: sfrecci in avanti basso, con polvere e camera inclinata — puoi sparare mentre scivoli e saltare per uscirne con slancio. Con <b>Q/F</b> ti <b>sporgi</b> da dietro le coperture (lean): la camera si sposta di lato, utile per sbirciare senza esporti tutto. Su touch: pulsante 🛝 per scivolare, ◀ ▶ per sporgerti. In multiplayer gli altri vedono scivolata e lean sul tuo soldato.</p>
     <p><b>Altare del Patto ⚖️:</b> ai round 2, 6, 10… durante la buy appare un altare (punto viola-bianco sul radar, a sud-est dello spawn): chiudi il buy (B), avvicinati e premi <b>E</b> (o 🧨) per scegliere tra un <b>patto del diavolo</b> 😈 e uno <b>dell'angelo</b> 👼 — entrambi danno un bonus forte ma con un prezzo permanente (vita, velocità, danni o soldi). Puoi anche lasciar stare. Il timer buy si ferma mentre scegli.</p>
-    <p><b>Motore:</b> Babylon.js, modelli e animazioni procedurali, ombre dinamiche. Versione 16 del remake.</p>
+    <p><b>Recoil e wallbang 🧱:</b> ogni arma ha un <b>pattern di rinculo</b> fisso e imparabile (AK sale e serpeggia, P90 quasi fermo, AWP un calcio solo): il primo colpo è preciso, in raffica il mirino si allarga — tira giù il mouse per compensare, o spara a raffiche corte. I proiettili <b>attraversano casse di legno e muretti sottili</b> con danni ridotti (AWP e AK penetrano di più, USP quasi niente): se sai che c'è qualcuno dietro una cassa, sparagli attraverso. Edifici e pavimento no.</p>
+    <p><b>Motore:</b> Babylon.js, modelli e animazioni procedurali, ombre dinamiche. Versione 17 del remake.</p>
   </details>
 </div>
 
@@ -301,8 +302,27 @@ function cpSynergyTotals(counts){const t={dmg:1,speed:1,taken:1,crit:0,reload:1,
 function cpSynergyGain(counts,upgradeId){const before=cpSynergyTotals(counts).active;
   const afterCounts=Object.assign({},counts);afterCounts[upgradeId]=(afterCounts[upgradeId]||0)+1;
   return cpSynergyTotals(afterCounts).active.filter(x=>{const b=before.find(y=>y.id===x.id);return !b||x.level>b.level;});}
+const CP_RECOIL={
+  usp:[[0,.5],[.1,.6],[-.1,.6],[.15,.55],[-.15,.55]],
+  mp5:[[0,.45],[-.15,.55],[.2,.6],[-.3,.6],[.35,.65],[-.4,.6],[.45,.6],[-.45,.55],[.4,.5],[-.35,.5]],
+  ak:[[0,.8],[-.25,1],[.3,1.05],[-.55,1],[.65,.95],[-.8,.85],[.9,.8],[-.95,.7],[1,.65],[-1,.6],[.95,.55],[-.9,.5]],
+  awp:[[0,1.6]],
+  deagle:[[0,1.1],[.2,1],[-.2,1],[.25,.95],[-.25,.95]],
+  nova:[[0,1.4]],
+  p90:[[0,.3],[.15,.4],[-.2,.45],[.3,.45],[-.35,.5],[.4,.5],[-.45,.45],[.45,.45],[-.4,.4],[.35,.4],[-.3,.35],[.25,.35]]};
+const CP_PEN={usp:.25,mp5:.35,p90:.35,nova:.4,deagle:.65,ak:.75,awp:1};
+const CP_SURFACE={legno:{factor:.75,depth:3.4},muro:{factor:.5,depth:2.1},edificio:{factor:.16,depth:1.2}};
+function cpRecoilAt(w,shot){const pat=CP_RECOIL[w]||CP_RECOIL.usp;const k=(CP_WEAPONS[w]||CP_WEAPONS.usp).kick;
+  const v=pat[Math.max(0,Math.min(pat.length-1,shot|0))];return{x:v[0]*k,y:v[1]*k};}
+function cpBurstSpread(w,burst,ads,grounded){const base=(CP_WEAPONS[w]||CP_WEAPONS.usp).spread;
+  const grow=1+Math.min(Math.max(burst||0,0),14)*.16;return base*grow*(ads?.25:1)*(grounded?1:2.2);}
+function cpSurfaceOf(name){if(name==="crate")return"legno";if(name&&name.indexOf("wallmid")===0)return"muro";
+  if(name==="bld")return"edificio";return null;}
+function cpWallbangFactor(w,surface){const sf=CP_SURFACE[surface];if(!sf)return 0;
+  const f=(CP_PEN[w]||0)*sf.factor;return f<.12?0:f;}
+function cpWallbangDamage(dmg,w,surface){return Math.round(dmg*cpWallbangFactor(w,surface));}
 /*ENDPURE*/
-if(typeof module!=="undefined"&&module.exports){module.exports={CP_WEAPONS,CP_UPGRADES,cpKillReward,cpRoundBonus,cpDamage,cpEnemyCount,cpEnemyHp,cpCoins,cpDraftPick,cpEnemyHitScale,cpDamageAngle,CP_ENEMY_TYPES,cpEnemyType,cpShieldDamage,CP_KNIFE,cpPellets,cpFalloff,cpKnifeDamage,CP_BOMB,CP_SITES,cpInSite,cpBombBeep,CP_BOSS,cpBossPhase,cpSlamDamage,CP_DRONE,cpDroneCount,cpDroneDamage,cpDroneInterval,CP_ELITE,cpEliteAffix,cpEliteHp,cpEliteSpeed,cpEliteReward,cpVampHeal,cpExplosiveDamage,CP_CHEST,cpChestReward,CP_STAGES,cpStageForRound,CP_HOSTAGE,cpHostageRound,cpHostageState,CP_PERF,cpPerfScale,cpPerfNextTier,cpParticleCount,cpPerfStartTier,CP_MOVE,cpSlideCanStart,cpSlideSpeedAt,cpLeanTarget,CP_PACT,CP_PACTS,cpPactRound,cpPactOffer,cpPactTotals,CP_SYNERGIES,cpSynergyLevel,cpSynergyTotals,cpSynergyGain};}
+if(typeof module!=="undefined"&&module.exports){module.exports={CP_WEAPONS,CP_UPGRADES,cpKillReward,cpRoundBonus,cpDamage,cpEnemyCount,cpEnemyHp,cpCoins,cpDraftPick,cpEnemyHitScale,cpDamageAngle,CP_ENEMY_TYPES,cpEnemyType,cpShieldDamage,CP_KNIFE,cpPellets,cpFalloff,cpKnifeDamage,CP_BOMB,CP_SITES,cpInSite,cpBombBeep,CP_BOSS,cpBossPhase,cpSlamDamage,CP_DRONE,cpDroneCount,cpDroneDamage,cpDroneInterval,CP_ELITE,cpEliteAffix,cpEliteHp,cpEliteSpeed,cpEliteReward,cpVampHeal,cpExplosiveDamage,CP_CHEST,cpChestReward,CP_STAGES,cpStageForRound,CP_HOSTAGE,cpHostageRound,cpHostageState,CP_PERF,cpPerfScale,cpPerfNextTier,cpParticleCount,cpPerfStartTier,CP_MOVE,cpSlideCanStart,cpSlideSpeedAt,cpLeanTarget,CP_PACT,CP_PACTS,cpPactRound,cpPactOffer,cpPactTotals,CP_SYNERGIES,cpSynergyLevel,cpSynergyTotals,cpSynergyGain,CP_RECOIL,CP_PEN,CP_SURFACE,cpRecoilAt,cpBurstSpread,cpSurfaceOf,cpWallbangFactor,cpWallbangDamage};}
 </script>
 <script>
 "use strict";
@@ -618,7 +638,7 @@ const G={state:"menu",round:0,money:800,hp:100,maxhp:100,armor:0,kills:0,lossStr
 let meta={coins:0,best:0};try{meta=JSON.parse(localStorage.getItem("cp-meta")||"{}");meta.coins=meta.coins||0;meta.best=meta.best||0;}catch(e){}
 $("meta").textContent="🪙 Progresso Coins: "+meta.coins+(meta.best?" · 🏆 Round record: "+meta.best:"");
 const player={pos:new BABYLON.Vector3(0,0,26),vel:new BABYLON.Vector3(),yaw:0,pitch:0,
-  grounded:true,crouch:false,eye:1.62,bob:0,lastShot:0,reloading:0,ads:false,switchT:0,slideT:0,slideCd:0,slideDir:new BABYLON.Vector3(0,0,-1),lean:0,dustT:0};
+  grounded:true,crouch:false,eye:1.62,bob:0,lastShot:0,burst:0,lastBurstT:0,bloom:0,reloading:0,ads:false,switchT:0,slideT:0,slideCd:0,slideDir:new BABYLON.Vector3(0,0,-1),lean:0,dustT:0};
 function up(id){return G.upgrades[id]||0;}
 function syn(){return cpSynergyTotals(G.upgrades);}
 function magSize(w){return Math.round(CP_WEAPONS[w].mag*(1+.4*up("mag")));}
@@ -794,11 +814,16 @@ function shoot(){if(G.state!=="fight"&&G.state!=="buy")return;
   const w=CP_WEAPONS[G.weapon],now=performance.now()/1000;
   if(now-player.lastShot<60/w.rpm||player.reloading>0||player.switchT>0)return;
   if((G.ammo[G.weapon]??magSize(G.weapon))<=0){beep(300,.05,"square",.08);reload();return;}
+  if(now-player.lastBurstT>.38)player.burst=0;
+  player.lastBurstT=now;
+  const rec=cpRecoilAt(G.weapon,player.burst);player.burst++;
   player.lastShot=now;G.ammo[G.weapon]=(G.ammo[G.weapon]??magSize(G.weapon))-1;
-  vmRecoil=Math.min(1,vmRecoil+w.kick*38);player.pitch+=w.kick*(player.ads?.5:1);
-  player.yaw+=(Math.random()-.5)*w.kick*.7;G.shake=Math.min(.4,G.shake+w.kick*4);
+  vmRecoil=Math.min(1,vmRecoil+w.kick*38);
+  player.pitch+=rec.y*(player.ads?.55:1);player.yaw+=rec.x*(player.ads?.55:1);
+  player.bloom=Math.min(1,player.bloom+.22+w.kick*6);
+  G.shake=Math.min(.4,G.shake+w.kick*4);
   SFX.shoot(G.weapon);MP.fire++;
-  const spread=w.spread*(player.ads?.25:1)*(player.grounded?1:2.2);
+  const spread=cpBurstSpread(G.weapon,player.burst-1,player.ads,player.grounded);
   const from=camera.position.clone();
   const muzzleWorld=new BABYLON.Vector3();vm.computeWorldMatrix(true);
   BABYLON.Vector3.TransformCoordinatesToRef(new BABYLON.Vector3(0,.03,.8),vm.getWorldMatrix(),muzzleWorld);
@@ -811,15 +836,26 @@ function shoot(){if(G.state!=="fight"&&G.state!=="buy")return;
     const hit=scene.pickWithRay(ray,m=>!!(m.metadata&&(m.metadata.enemy||m.metadata.barrel||m.metadata.remote))||obstacleMeshes.includes(m));
     const end=hit&&hit.hit?hit.pickedPoint:from.add(dir.scale(w.range));
     tracer(muzzleWorld,end,[1,.85,.4]);
-    if(hit&&hit.hit){const md=hit.pickedMesh.metadata;
+    const applyHit=(h,mul)=>{const md=h.pickedMesh.metadata;
+      const mult=Math.pow(1.15,up("dmg"))*cpPactTotals(G.pacts).dmg*syn().dmg*cpFalloff(G.weapon,h.distance)*mul;
       if(md&&md.enemy){const crit=Math.random()<(.1*up("crit")+cpPactTotals(G.pacts).crit+syn().crit);
-        damageEnemy(md.enemy,cpDamage(w.dmg,md.zone,crit,Math.pow(1.15,up("dmg"))*cpPactTotals(G.pacts).dmg*syn().dmg*cpFalloff(G.weapon,hit.distance)),md.zone,hit.pickedPoint);}
-      else if(md&&md.remote){const crit=Math.random()<(.1*up("crit")+cpPactTotals(G.pacts).crit+syn().crit);
-        mpHit(md.remote,cpDamage(w.dmg,md.zone,crit,Math.pow(1.15,up("dmg"))*cpPactTotals(G.pacts).dmg*syn().dmg*cpFalloff(G.weapon,hit.distance)),md.zone,hit.pickedPoint);}
-      else if(md&&md.barrel){hit.pickedMesh.metadata.hp-=w.dmg;
-        burst(hit.pickedPoint,[1,.6,.2],8,2,.4,.18);
-        if(hit.pickedMesh.metadata.hp<=0)explodeBarrel(hit.pickedMesh);}
-      else burst(hit.pickedPoint,[.85,.8,.7],7,1.8,.4,.14);}}
+        damageEnemy(md.enemy,cpDamage(w.dmg,md.zone,crit,mult),md.zone,h.pickedPoint);return true;}
+      if(md&&md.remote){const crit=Math.random()<(.1*up("crit")+cpPactTotals(G.pacts).crit+syn().crit);
+        mpHit(md.remote,cpDamage(w.dmg,md.zone,crit,mult),md.zone,h.pickedPoint);return true;}
+      if(md&&md.barrel){h.pickedMesh.metadata.hp-=w.dmg*mul;
+        burst(h.pickedPoint,[1,.6,.2],8,2,.4,.18);
+        if(h.pickedMesh.metadata.hp<=0)explodeBarrel(h.pickedMesh);return true;}
+      return false;};
+    if(hit&&hit.hit){if(!applyHit(hit,1)){
+      burst(hit.pickedPoint,[.85,.8,.7],7,1.8,.4,.14);
+      const surf=cpSurfaceOf(hit.pickedMesh.name),factor=cpWallbangFactor(G.weapon,surf);
+      if(factor>0){const origin=hit.pickedPoint.add(dir.scale(.15));
+        const ray2=new BABYLON.Ray(origin,dir,CP_SURFACE[surf].depth);
+        const hit2=scene.pickWithRay(ray2,m=>!!(m.metadata&&(m.metadata.enemy||m.metadata.barrel||m.metadata.remote)));
+        if(hit2&&hit2.hit){tracer(hit.pickedPoint,hit2.pickedPoint,[1,.6,.25]);
+          burst(hit.pickedPoint,[1,.75,.4],6,2.2,.35,.16);
+          if(applyHit(hit2,factor)&&now-(player.lastWallbang||0)>2.5){player.lastWallbang=now;
+            feed("🧱 Wallbang! Colpito attraverso "+(surf==="legno"?"la cassa":surf==="muro"?"il muretto":"l'edificio")+" ("+Math.round(factor*100)+"% danni)");}}}}}}
   updateHUD();}
 let knifeT=0,lastKnife=0;
 function knifeAttack(){if(G.state!=="fight"&&G.state!=="buy")return;
@@ -1538,6 +1574,10 @@ engine.runRenderLoop(()=>{const now=performance.now();const rawDt=(now-last)/100
   camera.fov+=(targetFov-camera.fov)*Math.min(1,dt*13);
   // viewmodel anim
   vmRecoil=Math.max(0,vmRecoil-dt*6);
+  if(performance.now()/1000-player.lastBurstT>.38)player.burst=0;
+  player.bloom=Math.max(0,player.bloom-dt*3.2);
+  $("cross").style.fontSize=(22+player.bloom*26)+"px";
+  $("cross").style.color=player.bloom>.55?"rgba(255,170,90,.95)":"rgba(255,255,255,.92)";
   if(player.reloading>0){player.reloading-=dt;vmReload=Math.max(0,vmReload-dt/CP_WEAPONS[G.weapon].reload);
     if(player.reloading<=0){G.ammo[G.weapon]=magSize(G.weapon);updateHUD();}}
   if(player.switchT>0)player.switchT-=dt;
