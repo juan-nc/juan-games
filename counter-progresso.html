@@ -137,7 +137,8 @@ summary{cursor:pointer;font-weight:700;color:#fff}
     <p><b>Granate nemiche 💣:</b> dal round 2 i <b>soldati</b> lanciano <b>HE</b> (e qualche flash) e i <b>cecchini</b> flashbang: li vedi <b>alzare il braccio con la granata in mano</b> per ~0,7s — quello è il segnale, <b>muoviti</b>: mirano dove sei in quel momento, se cambi posizione esplode a vuoto. La granata in volo lampeggia sul <b>radar</b> (punto rosso/bianco). Dalla flash ti salvi <b>girati dall’altra parte</b>: acceca molto meno. Rusher, scudati e boss non lanciano.</p>
     <p><b>Santuario del Rischio 🎲:</b> dal round 2 in arena appare un santuario con cristallo turchese (punto turchese sul radar, si vede anche il fascio di luce). Avvicinati e premi <b>E</b> (o 🧨) per <b>scommettere</b>: paghi (da $350, ogni tentativo costa di più, max 4 a round) e hai il <b>45%</b> di vincere soldi, vita piena, armatura, una granata o un upgrade gratis. Se perdi, il cristallo trema e il prossimo tentativo costa di più: sappi quando fermarti.</p>
     <p><b>Rifornimento aereo 🪂:</b> dal round 2, a metà combattimento una cassa scende col <b>paracadute arancio</b> (punto arancio sul radar, razzo di segnalazione acceso): atterra, il paracadute si affloscia e hai <b>50 secondi</b> per aprirla con <b>E</b> (o 🧨) prima che la recuperino i nemici. Dentro: un'<b>arma che non hai</b> gratis, kit armatura+vita, due granate o soldi. Correre a prenderla sotto il fuoco è esattamente il divertimento.</p>
-    <p><b>Motore:</b> Babylon.js, modelli e animazioni procedurali, ombre dinamiche. Versione 24 del remake.</p>
+    <p><b>Portali 🌀:</b> due anelli luminosi collegano ovest (ciano, verso A) ed est (magenta, verso B): <b>attraversali a piedi</b> e sbuchi dall'altra parte con la stessa velocità — perfetti per ruotare, fuggire o piombare alle spalle. L'ostaggio che ti segue viene con te. Dopo l'uso ricaricano ~2,5s (anelli spenti); sul radar sono i punti ciano/magenta.</p>
+    <p><b>Motore:</b> Babylon.js, modelli e animazioni procedurali, ombre dinamiche. Versione 25 del remake.</p>
   </details>
 </div>
 
@@ -290,6 +291,14 @@ function cpAirdropLoot(rng,owned){
     return {type:"grenades",grenades:[g[Math.floor(rng()*g.length)%g.length],g[Math.floor(rng()*g.length)%g.length]]};}
   return {type:"money",amount:700+Math.floor(rng()*501)};}
 function cpAirdropCanLoot(landed,looted,dist){return !!landed&&!looted&&dist<=CP_AIRDROP.interactRange;}
+// ---------- portali v25: rotazione A<->B a piedi, momentum conservato ----------
+const CP_PORTAL={radius:1.7,cooldown:2.5,exitOffset:2.7,
+  spots:[{x:-15,z:-7,name:"ovest (verso A)",color:[.15,.85,1]},
+         {x:16,z:-9,name:"est (verso B)",color:[1,.3,.85]}]};
+function cpPortalDest(i){return i===0?1:0;}
+function cpPortalCanUse(state,cd,dist){return (state==="fight"||state==="buy")&&(cd||0)<=0&&dist<=CP_PORTAL.radius;}
+function cpPortalExit(i){const d=CP_PORTAL.spots[cpPortalDest(i)];
+  return {x:d.x,z:d.z+CP_PORTAL.exitOffset};}
 const CP_STAGES=[
  {name:"Giorno a Bologna",ico:"☀️",sky:[.45,.68,.92],fog:[.62,.76,.94],fogStart:55,fogEnd:140,sun:1.35,sunCol:[1,.96,.88],hemi:.85,hemiCol:[1,1,1],ground:[.35,.3,.25],cloud:[1,1,1],cloudA:.82},
  {name:"Tramonto arancio",ico:"🌇",sky:[.98,.55,.32],fog:[.92,.58,.42],fogStart:45,fogEnd:120,sun:1.05,sunCol:[1,.62,.35],hemi:.62,hemiCol:[1,.8,.66],ground:[.3,.2,.16],cloud:[1,.72,.55],cloudA:.85},
@@ -1569,6 +1578,68 @@ function updateAirdrop(dt){
   else if(AIRDROP.shown){el.style.display="none";AIRDROP.shown=false;}
   if(!keys["KeyE"])AIRDROP.keyLatch=false;}
 
+// ---------- portali teletrasporto ovest<->est ----------
+const PORTALS={roots:[],rings:[],discs:[],lights:[],cd:0,t:0,fxT:0,uses:0};
+function spawnPortals(){PORTALS.cd=0;
+  if(PORTALS.roots.length)return;
+  CP_PORTAL.spots.forEach((sp,i)=>{
+    const root=new BABYLON.TransformNode("portal"+i,scene);root.position.set(sp.x,0,sp.z);
+    const glow=mat("portalGlow"+i,sp.color[0],sp.color[1],sp.color[2],
+      {emissive:[sp.color[0]*.9,sp.color[1]*.9,sp.color[2]*.9]});
+    const stone=mat("portalStone",.3,.32,.38);
+    [-1.75,1.75].forEach(x=>{const pil=BABYLON.MeshBuilder.CreateBox("portalPillar",
+      {width:.42,height:3.4,depth:.42},scene);
+      pil.parent=root;pil.position.set(x,1.7,0);pil.material=stone;shadows.addShadowCaster(pil);
+      const cap=BABYLON.MeshBuilder.CreateSphere("portalCap",{diameter:.5,segments:10},scene);
+      cap.parent=root;cap.position.set(x,3.55,0);cap.material=glow;cap.isPickable=false;});
+    const base=BABYLON.MeshBuilder.CreateCylinder("portalBase",
+      {height:.22,diameter:4.4,tessellation:24},scene);
+    base.parent=root;base.position.y=.11;base.material=stone;base.receiveShadows=true;
+    const ring=BABYLON.MeshBuilder.CreateTorus("portalRing",
+      {diameter:3.1,thickness:.17,tessellation:44},scene);
+    ring.parent=root;ring.position.y=1.85;ring.material=glow;ring.isPickable=false;
+    const inner=BABYLON.MeshBuilder.CreateTorus("portalInner",
+      {diameter:2.45,thickness:.07,tessellation:36},scene);
+    inner.parent=root;inner.position.y=1.85;inner.material=glow;inner.isPickable=false;
+    const disc=BABYLON.MeshBuilder.CreateDisc("portalDisc",{radius:1.42,tessellation:32},scene);
+    disc.parent=root;disc.position.y=1.85;disc.isPickable=false;
+    const dm=mat("portalDiscMat"+i,sp.color[0],sp.color[1],sp.color[2],
+      {emissive:[sp.color[0]*.55,sp.color[1]*.55,sp.color[2]*.55],alpha:.32});
+    dm.backFaceCulling=false;disc.material=dm;
+    const light=new BABYLON.PointLight("portalLight"+i,
+      new BABYLON.Vector3(sp.x,2.2,sp.z),scene);
+    light.diffuse=new BABYLON.Color3(sp.color[0],sp.color[1],sp.color[2]);
+    light.intensity=1.5;light.range=13;
+    PORTALS.roots.push(root);PORTALS.rings.push(inner);PORTALS.discs.push(disc);
+    PORTALS.lights.push(light);});
+  if(G.round<=1)feed("🌀 PORTALI attivi: anello ciano a ovest ↔ magenta a est — attraversali a piedi per ruotare A/B!");}
+function usePortal(i){const exit=cpPortalExit(i),from=CP_PORTAL.spots[i],to=CP_PORTAL.spots[cpPortalDest(i)];
+  burst(player.pos.add(new BABYLON.Vector3(0,1.4,0)),from.color,36,4.2,.8,.3,.3);
+  player.pos.x=exit.x;player.pos.z=exit.z;player.pos.y=Math.max(player.pos.y,0);
+  PORTALS.cd=CP_PORTAL.cooldown;PORTALS.uses++;
+  burst(player.pos.add(new BABYLON.Vector3(0,1.4,0)),to.color,42,4.6,.9,.32,.3);
+  if(HOSTAGE.sol&&HOSTAGE.following){HOSTAGE.sol.root.position.set(exit.x+1.2,0,exit.z+.8);
+    feed("🌀 Portale "+from.name+" → "+to.name+" (ostaggio con te)!");}
+  else feed("🌀 Portale "+from.name+" → "+to.name+"!");
+  beep(420,.22,"sine",.13,760);setTimeout(()=>beep(1180,.18,"sine",.1,-420),90);
+  const fv=$("flashvin");fv.style.background=i===0?"#bffbff":"#ffd7f4";fv.style.opacity=.34;
+  setTimeout(()=>{fv.style.opacity=0;fv.style.background="#fff";},130);}
+function updatePortals(dt){if(!PORTALS.roots.length)return;PORTALS.t+=dt;
+  if(PORTALS.cd>0)PORTALS.cd-=dt;
+  const ready=PORTALS.cd<=0;
+  PORTALS.rings.forEach((r,i)=>{r.rotation.z+=dt*(ready?(i? -2.4:2.4):.35);
+    const sc=1+Math.sin(PORTALS.t*3+i*2)*.035;r.scaling.set(sc,sc,1);});
+  PORTALS.discs.forEach((d,i)=>{d.rotation.z-=dt*(ready?1.1:.2);
+    d.material.alpha=ready?.3+Math.sin(PORTALS.t*4+i)*.09:.07;});
+  PORTALS.lights.forEach((l,i)=>{l.intensity=ready?1.4+Math.sin(PORTALS.t*4+i*2)*.4:.3;});
+  PORTALS.fxT-=dt;
+  if(ready&&PORTALS.fxT<=0){PORTALS.fxT=.45;
+    CP_PORTAL.spots.forEach(sp=>burst(new BABYLON.Vector3(sp.x,1.85,sp.z),sp.color,2,1.1,.7,.2,.5));}
+  if(!ready)return;
+  for(let i=0;i<2;i++){const sp=CP_PORTAL.spots[i];
+    const dist=Math.hypot(player.pos.x-sp.x,player.pos.z-sp.z);
+    if(cpPortalCanUse(G.state,PORTALS.cd,dist)&&player.pos.y<2.6){usePortal(i);break;}}}
+
 // ---------- flow ----------
 function startRun(){mpConnect();clearEnemies();Object.assign(G,{state:"buy",round:0,money:800,hp:100,maxhp:100,armor:0,
     kills:0,lossStreak:0,weapons:{usp:true},weapon:"usp",ammo:{},grenades:{he:0,flash:0,smoke:0,molotov:0,decoy:0},grenadeSel:"he",upgrades:{},pacts:{}});
@@ -1577,7 +1648,7 @@ function startRun(){mpConnect();clearEnemies();Object.assign(G,{state:"buy",roun
   if(isTouch)$("touch").style.display="block";
   nextRound();}
 function nextRound(){G.round++;const stg=applyStage(G.round,true);clearEnemies();clearZones();resetBomb();clearChest(true);clearHostage();clearPact();clearShrine();clearAirdrop();clearShrine();clearAirdrop();syncDrones();G.state="buy";G.phaseT=12;
-  spawnChest();spawnPact();spawnShrine();
+  spawnChest();spawnPact();spawnShrine();spawnPortals();
   player.pos.set(0,0,26);player.yaw=0;player.slideT=0;player.slideCd=0;player.lean=0;player.pitch=0;
   G.hp=Math.min(G.maxhp,G.hp+20);
   objective("Round "+G.round+" · "+stg.ico+" "+stg.name+" — compra armi (B), poi elimina i nemici o pianta la bomba in A/B");
@@ -1906,6 +1977,7 @@ function mpTick(dt){const now=performance.now();
   Object.values(MP.remotes).forEach(r=>{
     if(now-r.last>5000){feed("👋 "+r.name+" ha lasciato l'arena");r.sol.root.dispose();delete MP.remotes[r.id];return;}
     const k=Math.min(1,dt*10);
+    if(Math.hypot(r.target.x-r.sol.root.position.x,r.target.z-r.sol.root.position.z)>14)r.sol.root.position.copyFrom(r.target);
     r.sol.root.position.x+=(r.target.x-r.sol.root.position.x)*k;
     r.sol.root.position.y+=(r.target.y-r.sol.root.position.y)*k;
     r.sol.root.position.z+=(r.target.z-r.sol.root.position.z)*k;
@@ -1937,6 +2009,7 @@ function drawRadar(){const c=$("radar").getContext("2d");c.clearRect(0,0,104,104
   if(PACT.active)plot(CP_PACT.pos.x,CP_PACT.pos.z,Math.sin(G.time*8)>0?"#c77dff":"#ffffff",5);
   if(CHEST.active&&CHEST.root)plot(CHEST.pos.x,CHEST.pos.z,Math.sin(G.time*8)>0?"#ffd23f":"#fff3b0",4.6);
   if(SHRINE.active&&SHRINE.root&&SHRINE.uses<CP_SHRINE.maxUses)plot(SHRINE.pos.x,SHRINE.pos.z,Math.sin(G.time*8)>0?"#2ee6d6":"#ffffff",4.6);
+  CP_PORTAL.spots.forEach((sp,i)=>plot(sp.x,sp.z,PORTALS.cd>0?"#5a6a72":(i?"#ff4dd8":"#37e6ff"),4.4));
   if(AIRDROP.root&&!AIRDROP.looted)plot(AIRDROP.root.position.x,AIRDROP.root.position.z,Math.sin(G.time*10)>0?"#ff8c1a":"#ffffff",5);
   G.enemies.forEach(e=>{if(e.hp>0&&e.affix)plot(e.sol.root.position.x,e.sol.root.position.z,"#c77dff",e.boss?5.6:4.4);});
   Object.values(MP.remotes).forEach(r=>{if(r.hp>0)plot(r.sol.root.position.x,r.sol.root.position.z,"#4dd8ff",4);});
@@ -2033,7 +2106,7 @@ engine.runRenderLoop(()=>{const now=performance.now();const rawDt=(now-last)/100
     p.m.rotation.x+=dt*9;
     if(p.m.position.y<.12){p.m.position.y=.12;p.vel.y*=-.42;p.vel.x*=.7;p.vel.z*=.7;}
     if(p.t<=0||(p.type==="molotov"&&p.m.position.y<=.16&&p.vel.y<0)){detonate(p);projectiles.splice(i,1);}}
-  lerpStage(dt);updateWeather(dt);updateZones(dt);updateBomb(dt);updateDrones(dt);updateChest(dt);updateHostage(dt);updatePact(dt);updateShrine(dt);updateAirdrop(dt);
+  lerpStage(dt);updateWeather(dt);updateZones(dt);updateBomb(dt);updateDrones(dt);updateChest(dt);updateHostage(dt);updatePact(dt);updateShrine(dt);updateAirdrop(dt);updatePortals(dt);
   updateFx(dt);
   for(let i=tracers.length-1;i>=0;i--){tracers[i].t-=dt;
     if(tracers[i].t<=0){tracers[i].m.dispose();tracers.splice(i,1);}}
