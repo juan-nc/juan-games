@@ -164,7 +164,8 @@ summary{cursor:pointer;font-weight:700;color:#fff}
     <p><b>Killstreak 🔥:</b> le kill personali di fila nello stesso round (armi, coltello, granate, barili — non quelle di compagno/torretta/droni) accendono la serie in basso: a <b>3</b> sblocchi l'<b>UAV 📡</b> (12s: rombi rossi sopra i nemici, visibili anche attraverso i muri), a <b>5</b> il <b>Bombardamento 💥</b> (3 colpi d'artiglieria sul gruppo nemico più fitto, cerchi rossi di preavviso — allontanati anche tu), a <b>7</b> l'<b>Elicottero 🚁</b> (16s: gira sopra l'arena e mitraglia i nemici in vista). Premi <b>Y</b> (o 🔥 su touch) per usare la ricompensa pronta; quelle non usate restano per il round dopo, la serie si azzera a ogni round.</p>
     <p><b>Negozio permanente 🏪:</b> le <b>Progresso Coins</b> guadagnate morendo ora si <b>spendono</b> nel menu (e a fine run) in 6 potenziamenti <b>permanenti</b>, 5 livelli ciascuno, salvati sul telefono: <b>❤️ Cuore</b> +10 vita massima, <b>👛 Portafoglio</b> +$150 a inizio run, <b>🛡️ Corazza</b> +25 armatura iniziale, <b>🥾 Stivali</b> +3% velocità, <b>🎯 Mira</b> +4% danni, <b>🍀 Fortuna</b> +15% Coins a fine run. Ogni livello costa più del precedente: muori, investi, riparti più forte.</p>
     <p><b>Claymore 🪤:</b> nel buy costa <b>$450</b> (max 3 in tasca, max 3 piazzate): premi <b>H</b> (o 🪤 su touch) e la piazzi <b>davanti a te, rivolta dove guardi</b> — si vedono la piastra curva, le gambe, il <b>LED rosso</b> e i <b>laser</b> che segnano il cono. Dopo ~1,2s è <b>armata</b> (beep): il primo nemico che entra nel cono frontale la fa esplodere con danno <b>direzionale</b> (fortissimo davanti, quasi niente dietro — anche per te: non attraversarla dal davanti). Se sopravvive al round resta piazzata. Mettila dietro un angolo, a difesa di A/B o sulla via di fuga: i rusher la adorano, a modo loro.</p>
-    <p><b>Motore:</b> Babylon.js, modelli e animazioni procedurali, ombre dinamiche. Versione 34 del remake.</p>
+    <p><b>Ragdoll 🧸:</b> quando un soldato cade non si spegne come un burattino: il colpo lo <b>spinge nella direzione dello sparo</b> (headshot e AWP lo ribaltano, esplosioni e RPG lo fanno <b>volare e rimbalzare</b>), braccia e gambe si agitano e poi si assestano in una posa diversa ogni volta. Il boss è troppo grosso per volare: crolla e basta.</p>
+    <p><b>Motore:</b> Babylon.js, modelli e animazioni procedurali, ombre dinamiche. Versione 35 del remake.</p>
   </details>
 </div>
 
@@ -502,6 +503,17 @@ function cpClayDamage(dist,dot,mult){if(dist>=CP_CLAY.radius)return 0;
   return Math.round(CP_CLAY.dmg*(1-dist/CP_CLAY.radius)*cone*(mult||1));}
 function cpClayTriggers(armed,dist,dot,state){return !!armed&&state==="fight"&&dist<=CP_CLAY.trigger&&dot>=CP_CLAY.coneDot;}
 function cpClayDot(fx,fz,dx,dz){const l=Math.hypot(dx,dz);return l<.01?1:(fx*dx+fz*dz)/l;}
+// ---------- ragdoll v35: morte fisica, impulso dal colpo, arti a molla smorzata ----------
+const CP_RAGDOLL={gravity:14,friction:3.2,bounce:.32,restY:.25,maxPower:9};
+function cpRagdollImpulse(zone,source,boss){let p=zone==="head"?4.6:zone==="knife"?2.2:zone==="leg"?2.6:3.4;
+  if(source==="boom"||source==="bomb")p=8.5;else if(source==="strike"||source==="heli")p=5.5;
+  if(boss)p*=.35;
+  return{power:Math.min(CP_RAGDOLL.maxPower,p),
+    lift:(source==="boom"||source==="bomb")?3.4:zone==="head"?1.6:.8,
+    spin:(zone==="head"?1.6:1)*(boss?.4:1)};}
+function cpRagdollSpring(t){if(t<=0)return 0;if(t>=1.6)return 1;
+  return 1-Math.exp(-3.2*t)*Math.cos(6*t);}
+function cpRagdollFlail(t,seed){return Math.sin(t*9+(seed||0)*7)*Math.exp(-2.6*Math.max(0,t));}
 function cpAttachIcons(owned){owned=owned||{};
   return Object.keys(CP_ATTACH).filter(k=>owned[k]).map(k=>CP_ATTACH[k].ico).join("");}
 
@@ -855,10 +867,34 @@ function makeSoldier(team,boss,kind,affix){
 }
 function animateSoldier(sol,dt,speed,aiming){
   const a=sol.anim;a.t+=dt;
-  if(a.dead>0){a.dead=Math.min(1,a.dead+dt*1.6);const e=1-Math.pow(1-a.dead,2),dd=a.deadDir||1;
-    sol.root.rotation.x=-dd*e*Math.PI/2*.94;sol.root.rotation.z=dd*e*.22;sol.root.position.y=.25*e*sol.scale;
-    sol.armL.sh.rotation.x=(dd>0?-2.4:-.4)*e;sol.armR.sh.rotation.x=(dd>0?-.6:-2.1)*e;
-    sol.legL.hip.rotation.x=.5*e;sol.legR.hip.rotation.x=-.3*e;return;}
+  if(a.dead>0){a.dead=Math.min(2.2,a.dead+dt);const dd=a.deadDir||1;
+    if(!a.rag){const imp=a.deadImp||{power:3,lift:.8,spin:1},push=a.deadPush||{x:0,z:0};
+      a.rag={vx:push.x*imp.power,vz:push.z*imp.power,vy:imp.lift,
+        spin:imp.spin*(Math.random()<.5?-1:1),seed:Math.random()*10,
+        baseY:CP_RAGDOLL.restY*sol.scale,
+        armL:-2.6+Math.random()*1.6,armR:-.4-Math.random()*2,
+        legL:.2+Math.random()*.9,legR:-.2-Math.random()*.8,
+        elbowL:-.3-Math.random()*1.4,elbowR:-.3-Math.random()*1.4,
+        kneeL:Math.random()*1.2,kneeR:Math.random()*1.2,
+        head:(Math.random()-.5)*1.1,torso:(Math.random()-.5)*.7,roll:(Math.random()-.5)*.9};}
+    const r=a.rag,t=a.dead,e=cpRagdollSpring(t),fl=cpRagdollFlail(t,r.seed);
+    sol.root.position.x+=r.vx*dt;sol.root.position.z+=r.vz*dt;
+    const fr=Math.exp(-CP_RAGDOLL.friction*dt);r.vx*=fr;r.vz*=fr;
+    r.vy-=CP_RAGDOLL.gravity*dt;sol.root.position.y+=r.vy*dt;
+    if(sol.root.position.y<r.baseY){sol.root.position.y=r.baseY;
+      r.vy=r.vy<-1.2?-r.vy*CP_RAGDOLL.bounce:0;}
+    sol.root.rotation.x=-dd*e*Math.PI/2*.94;
+    sol.root.rotation.z=(dd*.22+r.roll)*e+fl*.12;
+    sol.root.rotation.y+=r.spin*dt*Math.exp(-2.2*t);
+    sol.torso.rotation.x=r.torso*e+fl*.25;sol.torso.rotation.y=fl*.3;
+    sol.headG.rotation.x=r.head*e-fl*.4;sol.headG.rotation.z=fl*.35;
+    sol.armL.sh.rotation.x=r.armL*e+fl*1.1;sol.armR.sh.rotation.x=r.armR*e-fl*1.2;
+    sol.armL.sh.rotation.z=(.5+fl*.4)*e;sol.armR.sh.rotation.z=(-.5-fl*.4)*e;
+    sol.armL.el.rotation.x=r.elbowL*e+fl*.8;sol.armR.el.rotation.x=r.elbowR*e-fl*.8;
+    sol.legL.hip.rotation.x=r.legL*e-fl*.6;sol.legR.hip.rotation.x=r.legR*e+fl*.6;
+    sol.legL.knee.rotation.x=r.kneeL*e+Math.abs(fl)*.7;
+    sol.legR.knee.rotation.x=r.kneeR*e+Math.abs(fl)*.5;
+    sol.gun.rotation.x=1.2*e+fl*.9;return;}
   const moving=speed>.3;
   if(moving)a.phase+=dt*(4.5+speed*1.15);
   const sw=moving?Math.sin(a.phase)*Math.min(.85,.35+speed*.09):0;
@@ -1305,7 +1341,10 @@ function damageEnemy(e,dmg,zone,point,quiet,source){if(e.hp<=0)return;
   if(!quiet){$("hitmarker").style.opacity=1;$("hitmarker").style.color=zone==="head"?"#ff5040":"#ffd23f";
   setTimeout(()=>$("hitmarker").style.opacity=0,90);SFX.hit();}
   if(e.boss)$("bossfill").style.width=Math.max(0,e.hp/e.maxhp*100)+"%";
-  if(e.hp<=0){e.sol.anim.dead=.001;e.sol.anim.deadDir=zone==="head"?-1:(Math.random()<.5?-1:1);if(e.slamRing){e.slamRing.dispose();e.slamRing=null;}G.kills++;
+  if(e.hp<=0){e.sol.anim.dead=.001;e.sol.anim.deadDir=zone==="head"?-1:(Math.random()<.5?-1:1);
+    e.sol.anim.deadImp=cpRagdollImpulse(zone,source,e.boss);
+    {const dx=e.sol.root.position.x-player.pos.x,dz=e.sol.root.position.z-player.pos.z,l=Math.hypot(dx,dz)||1;
+     e.sol.anim.deadPush={x:dx/l,z:dz/l};}if(e.slamRing){e.slamRing.dispose();e.slamRing=null;}G.kills++;
     const T=CP_ENEMY_TYPES[e.kind||"grunt"];
     const baseReward=zone==="head"?450:T.reward;
     const reward=cpEliteReward(baseReward,zone,e.affix);G.money+=reward;
@@ -1417,7 +1456,7 @@ function spawnAlly(){clearAlly();const sol=makeSoldier("friend",false,"ally");
 function damageAlly(dmg){if(!ALLY.sol||ALLY.hp<=0)return;
   ALLY.hp-=dmg;ALLY.sol.anim.hit=.8;
   burst(ALLY.sol.root.position.add(new BABYLON.Vector3(0,1.3,0)),[.3,.7,1],7,2,.4,.16);
-  if(ALLY.hp<=0){ALLY.hp=0;ALLY.sol.anim.dead=.001;ALLY.sol.anim.deadDir=1;
+  if(ALLY.hp<=0){ALLY.hp=0;ALLY.sol.anim.dead=.001;ALLY.sol.anim.deadDir=1;ALLY.sol.anim.deadImp=cpRagdollImpulse("body",null,false);ALLY.sol.anim.deadPush={x:0,z:0};
     feed("💀 Il COMPAGNO è caduto! Ricompralo nel buy del prossimo round ($"+CP_ALLY.revivePrice+")");
     beep(220,.5,"sawtooth",.16,-140);}
   updateHUD();}
@@ -2641,7 +2680,7 @@ function mpOnState(o){if(!o||o.id===MP.id||typeof o.x!=="number")return;
   r.target.set(o.x,o.y||0,o.z);r.yaw=o.yaw||0;r.crouch=!!o.crouch;r.lean=typeof o.lean==="number"?o.lean:0;r.slide=!!o.slide;
   const wasDead=r.dead;r.hp=(typeof o.hp==="number"?o.hp:100);r.dead=r.hp<=0;
   if(r.dead&&!wasDead){r.sol.anim.dead=.001;feed("💀 "+r.name+" è caduto");}
-  if(!r.dead&&wasDead){r.sol.anim.dead=0;r.sol.root.rotation.x=0;r.sol.root.position.copyFrom(r.target);feed("♻️ "+r.name+" è tornato in arena");}
+  if(!r.dead&&wasDead){r.sol.anim.dead=0;r.sol.anim.rag=null;r.sol.root.rotation.set(0,0,0);r.sol.root.position.copyFrom(r.target);feed("♻️ "+r.name+" è tornato in arena");}
   if(r.fire>=0&&o.fire!==r.fire&&!r.dead){r.sol.anim.recoil=1;
     const mw=new BABYLON.Vector3();r.sol.muzzle.computeWorldMatrix(true);
     r.sol.muzzle.getWorldMatrix().getTranslationToRef(mw);
