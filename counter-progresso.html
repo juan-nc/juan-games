@@ -134,7 +134,8 @@ summary{cursor:pointer;font-weight:700;color:#fff}
     <p><b>Tattiche nemiche 🧠:</b> i soldati ora si <b>accovacciano dietro le coperture</b> (e il cecchino si accovaccia per mirare), hanno <b>caricatori veri</b>: quando li svuotano si fermano a <b>ricaricare</b> con l'arma abbassata — quella è la tua finestra per avanzare o sparare. I <b>rusher</b> da vicino fanno una <b>capriola</b> laterale per schivare: non sprecare il caricatore dove erano un attimo prima.</p>
     <p><b>Grafica ✨:</b> <b>glow</b> su nuclei, lenti, droni e traccianti, <b>lampo di volata</b> che illumina davvero i muri vicini, <b>bossoli</b> che volano e rimbalzano, <b>fori di proiettile</b> che restano su casse e muri e impatti diversi per superficie: schegge dal legno, polvere dal cemento, scintille dal metallo, terra dal suolo. Sul telefono la qualità adattiva spegne il glow da sola se serve.</p>
     <p><b>Meteo e audio 🌧️:</b> ogni stage ha il suo cielo vivo — <b>polline</b> dorato di giorno, <b>braci</b> al tramonto, <b>lucciole</b> neon di notte e <b>pioggia vera con fulmini e tuoni</b> nella tempesta. Senti i tuoi <b>passi</b> (piano se accovacciato) e quelli dei nemici vicini: ascolta prima di girare l’angolo. Pioggia e vento fanno da sottofondo, e sul telefono le particelle calano da sole se serve.</p>
-    <p><b>Motore:</b> Babylon.js, modelli e animazioni procedurali, ombre dinamiche. Versione 21 del remake.</p>
+    <p><b>Granate nemiche 💣:</b> dal round 2 i <b>soldati</b> lanciano <b>HE</b> (e qualche flash) e i <b>cecchini</b> flashbang: li vedi <b>alzare il braccio con la granata in mano</b> per ~0,7s — quello è il segnale, <b>muoviti</b>: mirano dove sei in quel momento, se cambi posizione esplode a vuoto. La granata in volo lampeggia sul <b>radar</b> (punto rosso/bianco). Dalla flash ti salvi <b>girati dall’altra parte</b>: acceca molto meno. Rusher, scudati e boss non lanciano.</p>
+    <p><b>Motore:</b> Babylon.js, modelli e animazioni procedurali, ombre dinamiche. Versione 22 del remake.</p>
   </details>
 </div>
 
@@ -363,8 +364,22 @@ function cpLightningDelay(rng){return 4+rng()*7;}
 function cpStepVolume(speed,crouch,dist){const sf=Math.max(0,Math.min(1,(speed||0)/8));
   const att=1/(1+Math.max(0,dist||0)*.2);
   return Math.min(.12,.12*sf*(crouch?.32:1)*att);}
+// ---------- granate nemiche v22: lancio telegrafato, schivabile ----------
+const CP_ENADE={fromRound:2,minDist:11,maxDist:30,windup:.7,fuse:.55,heRadius:6.5,heDmg:52,flashRadius:15,cooldown:9};
+function cpEnemyNadeCan(kind,round,dist,sees,cd,left,blind){
+  if(kind!=="grunt"&&kind!=="sniper")return false;
+  if(round<CP_ENADE.fromRound||!sees||blind)return false;
+  if(dist<CP_ENADE.minDist||dist>CP_ENADE.maxDist)return false;
+  return (cd||0)<=0&&(left||0)>0;}
+function cpEnemyNadeType(kind,rng){if(kind==="sniper")return "flash";return rng()<.3?"flash":"he";}
+function cpEnemyNadeCount(round){return round>=8?2:1;}
+function cpEnemyNadeDamage(dist){if(dist>=CP_ENADE.heRadius)return 0;
+  return Math.round(CP_ENADE.heDmg*(1-dist/CP_ENADE.heRadius));}
+function cpEnemyNadeFlight(dist){return Math.max(.75,Math.min(1.7,dist/17));}
+function cpFlashStrength(dist,looking){if(dist>=CP_ENADE.flashRadius)return 0;
+  return (1-dist/CP_ENADE.flashRadius)*(looking?1:.35);}
 /*ENDPURE*/
-if(typeof module!=="undefined"&&module.exports){module.exports={CP_WEAPONS,CP_UPGRADES,cpKillReward,cpRoundBonus,cpDamage,cpEnemyCount,cpEnemyHp,cpCoins,cpDraftPick,cpEnemyHitScale,cpDamageAngle,CP_ENEMY_TYPES,cpEnemyType,cpShieldDamage,CP_KNIFE,cpPellets,cpFalloff,cpKnifeDamage,CP_BOMB,CP_SITES,cpInSite,cpBombBeep,CP_BOSS,cpBossPhase,cpSlamDamage,CP_DRONE,cpDroneCount,cpDroneDamage,cpDroneInterval,CP_ELITE,cpEliteAffix,cpEliteHp,cpEliteSpeed,cpEliteReward,cpVampHeal,cpExplosiveDamage,CP_CHEST,cpChestReward,CP_STAGES,cpStageForRound,CP_HOSTAGE,cpHostageRound,cpHostageState,CP_PERF,cpPerfScale,cpPerfNextTier,cpParticleCount,cpPerfStartTier,CP_MOVE,cpSlideCanStart,cpSlideSpeedAt,cpLeanTarget,CP_PACT,CP_PACTS,cpPactRound,cpPactOffer,cpPactTotals,CP_SYNERGIES,cpSynergyLevel,cpSynergyTotals,cpSynergyGain,CP_RECOIL,CP_PEN,CP_SURFACE,cpRecoilAt,cpBurstSpread,cpSurfaceOf,cpWallbangFactor,cpWallbangDamage,CP_TACTICS,cpEnemyMag,cpEnemyReload,cpRollCan,cpCrouchWant,CP_FX,cpFxForTier,CP_IMPACT,cpImpactKind,cpImpactFx,CP_WEATHER,cpWeatherForStage,cpWeatherRate,cpLightningDelay,cpStepVolume};}
+if(typeof module!=="undefined"&&module.exports){module.exports={CP_WEAPONS,CP_UPGRADES,cpKillReward,cpRoundBonus,cpDamage,cpEnemyCount,cpEnemyHp,cpCoins,cpDraftPick,cpEnemyHitScale,cpDamageAngle,CP_ENEMY_TYPES,cpEnemyType,cpShieldDamage,CP_KNIFE,cpPellets,cpFalloff,cpKnifeDamage,CP_BOMB,CP_SITES,cpInSite,cpBombBeep,CP_BOSS,cpBossPhase,cpSlamDamage,CP_DRONE,cpDroneCount,cpDroneDamage,cpDroneInterval,CP_ELITE,cpEliteAffix,cpEliteHp,cpEliteSpeed,cpEliteReward,cpVampHeal,cpExplosiveDamage,CP_CHEST,cpChestReward,CP_STAGES,cpStageForRound,CP_HOSTAGE,cpHostageRound,cpHostageState,CP_PERF,cpPerfScale,cpPerfNextTier,cpParticleCount,cpPerfStartTier,CP_MOVE,cpSlideCanStart,cpSlideSpeedAt,cpLeanTarget,CP_PACT,CP_PACTS,cpPactRound,cpPactOffer,cpPactTotals,CP_SYNERGIES,cpSynergyLevel,cpSynergyTotals,cpSynergyGain,CP_RECOIL,CP_PEN,CP_SURFACE,cpRecoilAt,cpBurstSpread,cpSurfaceOf,cpWallbangFactor,cpWallbangDamage,CP_TACTICS,cpEnemyMag,cpEnemyReload,cpRollCan,cpCrouchWant,CP_FX,cpFxForTier,CP_IMPACT,cpImpactKind,cpImpactFx,CP_WEATHER,cpWeatherForStage,cpWeatherRate,cpLightningDelay,cpStepVolume,CP_ENADE,cpEnemyNadeCan,cpEnemyNadeType,cpEnemyNadeCount,cpEnemyNadeDamage,cpEnemyNadeFlight,cpFlashStrength};}
 </script>
 <script>
 "use strict";
@@ -580,9 +595,12 @@ function makeSoldier(team,boss,kind,affix){
   if(kind==="hostage"){part(headG,.4,.14,.4,0,.42,0,accent,"cap");
     part(headG,.4,.05,.24,0,.36,.28,accent,"capbrim");}
   const meshes=[];root.getChildMeshes().forEach(m=>meshes.push(m));
+  const nadeMesh=BABYLON.MeshBuilder.CreateSphere("enade",{diameter:.24,segments:10},scene);
+  nadeMesh.material=mat("enadeMat",.85,.3,.08,{emissive:[.8,.2,.02]});nadeMesh.parent=armL.el;
+  nadeMesh.position.set(0,-.5,.06);nadeMesh.isPickable=false;nadeMesh.isVisible=false;
   if(kind==="hostage")meshes.forEach(m=>{if(["helmet","brim","visor","backpack","gunbody","barrel","mag","sight","pad"].includes(m.name))m.isVisible=false;});
-  return{root,hips,torso,headG,head,armL,armR,legL,legR,gun,muzzle,meshes,scale:s,
-    anim:{phase:Math.random()*6,state:"idle",t:0,dead:0,recoil:0,reload:0,hit:0,slam:0,deadDir:1,handsUp:false,crouch:0,crouchT:0,roll:0}};
+  return{root,hips,torso,headG,head,armL,armR,legL,legR,gun,muzzle,meshes,nadeMesh,scale:s,
+    anim:{phase:Math.random()*6,state:"idle",t:0,dead:0,recoil:0,reload:0,hit:0,slam:0,deadDir:1,handsUp:false,crouch:0,crouchT:0,roll:0,throwP:0}};
 }
 function animateSoldier(sol,dt,speed,aiming){
   const a=sol.anim;a.t+=dt;
@@ -623,6 +641,12 @@ function animateSoldier(sol,dt,speed,aiming){
     sol.armL.sh.rotation.z=.35;sol.armR.sh.rotation.z=-.35;
     sol.headG.rotation.x=-.18;sol.torso.rotation.x=.02;}
   else{sol.armL.sh.rotation.z=0;sol.armR.sh.rotation.z=0;}
+  if(sol.nadeMesh)sol.nadeMesh.isVisible=(a.throwP||0)>0;
+  if(a.throwP>0){const tp=Math.min(1,a.throwP);
+    sol.armL.sh.rotation.x=tp<.55?-1.1-1.8*(tp/.55):-2.9+1.9*((tp-.55)/.45);
+    sol.armL.el.rotation.x=tp<.55?-.9*(tp/.55):-.9+.8*((tp-.55)/.45);
+    sol.armR.sh.rotation.x=-.5;sol.torso.rotation.y-=.45*Math.sin(tp*Math.PI);
+    sol.torso.rotation.x-=.18*Math.sin(tp*Math.PI);sol.headG.rotation.x=-.15*Math.sin(tp*Math.PI);}
   a.hit=Math.max(0,(a.hit||0)-dt*5);
   if(a.hit>0){sol.torso.rotation.x-=a.hit*.38;sol.headG.rotation.x-=a.hit*.45;
     sol.armL.sh.rotation.x-=a.hit*.7;sol.armR.sh.rotation.x+=a.hit*.4;}
@@ -828,7 +852,7 @@ function spawnEnemy(i,boss){const kind=cpEnemyType(G.round,i,boss);const T=CP_EN
   const baseSpeed=(boss?2.1:2.6+Math.random()*.9+Math.min(1.2,G.round*.06))*T.speed;
   const e={sol,kind,affix:affix||null,hp,maxhp:hp,boss:!!boss,
     speed:cpEliteSpeed(baseSpeed,affix),shootT:(boss?2:kind==="sniper"?3.4:2.2+Math.random()*1.8)+(G.round<=1?1.8:0),
-    burst:0,mag:cpEnemyMag(kind),reloadT:0,rollCd:1+Math.random()*2,strafe:Math.random()<.5?-1:1,strafeT:0,cover:null,coverT:0,vel:new BABYLON.Vector3(),slamT:4.5,slamState:0,slamP:0,slamRing:null,enraged:false};
+    burst:0,mag:cpEnemyMag(kind),reloadT:0,nadeCd:5+Math.random()*6,nadeT:0,nadeType:null,nades:cpEnemyNadeCount(G.round),rollCd:1+Math.random()*2,strafe:Math.random()<.5?-1:1,strafeT:0,cover:null,coverT:0,vel:new BABYLON.Vector3(),slamT:4.5,slamState:0,slamP:0,slamRing:null,enraged:false};
   sol.meshes.forEach(m=>{m.metadata={enemy:e,zone:m.name==="head"||m.name==="lens"?"head":(m.name==="shield"||m.name==="shieldstripe"||m.name==="shieldslit"?"shield":(m.name==="thigh"||m.name==="shin"||m.name==="boot"?"leg":"body"))};});
   G.enemies.push(e);
   if(affix){feed("✨ ELITE "+affix+" in arrivo (−"+T.name+")!");beep(1320,.12,"sine",.12,240);}
@@ -1107,16 +1131,22 @@ function detonate(p){const pos=p.m.position.clone();p.m.dispose();
     burst(pos,[1,.55,.15],55,7,.8,.5,-2);
     G.enemies.forEach(e=>{if(e.hp>0){const d=BABYLON.Vector3.Distance(e.sol.root.position,pos);
       if(d<8)damageEnemy(e,Math.round(110*(1-d/8)),"body",e.sol.root.position.add(new BABYLON.Vector3(0,1,0)));}});
-    const pd=BABYLON.Vector3.Distance(player.pos,pos);if(pd<6)hurtPlayer(Math.round(45*(1-pd/6)),pos);
+    const pd=BABYLON.Vector3.Distance(player.pos,pos);
+    if(p.enemy){const ed=cpEnemyNadeDamage(pd);if(ed>0)hurtPlayer(ed,pos);}
+    else if(pd<6)hurtPlayer(Math.round(45*(1-pd/6)),pos);
     barrels.forEach(b=>{if(!b.metadata.dead&&BABYLON.Vector3.Distance(b.position,pos)<7)setTimeout(()=>explodeBarrel(b),120);});
   }else if(p.type==="smoke"){spawnSmoke(pos);
   }else if(p.type==="molotov"){spawnMolotov(pos);
   }else if(p.type==="decoy"){spawnDecoy(pos);
   }else{burst(pos,[1,1,1],40,5,.5,.6,0);beep(2400,.4,"sine",.15,-1600);
-    G.enemies.forEach(e=>{if(e.hp>0&&BABYLON.Vector3.Distance(e.sol.root.position,pos)<16)e.blindT=3.2;});
+    G.enemies.forEach(e=>{if(e.hp>0&&BABYLON.Vector3.Distance(e.sol.root.position,pos)<16)e.blindT=p.enemy?.8:3.2;});
     const pd=BABYLON.Vector3.Distance(player.pos,pos);
-    if(pd<14){$("flashvin").style.opacity=Math.max(0,1-pd/14);
-      setTimeout(()=>$("flashvin").style.opacity=0,900);}}}
+    const fwd=camera.getForwardRay(1).direction,toF=pos.subtract(camera.position);
+    const looking=toF.length()>.1&&BABYLON.Vector3.Dot(fwd,toF.normalize())>.25;
+    const strength=cpFlashStrength(pd,looking);
+    if(strength>0){$("flashvin").style.opacity=strength;
+      setTimeout(()=>$("flashvin").style.opacity=0,Math.round(350+1250*strength));
+      if(p.enemy)feed(looking?"✨ FLASH! Sei accecato!":"✨ Flash schivata girandoti!");}}}
 
 // ---------- scrigno roguelike ----------
 const CHEST={root:null,lidPivot:null,light:null,pos:new BABYLON.Vector3(),active:false,opening:false,t:0,baseY:0,spawnedRound:0,fxT:0};
@@ -1496,6 +1526,17 @@ function bindTouch(){isTouch=true;
 if("ontouchstart" in window)bindTouch();
 
 // ---------- enemy AI ----------
+function enemyThrow(e,dist){const type=e.nadeType||"he";e.nades--;e.nadeCd=CP_ENADE.cooldown+Math.random()*4;
+  const from=e.sol.root.position.add(new BABYLON.Vector3(0,1.75*e.sol.scale,0));
+  const target=player.pos.clone();target.y=.15;
+  const T=cpEnemyNadeFlight(dist),delta=target.subtract(from);
+  const m=BABYLON.MeshBuilder.CreateSphere("enadefly",{diameter:.26,segments:10},scene);
+  m.material=mat(type==="he"?"enadeHe":"enadeFlash",type==="he"?.85:.95,type==="he"?.3:.95,type==="he"?.08:.9,
+    {emissive:type==="he"?[.85,.2,.02]:[.9,.9,.85]});
+  m.position=from;m.isPickable=false;
+  projectiles.push({m,type,enemy:true,t:T+CP_ENADE.fuse,
+    vel:new BABYLON.Vector3(delta.x/T,(delta.y+.5*13*T*T)/T,delta.z/T)});
+  beep(type==="he"?420:1500,.14,"square",.09,type==="he"?-160:500);}
 function updateEnemy(e,dt){const sol=e.sol;
   if(e.hp<=0){animateSoldier(sol,dt,0,false);return;}
   const toPlayer=player.pos.subtract(sol.root.position);toPlayer.y=0;
@@ -1539,6 +1580,16 @@ function updateEnemy(e,dt){const sol=e.sol;
     if(e.slamState!==0){animateSoldier(sol,dt,0,false);return;}
   }
   e.rollCd=Math.max(0,(e.rollCd||0)-dt);e.reloadT=Math.max(0,(e.reloadT||0)-dt);
+  e.nadeCd=Math.max(0,(e.nadeCd||0)-dt);
+  if(e.nadeT>0){e.nadeT-=dt;sol.anim.throwP=1-Math.max(0,e.nadeT)/CP_ENADE.windup;
+    sol.root.rotation.y=Math.atan2(dir.x,dir.z);sol.anim.crouchT=0;
+    if(e.nadeT<=0){sol.anim.throwP=0;enemyThrow(e,dist);}
+    animateSoldier(sol,dt,0,true);return;}
+  if(G.state==="fight"&&!defusing&&!decoyZone&&e.reloadT<=0&&sol.anim.roll<=0&&
+     cpEnemyNadeCan(e.kind,G.round,dist,sees,e.nadeCd,e.nades,e.blindT>0)){
+    e.nadeType=cpEnemyNadeType(e.kind,Math.random);e.nadeT=CP_ENADE.windup;e.burst=0;
+    feed(e.nadeType==="he"?"💣 Granata nemica in arrivo: MUOVITI!":"✨ Flash nemica: GIRATI!");
+    beep(880,.16,"square",.1,440);animateSoldier(sol,dt,0,true);return;}
   if(cpRollCan(e.kind,dist,sees,e.rollCd)&&G.state==="fight"&&!(e.blindT>0)){
     e.rollCd=CP_TACTICS.rollCd+Math.random()*1.5;sol.anim.roll=1;e.burst=0;
     const side=new BABYLON.Vector3(-dir.z,0,dir.x).scale(e.strafe);
@@ -1703,6 +1754,8 @@ function drawRadar(){const c=$("radar").getContext("2d");c.clearRect(0,0,104,104
   G.enemies.forEach(e=>{if(e.hp>0&&e.affix)plot(e.sol.root.position.x,e.sol.root.position.z,"#c77dff",e.boss?5.6:4.4);});
   Object.values(MP.remotes).forEach(r=>{if(r.hp>0)plot(r.sol.root.position.x,r.sol.root.position.z,"#4dd8ff",4);});
   drones.forEach(d=>plot(d.root.position.x,d.root.position.z,"#37e6ff",2.6));
+  projectiles.forEach(p=>{if(p.enemy)plot(p.m.position.x,p.m.position.z,
+    Math.sin(G.time*14)>0?(p.type==="he"?"#ff2020":"#ffffff"):"#ffb020",4.2);});
   zones.forEach(z=>{if(z.type==="decoy"&&z.hp>0)plot(z.pos.x,z.pos.z,Math.sin(G.time*12)>0?"#37e6ff":"#ffffff",4.6);});
   if(HOSTAGE.sol){plot(CP_HOSTAGE.extract.x,CP_HOSTAGE.extract.z,"#2eff7a",4.4);
     plot(HOSTAGE.sol.root.position.x,HOSTAGE.sol.root.position.z,Math.sin(G.time*9)>0?"#ffffff":"#37e6ff",4.8);}
