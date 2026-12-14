@@ -247,9 +247,10 @@ summary{cursor:pointer;font-weight:700;color:#fff}
     <p><b>Granata EMP 📡:</b> nel buy $300 (G lancia, X cambia). L'impulso <b>stordisce</b> i nemici nel raggio (boss poco), <b>frigge il Falco</b> 🦅 fermandolo in aria con danni veri, <b>rivela il Fantasma</b> 👻 per 4 secondi e <b>resetta la miccia</b> del kamikaze 💣 se sta per esplodere. Attenzione: se esplode vicino a te, <b>radar e laser</b> vanno in tilt per un paio di secondi — lanciala e allontanati.</p>
     <p><b>Artiglieria 🎯:</b> dal round 4 i nemici chiamano salve di artiglieria sulla tua posizione: cerchi rossi a terra, fischio in arrivo, poi BOOM. Esci dal cerchio prima che cada il colpo — ma se attiri i nemici dentro, il fuoco amico li fa a pezzi gratis.</p>
     <p><b>Visore termico 🔭:</b> premi <b>N</b> (o 🔭 su touch): schermo verde notturno e tutti i corpi caldi — nemici, boss, compagno — brillano arancio anche al buio e nella tempesta; il <b>Fantasma 👻</b> viene rivelato. La batteria si scarica in ~18 secondi e si ricarica da spento: usalo a intermittenza, specie nello stage notte neon.</p>
+    <p><b>Zona tossica ☣️:</b> dal round 3, dopo 22 secondi di combattimento un muro di gas verde si stringe verso il centro dell'arena (anello verde anche sul radar). Fuori dalla zona perdi vita ogni secondo, e il danno sale coi round — ma vale anche per i nemici: attirare uno scudato o un cecchino nel gas è una strategia vera. Niente camper, si gioca al centro.</p>
     <p><b>Scatto tattico 💨:</b> premi <b>Alt</b> (o 💨 su touch) per uno scatto fulmineo nella direzione in cui ti stai muovendo — anche laterale o indietro, anche in aria; da fermo vai in avanti. Dura un attimo, lascia una scia azzurra e si ricarica in ~2,6 secondi (💨 in HUD). Perfetto per uscire da un cerchio di artiglieria, schivare lo slam del boss o rompere la mira di uno sniper. In multiplayer gli altri vedono lo scatto sul tuo soldato.</p>
     <p><b>Ingegnere 🔧:</b> dal round 5 (mai nei round boss) un nemico con casco giallo e zaino attrezzi resta indietro e ogni tanto <b>si inginocchia e pianta una mina</b> davanti a sé (max 3 attive): disco scuro con LED rosso lampeggiante e anello rosso a terra, punto giallo/rosso sul radar, bip sempre più veloce se ti avvicini. Se ci passi sopra esplode e fa malissimo anche ai suoi compagni — <b>saltala</b> (in aria non scatta), girale intorno, oppure <b>sparale da lontano</b> e falla esplodere tra i nemici. Uccidi l'ingegnere prima che riempia l'arena di mine: vale $650.</p>
-    <p><b>Motore:</b> Babylon.js, modelli e animazioni procedurali, ombre dinamiche. Versione 64 del remake.</p>
+    <p><b>Motore:</b> Babylon.js, modelli e animazioni procedurali, ombre dinamiche. Versione 65 del remake.</p>
   </details>
 </div>
 
@@ -1108,6 +1109,15 @@ function cpArtyEnemyDamage(dist){if(dist>=CP_ARTY.radius)return 0;return Math.ro
 function cpArtyTarget(px,pz,r1,r2){const a=(r1||0)*6.2832,d=Math.sqrt(Math.min(1,Math.max(0,r2||0)))*CP_ARTY.spread;
   const cl=v=>Math.max(-CP_ARTY.bound,Math.min(CP_ARTY.bound,v));
   return{x:cl(px+Math.cos(a)*d),z:cl(pz+Math.sin(a)*d)};}
+
+const CP_TOX={fromRound:3,delay:22,shrink:42,startR:44,minR:14,cx:0,cz:-4,dpsBase:4,dpsCap:14,enemyDps:9};
+function cpToxRound(round){return round>=CP_TOX.fromRound;}
+function cpToxPhase(t){return t<CP_TOX.delay?0:(t<CP_TOX.delay+CP_TOX.shrink?1:2);}
+function cpToxRadius(t){const ph=cpToxPhase(t);if(ph===0)return CP_TOX.startR;if(ph===2)return CP_TOX.minR;
+  const k=(t-CP_TOX.delay)/CP_TOX.shrink,sm=k*k*(3-2*k);return CP_TOX.startR+(CP_TOX.minR-CP_TOX.startR)*sm;}
+function cpToxDps(round,t){if(cpToxPhase(t)===0)return 0;
+  return Math.min(CP_TOX.dpsCap,CP_TOX.dpsBase+Math.max(0,round-CP_TOX.fromRound)+cpToxPhase(t)*2);}
+function cpToxOutside(x,z,r){return Math.hypot(x-CP_TOX.cx,z-CP_TOX.cz)>r;}
 /*ENDPURE*/
 if(typeof module!=="undefined"&&module.exports){module.exports={CP_WEAPONS,CP_UPGRADES,cpKillReward,cpRoundBonus,cpDamage,cpEnemyCount,cpEnemyHp,cpCoins,cpDraftPick,cpEnemyHitScale,cpDamageAngle,CP_ENEMY_TYPES,cpEnemyType,cpShieldDamage,CP_KNIFE,cpPellets,cpFalloff,cpKnifeDamage,CP_BOMB,CP_SITES,cpInSite,cpBombBeep,CP_BOSS,cpBossPhase,cpSlamDamage,CP_BOSS2,cpBossKind,cpBarrageDamage,cpBarrageHit,cpVentDamage,CP_DRONE,cpDroneCount,cpDroneDamage,cpDroneInterval,CP_ELITE,cpEliteAffix,cpEliteHp,cpEliteSpeed,cpEliteReward,cpVampHeal,cpExplosiveDamage,CP_CHEST,cpChestReward,CP_STAGES,cpStageForRound,CP_HOSTAGE,cpHostageRound,cpHostageState,CP_PERF,cpPerfScale,cpPerfNextTier,cpParticleCount,cpPerfStartTier,CP_MOVE,cpSlideCanStart,cpSlideSpeedAt,cpLeanTarget,CP_PACT,CP_PACTS,cpPactRound,cpPactOffer,cpPactTotals,CP_SYNERGIES,cpSynergyLevel,cpSynergyTotals,cpSynergyGain,CP_RECOIL,CP_PEN,CP_SURFACE,cpRecoilAt,cpBurstSpread,cpSurfaceOf,cpWallbangFactor,cpWallbangDamage,CP_TACTICS,cpEnemyMag,cpEnemyReload,cpRollCan,cpCrouchWant,CP_FX,cpFxForTier,CP_IMPACT,cpImpactKind,cpImpactFx,CP_WEATHER,cpWeatherForStage,cpWeatherRate,cpLightningDelay,cpStepVolume,CP_ENADE,cpEnemyNadeCan,cpEnemyNadeType,cpEnemyNadeCount,cpEnemyNadeDamage,cpEnemyNadeFlight,cpFlashStrength,CP_MEDIC,cpMedicHealRate,cpMedicPick,cpMedicCanHeal,CP_CONTRACTS,cpContractDef,cpContractPool,cpContractNeed,cpContractReward,cpContractPick,cpContractNew,cpContractApply,cpContractStreakBonus,cpContractText,CP_ROCKET,cpRocketDamage,cpRocketSelfDamage,cpWeaponOrder,cpNextWeapon,CP_FLAME,cpFlameDamage,cpFlameInCone,cpBurnDamage,CP_FALCO,cpFalcoCount,cpFalcoRadial,cpFalcoCrashDamage,cpFalcoCrashEnemyDamage,cpEnemyCenterY,CP_HOOK,cpHookCanFire,cpHookTargetOk,cpHookVelocity,cpHookArrived,cpHookRelease,CP_MUTATORS,CP_MUT_NEUTRAL,cpMutatorFull,cpMutatorForRound,cpMutatorText,cpMutatorHp,cpMutatorSpeed,cpMutatorReward,cpMutatorJump,CP_BOLT,cpBoltDamage,cpBoltBleed,cpBoltZone,cpBoltDrop,CP_SETTINGS,cpClampSetting,cpSettingsClean,cpLookDelta,cpBaseFov,cpCanPause,CP_JET,cpJetCanUse,cpJetFuel,cpJetVy,cpJetHud,CP_CRYO,cpCryoFreeze,cpCryoDamage,cpCryoSlowMul,CP_GHOST,cpGhostCount,cpGhostAlpha,cpGhostSpeedMul,cpGhostRadar,CP_ZIP,cpZipLen,cpZipPoint,cpZipSpeed,cpZipCanGrab,cpZipCanLift,cpZipDrop,cpZipEase,CP_MUSIC,cpMusicStepDur,cpMidiFreq,cpMusicIntensity,cpMusicNote,CP_DIFFS,cpDiffClean,cpDiffDef,cpDiffHpMul,cpDiffScale,CP_COMBO,cpComboNext,cpComboBonus,cpComboText,cpComboCounts,CP_SHIELD,cpShieldMax,cpShieldAbsorb,cpShieldRegen,CP_DASH,cpDashCanStart,cpDashSpeedAt,cpDashDir,cpDashHud,CP_THERM,cpThermCanToggle,cpThermBatt,cpThermGlow,cpThermHud,CP_ENG,cpEngCount,cpEngCanBuild,cpMineDamage,cpMineBlast,cpMineTriggers};}
 </script>
@@ -2064,6 +2074,38 @@ function updateArty(dt){if(G.state!=="fight"){if(ARTY.shells.length)clearArty();
         const d=Math.hypot(e.sol.root.position.x-sh.x,e.sol.root.position.z-sh.z);
         const ed=cpArtyEnemyDamage(d);
         if(ed>0)damageEnemy(e,ed,"body",e.sol.root.position.add(new BABYLON.Vector3(0,.9,0)),true,"arty");});}}}
+
+// ---------- zona tossica v65 ----------
+const TOX={t:0,wall:null,ring:null,announced:0,tickT:0,fxT:0};
+function clearTox(){if(TOX.wall){TOX.wall.dispose();TOX.wall=null;}if(TOX.ring){TOX.ring.dispose();TOX.ring=null;}
+  TOX.t=0;TOX.announced=0;TOX.tickT=0;TOX.fxT=0;}
+function ensureToxMeshes(){if(TOX.wall)return;
+  TOX.wall=BABYLON.MeshBuilder.CreateCylinder("toxwall",{diameter:2,height:16,tessellation:48,openEnded:true},scene);
+  TOX.wall.position.set(CP_TOX.cx,8,CP_TOX.cz);TOX.wall.isPickable=false;
+  TOX.wall.material=mat("toxWall",.25,.95,.35,{emissive:[.1,.55,.15],alpha:.13});
+  TOX.wall.material.backFaceCulling=false;
+  TOX.ring=BABYLON.MeshBuilder.CreateTorus("toxring",{diameter:2,thickness:.035,tessellation:64},scene);
+  TOX.ring.position.set(CP_TOX.cx,.16,CP_TOX.cz);TOX.ring.rotation.x=Math.PI/2;TOX.ring.isPickable=false;
+  TOX.ring.material=mat("toxRing",.3,1,.4,{emissive:[.15,.8,.2]});}
+function updateTox(dt){if(G.state!=="fight"||!cpToxRound(G.round)){if(TOX.wall)TOX.wall.setEnabled(false);if(TOX.ring)TOX.ring.setEnabled(false);return;}
+  TOX.t+=dt;ensureToxMeshes();TOX.wall.setEnabled(true);TOX.ring.setEnabled(true);
+  const r=cpToxRadius(TOX.t),ph=cpToxPhase(TOX.t);
+  TOX.wall.scaling.set(r,1,r);TOX.ring.scaling.set(r,1,r);
+  TOX.wall.material.alpha=.1+.05*Math.abs(Math.sin(G.time*2.2))+(ph===2?.05:0);
+  TOX.wall.rotation.y+=dt*.05;
+  if(TOX.announced===0&&TOX.t>=CP_TOX.delay-6){TOX.announced=1;feed("☣️ GAS TOSSICO in arrivo: tra 6s la zona sicura si stringe verso il centro (anello verde)!");beep(520,.3,"square",.12,-160);}
+  if(TOX.announced===1&&ph>=1){TOX.announced=2;feed("☣️ La zona si sta stringendo! Resta dentro l'anello verde o il gas ti mangia");beep(392,.4,"square",.13,-120);}
+  if(TOX.announced===2&&ph===2){TOX.announced=3;feed("☣️ ZONA CHIUSA: fuori dall'anello verde si muore in fretta");beep(262,.5,"sawtooth",.13,-80);}
+  TOX.fxT-=dt;
+  if(TOX.fxT<=0){TOX.fxT=.14;const a=Math.random()*6.283;
+    burst(new BABYLON.Vector3(CP_TOX.cx+Math.cos(a)*r,.6+Math.random()*2.4,CP_TOX.cz+Math.sin(a)*r),[.35,1,.4],3,.7,.8,.4,1.2);}
+  TOX.tickT-=dt;
+  if(TOX.tickT<=0){TOX.tickT=1;const dps=cpToxDps(G.round,TOX.t);
+    if(dps>0&&cpToxOutside(player.pos.x,player.pos.z,r)){
+      feed("☣️ Sei nel GAS! Corri dentro l'anello verde (-"+dps+" vita/s)");
+      hurtPlayer(dps,new BABYLON.Vector3(CP_TOX.cx,1,CP_TOX.cz));}
+    if(dps>0)G.enemies.slice().forEach(e=>{if(e.hp>0&&cpToxOutside(e.sol.root.position.x,e.sol.root.position.z,r))
+      damageEnemy(e,CP_TOX.enemyDps,"body",e.sol.root.position.add(new BABYLON.Vector3(0,.9,0)),true,"tox");});}}
 
 // ---------- viewmodel ----------
 const vm=new BABYLON.TransformNode("vm",scene);vm.parent=camera;vm.position.set(.24,-.24,.55);
@@ -3887,7 +3929,7 @@ function startRun(){achEvent({type:"run"});mpConnect();clearEnemies();const mt=m
   $("start").style.display="none";$("gameover").style.display="none";$("hud").style.display="block";
   if(isTouch)$("touch").style.display="block";
   nextRound();}
-function nextRound(){G.round++;achEvent({type:"round",round:G.round});const stg=applyStage(G.round,true);resetDestructibles();resetCars();clearEnemies();clearZones();resetBomb();clearChest(true);clearHostage();clearPact();clearShrine();clearAirdrop();clearDrops();clearArty();clearEngMines();player.adrenT=0;player.cryoSlowT=0;COMBO.n=0;COMBO.left=0;comboRender();JET.fuel=CP_JET.fuelMax;JET.thrusting=false;G.shield=cpShieldMax(up("shield"));G.shieldDelayT=0;syncDrones();G.state="buy";G.phaseT=12;
+function nextRound(){G.round++;achEvent({type:"round",round:G.round});const stg=applyStage(G.round,true);resetDestructibles();resetCars();clearEnemies();clearZones();resetBomb();clearChest(true);clearHostage();clearPact();clearShrine();clearAirdrop();clearDrops();clearArty();clearEngMines();clearTox();player.adrenT=0;player.cryoSlowT=0;COMBO.n=0;COMBO.left=0;comboRender();JET.fuel=CP_JET.fuelMax;JET.thrusting=false;G.shield=cpShieldMax(up("shield"));G.shieldDelayT=0;syncDrones();G.state="buy";G.phaseT=12;
   spawnChest();spawnPact();spawnShrine();spawnPortals();buildZip();ZIP.ride=null;ZIP.lift=null;if(ZIP.pulley)ZIP.pulley.setEnabled(false);zipPrompt(null);
   player.pos.set(0,0,26);player.yaw=0;player.slideT=0;player.slideCd=0;player.dashT=0;player.dashCd=0;player.lean=0;player.pitch=0;
   if(ALLY.sol&&ALLY.hp>0){ALLY.maxhp=Math.max(ALLY.maxhp,cpAllyHp(G.round));
@@ -3908,6 +3950,7 @@ function startFight(){closeBuy();clearPact();G.state="fight";
   spawnHostage();scheduleAirdrop();
   objective(bossRound?"Elimina il BOSS e la sua scorta!":HOSTAGE.sol?"Libera l'ostaggio 🙋 (punto bianco sul radar) e scortalo a sud, o elimina i nemici ("+G.enemies.length+")":"Elimina i nemici ("+G.enemies.length+") o pianta la bomba in A/B (tieni E nel sito)");
   feed("⚔️ Round "+G.round+" — "+G.enemies.length+" nemici");
+  if(cpToxRound(G.round))feed("☣️ Dal round 3: dopo "+CP_TOX.delay+"s il gas tossico stringe la zona verso il centro — niente camper!");
   const mix={};G.enemies.forEach(e=>{if(e.kind!=="grunt"&&!e.boss)mix[e.kind]=(mix[e.kind]||0)+1;});
   const mixTxt=Object.keys(mix).map(k=>CP_ENEMY_TYPES[k].ico+" "+CP_ENEMY_TYPES[k].name+" ×"+mix[k]).join(" · ");
   if(mixTxt)feed("⚠️ "+mixTxt+" — scudo: mira testa/gambe, cecchino: coperture, medico 🩺: uccidilo per primo");
@@ -4555,6 +4598,11 @@ function drawRadar(){const c=$("radar").getContext("2d");c.clearRect(0,0,104,104
     if(Math.hypot(rx,rz)>49)return;
     c.fillStyle=color;c.beginPath();c.arc(52+rx,52+rz,r,0,7);c.fill();}
   plot(-22,-22,"#ffa028",4);plot(22,-22,"#4da3ff",4);
+  if(G.state==="fight"&&cpToxRound(G.round)){const tr=cpToxRadius(TOX.t)*50/42;
+    let tdx=(CP_TOX.cx-player.pos.x)*50/42,tdz=(CP_TOX.cz-player.pos.z)*50/42;
+    const trx=tdx*Math.cos(rot)-tdz*Math.sin(rot),trz=tdx*Math.sin(rot)+tdz*Math.cos(rot);
+    c.strokeStyle=Math.sin(G.time*6)>0?"#3dff5a":"#1d9e38";c.lineWidth=2;
+    c.beginPath();c.arc(52+trx,52+trz,tr,0,7);c.stroke();c.lineWidth=1;}
   if(BOMB.planted&&BOMB.mesh)plot(BOMB.mesh.position.x,BOMB.mesh.position.z,Math.sin(G.time*10)>0?"#ff2020":"#ffffff",4.6);
   G.enemies.forEach(e=>{if(e.hp>0){const kami=e.kind==="kamikaze";
     if(e.kind==="ghost"&&!cpGhostRadar(e.ghostReveal||0,G.time+(e.ghostSeed||0)))return;
@@ -4708,7 +4756,7 @@ engine.runRenderLoop(()=>{const now=performance.now();const rawDt=(now-last)/100
     if(p.t<=0||(p.type==="molotov"&&p.m.position.y<=.16&&p.vel.y<0)){detonate(p);projectiles.splice(i,1);}}
   updateBurning(dt);updateBleeding(dt);
   lerpStage(dt);updateWeather(dt);updateMusic();updateZones(dt);updateBomb(dt);updateDrones(dt);updateChest(dt);updateHostage(dt);updatePact(dt);updateShrine(dt);updateAirdrop(dt);updatePortals(dt);updateAlly(dt);updateTurret(dt);updateClaymores(dt);updateStreak(dt);updateDestruct(dt);updateCars(dt);
-  updateFx(dt);updateLaser();updateHook(dt);updateDrops(dt);updateZip(dt);updateArty(dt);
+  updateFx(dt);updateLaser();updateHook(dt);updateDrops(dt);updateZip(dt);updateArty(dt);updateTox(dt);
   for(let i=tracers.length-1;i>=0;i--){tracers[i].t-=dt;
     if(tracers[i].t<=0){tracers[i].m.dispose();tracers.splice(i,1);}}
   if(G.state==="fight"||G.state==="buy")drawRadar();
