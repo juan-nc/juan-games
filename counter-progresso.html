@@ -131,7 +131,8 @@ summary{cursor:pointer;font-weight:700;color:#fff}
     <p><b>Movimento 🛝:</b> mentre corri (Shift) premi <b>C</b> per la <b>scivolata</b>: sfrecci in avanti basso, con polvere e camera inclinata — puoi sparare mentre scivoli e saltare per uscirne con slancio. Con <b>Q/F</b> ti <b>sporgi</b> da dietro le coperture (lean): la camera si sposta di lato, utile per sbirciare senza esporti tutto. Su touch: pulsante 🛝 per scivolare, ◀ ▶ per sporgerti. In multiplayer gli altri vedono scivolata e lean sul tuo soldato.</p>
     <p><b>Altare del Patto ⚖️:</b> ai round 2, 6, 10… durante la buy appare un altare (punto viola-bianco sul radar, a sud-est dello spawn): chiudi il buy (B), avvicinati e premi <b>E</b> (o 🧨) per scegliere tra un <b>patto del diavolo</b> 😈 e uno <b>dell'angelo</b> 👼 — entrambi danno un bonus forte ma con un prezzo permanente (vita, velocità, danni o soldi). Puoi anche lasciar stare. Il timer buy si ferma mentre scegli.</p>
     <p><b>Recoil e wallbang 🧱:</b> ogni arma ha un <b>pattern di rinculo</b> fisso e imparabile (AK sale e serpeggia, P90 quasi fermo, AWP un calcio solo): il primo colpo è preciso, in raffica il mirino si allarga — tira giù il mouse per compensare, o spara a raffiche corte. I proiettili <b>attraversano casse di legno e muretti sottili</b> con danni ridotti (AWP e AK penetrano di più, USP quasi niente): se sai che c'è qualcuno dietro una cassa, sparagli attraverso. Edifici e pavimento no.</p>
-    <p><b>Motore:</b> Babylon.js, modelli e animazioni procedurali, ombre dinamiche. Versione 17 del remake.</p>
+    <p><b>Tattiche nemiche 🧠:</b> i soldati ora si <b>accovacciano dietro le coperture</b> (e il cecchino si accovaccia per mirare), hanno <b>caricatori veri</b>: quando li svuotano si fermano a <b>ricaricare</b> con l'arma abbassata — quella è la tua finestra per avanzare o sparare. I <b>rusher</b> da vicino fanno una <b>capriola</b> laterale per schivare: non sprecare il caricatore dove erano un attimo prima.</p>
+    <p><b>Motore:</b> Babylon.js, modelli e animazioni procedurali, ombre dinamiche. Versione 18 del remake.</p>
   </details>
 </div>
 
@@ -199,6 +200,13 @@ function cpEnemyType(round,i,boss){if(boss)return"boss";
   return"grunt";}
 function cpEnemyHp(round,boss,kind){const base=boss?900+round*160:70+round*12;
   return Math.round(base*(CP_ENEMY_TYPES[kind||(boss?"boss":"grunt")]||CP_ENEMY_TYPES.grunt).hp);}
+const CP_TACTICS={mag:{grunt:12,rusher:18,sniper:3,shield:12,boss:28},reload:{grunt:1.5,rusher:1.3,sniper:2.2,shield:1.7,boss:1.9},rollTime:.55,rollSpeed:8.5,rollCd:3.2,crouchDrop:.34};
+function cpEnemyMag(kind){return CP_TACTICS.mag[kind]||12;}
+function cpEnemyReload(kind){return CP_TACTICS.reload[kind]||1.5;}
+function cpRollCan(kind,dist,sees,cd){return kind==="rusher"&&sees&&dist>5.5&&dist<11&&(cd||0)<=0;}
+function cpCrouchWant(kind,atCover,reloading,sees,dist){if(reloading)return true;
+  if(kind==="sniper"&&sees&&dist>14)return true;
+  return !!atCover&&kind!=="rusher"&&kind!=="shield";}
 function cpShieldDamage(dmg,zone){return zone==="shield"?Math.max(1,Math.round(dmg*.18)):dmg;}
 function cpCoins(roundsSurvived,kills){return roundsSurvived*10+Math.floor(kills/2);}
 function cpDraftPick(rng,n){const pool=CP_UPGRADES.slice();const out=[];while(out.length<(n||3)&&pool.length){out.push(pool.splice(Math.floor(rng()*pool.length),1)[0]);}return out;}
@@ -322,7 +330,7 @@ function cpWallbangFactor(w,surface){const sf=CP_SURFACE[surface];if(!sf)return 
   const f=(CP_PEN[w]||0)*sf.factor;return f<.12?0:f;}
 function cpWallbangDamage(dmg,w,surface){return Math.round(dmg*cpWallbangFactor(w,surface));}
 /*ENDPURE*/
-if(typeof module!=="undefined"&&module.exports){module.exports={CP_WEAPONS,CP_UPGRADES,cpKillReward,cpRoundBonus,cpDamage,cpEnemyCount,cpEnemyHp,cpCoins,cpDraftPick,cpEnemyHitScale,cpDamageAngle,CP_ENEMY_TYPES,cpEnemyType,cpShieldDamage,CP_KNIFE,cpPellets,cpFalloff,cpKnifeDamage,CP_BOMB,CP_SITES,cpInSite,cpBombBeep,CP_BOSS,cpBossPhase,cpSlamDamage,CP_DRONE,cpDroneCount,cpDroneDamage,cpDroneInterval,CP_ELITE,cpEliteAffix,cpEliteHp,cpEliteSpeed,cpEliteReward,cpVampHeal,cpExplosiveDamage,CP_CHEST,cpChestReward,CP_STAGES,cpStageForRound,CP_HOSTAGE,cpHostageRound,cpHostageState,CP_PERF,cpPerfScale,cpPerfNextTier,cpParticleCount,cpPerfStartTier,CP_MOVE,cpSlideCanStart,cpSlideSpeedAt,cpLeanTarget,CP_PACT,CP_PACTS,cpPactRound,cpPactOffer,cpPactTotals,CP_SYNERGIES,cpSynergyLevel,cpSynergyTotals,cpSynergyGain,CP_RECOIL,CP_PEN,CP_SURFACE,cpRecoilAt,cpBurstSpread,cpSurfaceOf,cpWallbangFactor,cpWallbangDamage};}
+if(typeof module!=="undefined"&&module.exports){module.exports={CP_WEAPONS,CP_UPGRADES,cpKillReward,cpRoundBonus,cpDamage,cpEnemyCount,cpEnemyHp,cpCoins,cpDraftPick,cpEnemyHitScale,cpDamageAngle,CP_ENEMY_TYPES,cpEnemyType,cpShieldDamage,CP_KNIFE,cpPellets,cpFalloff,cpKnifeDamage,CP_BOMB,CP_SITES,cpInSite,cpBombBeep,CP_BOSS,cpBossPhase,cpSlamDamage,CP_DRONE,cpDroneCount,cpDroneDamage,cpDroneInterval,CP_ELITE,cpEliteAffix,cpEliteHp,cpEliteSpeed,cpEliteReward,cpVampHeal,cpExplosiveDamage,CP_CHEST,cpChestReward,CP_STAGES,cpStageForRound,CP_HOSTAGE,cpHostageRound,cpHostageState,CP_PERF,cpPerfScale,cpPerfNextTier,cpParticleCount,cpPerfStartTier,CP_MOVE,cpSlideCanStart,cpSlideSpeedAt,cpLeanTarget,CP_PACT,CP_PACTS,cpPactRound,cpPactOffer,cpPactTotals,CP_SYNERGIES,cpSynergyLevel,cpSynergyTotals,cpSynergyGain,CP_RECOIL,CP_PEN,CP_SURFACE,cpRecoilAt,cpBurstSpread,cpSurfaceOf,cpWallbangFactor,cpWallbangDamage,CP_TACTICS,cpEnemyMag,cpEnemyReload,cpRollCan,cpCrouchWant};}
 </script>
 <script>
 "use strict";
@@ -539,7 +547,7 @@ function makeSoldier(team,boss,kind,affix){
   const meshes=[];root.getChildMeshes().forEach(m=>meshes.push(m));
   if(kind==="hostage")meshes.forEach(m=>{if(["helmet","brim","visor","backpack","gunbody","barrel","mag","sight","pad"].includes(m.name))m.isVisible=false;});
   return{root,hips,torso,headG,head,armL,armR,legL,legR,gun,muzzle,meshes,scale:s,
-    anim:{phase:Math.random()*6,state:"idle",t:0,dead:0,recoil:0,reload:0,hit:0,slam:0,deadDir:1,handsUp:false}};
+    anim:{phase:Math.random()*6,state:"idle",t:0,dead:0,recoil:0,reload:0,hit:0,slam:0,deadDir:1,handsUp:false,crouch:0,crouchT:0,roll:0}};
 }
 function animateSoldier(sol,dt,speed,aiming){
   const a=sol.anim;a.t+=dt;
@@ -553,12 +561,15 @@ function animateSoldier(sol,dt,speed,aiming){
   sol.legL.hip.rotation.x=sw;sol.legR.hip.rotation.x=-sw;
   sol.legL.knee.rotation.x=moving?Math.max(0,-Math.cos(a.phase))*.9:0;
   sol.legR.knee.rotation.x=moving?Math.max(0,Math.cos(a.phase))*.9:0;
-  sol.hips.position.y=.98+(moving?Math.abs(Math.sin(a.phase))*.07:Math.sin(a.t*1.8)*.012);
+  a.crouch+=((a.crouchT||0)-a.crouch)*Math.min(1,dt*7);
+  sol.hips.position.y=.98-a.crouch*CP_TACTICS.crouchDrop+(moving?Math.abs(Math.sin(a.phase))*.07:Math.sin(a.t*1.8)*.012);
+  if(a.crouch>.03&&!moving){sol.legL.hip.rotation.x=-1.15*a.crouch;sol.legR.hip.rotation.x=-.55*a.crouch;
+    sol.legL.knee.rotation.x=1.7*a.crouch;sol.legR.knee.rotation.x=1.25*a.crouch;}
   sol.torso.rotation.y=moving?Math.sin(a.phase)*.12:Math.sin(a.t*.7)*.05;
-  sol.torso.rotation.x=moving?.14:.03;
+  sol.torso.rotation.x=(moving?.14:.03)+a.crouch*.22;
   a.recoil=Math.max(0,a.recoil-dt*7);
   if(a.reload>0){a.reload=Math.max(0,a.reload-dt);
-    const p=Math.sin(Math.min(1,(1.4-a.reload)/1.4)*Math.PI);
+    const p=Math.sin(Math.max(0,Math.min(1,(1.4-a.reload)/1.4))*Math.PI);
     sol.armR.sh.rotation.x=-1.15+p*.5;sol.armR.el.rotation.x=-.5-p*.9;
     sol.armL.sh.rotation.x=-1.0-p*.4;sol.armL.el.rotation.x=-.9-p*.6;
     sol.headG.rotation.x=p*.45;sol.gun.rotation.x=p*.7;
@@ -580,6 +591,12 @@ function animateSoldier(sol,dt,speed,aiming){
   a.hit=Math.max(0,(a.hit||0)-dt*5);
   if(a.hit>0){sol.torso.rotation.x-=a.hit*.38;sol.headG.rotation.x-=a.hit*.45;
     sol.armL.sh.rotation.x-=a.hit*.7;sol.armR.sh.rotation.x+=a.hit*.4;}
+  if(a.roll>0){a.roll=Math.max(0,a.roll-dt/CP_TACTICS.rollTime);const rp=1-a.roll;
+    sol.root.rotation.x=-rp*Math.PI*2;sol.root.position.y=Math.sin(rp*Math.PI)*.45;
+    sol.armL.sh.rotation.x=-2.6;sol.armR.sh.rotation.x=-2.6;
+    sol.legL.hip.rotation.x=-1.4;sol.legR.hip.rotation.x=-1.1;
+    sol.legL.knee.rotation.x=1.9;sol.legR.knee.rotation.x=1.9;
+    if(a.roll<=0){sol.root.rotation.x=0;sol.root.position.y=0;}}
   if(a.slam>0){const p=Math.min(1,a.slam),raise=Math.sin(p*Math.PI*.5);
     sol.armL.sh.rotation.x=-2.9*raise;sol.armR.sh.rotation.x=-2.9*raise;
     sol.armL.el.rotation.x=-.2;sol.armR.el.rotation.x=-.2;
@@ -691,7 +708,7 @@ function spawnEnemy(i,boss){const kind=cpEnemyType(G.round,i,boss);const T=CP_EN
   const baseSpeed=(boss?2.1:2.6+Math.random()*.9+Math.min(1.2,G.round*.06))*T.speed;
   const e={sol,kind,affix:affix||null,hp,maxhp:hp,boss:!!boss,
     speed:cpEliteSpeed(baseSpeed,affix),shootT:(boss?2:kind==="sniper"?3.4:2.2+Math.random()*1.8)+(G.round<=1?1.8:0),
-    burst:0,strafe:Math.random()<.5?-1:1,strafeT:0,cover:null,coverT:0,vel:new BABYLON.Vector3(),slamT:4.5,slamState:0,slamP:0,slamRing:null,enraged:false};
+    burst:0,mag:cpEnemyMag(kind),reloadT:0,rollCd:1+Math.random()*2,strafe:Math.random()<.5?-1:1,strafeT:0,cover:null,coverT:0,vel:new BABYLON.Vector3(),slamT:4.5,slamState:0,slamP:0,slamRing:null,enraged:false};
   sol.meshes.forEach(m=>{m.metadata={enemy:e,zone:m.name==="head"||m.name==="lens"?"head":(m.name==="shield"||m.name==="shieldstripe"||m.name==="shieldslit"?"shield":(m.name==="thigh"||m.name==="shin"||m.name==="boot"?"leg":"body"))};});
   G.enemies.push(e);
   if(affix){feed("✨ ELITE "+affix+" in arrivo (−"+T.name+")!");beep(1320,.12,"sine",.12,240);}
@@ -1359,6 +1376,11 @@ function updateEnemy(e,dt){const sol=e.sol;
       e.slamT=CP_BOSS.slamCooldown*(e.enraged?.6:1);}}
     if(e.slamState!==0){animateSoldier(sol,dt,0,false);return;}
   }
+  e.rollCd=Math.max(0,(e.rollCd||0)-dt);e.reloadT=Math.max(0,(e.reloadT||0)-dt);
+  if(cpRollCan(e.kind,dist,sees,e.rollCd)&&G.state==="fight"&&!(e.blindT>0)){
+    e.rollCd=CP_TACTICS.rollCd+Math.random()*1.5;sol.anim.roll=1;e.burst=0;
+    const side=new BABYLON.Vector3(-dir.z,0,dir.x).scale(e.strafe);
+    e.rollDir=dir.scale(.55).add(side).normalize();beep(700,.09,"sine",.05,300);}
   let move=new BABYLON.Vector3(),speedNow=0;
   const isDefuser=BOMB.planted&&BOMB.defuser===e&&BOMB.mesh;
   if(isDefuser){const toBomb=BOMB.mesh.position.subtract(sol.root.position);toBomb.y=0;
@@ -1379,21 +1401,25 @@ function updateEnemy(e,dt){const sol=e.sol;
   else if(dist<T.preferred-2.5)move=dir.scale(-.8);
   if(sees&&dist<26&&e.kind!=="shield"&&!isDefuser){const side=new BABYLON.Vector3(-dir.z,0,dir.x).scale(e.strafe*(e.kind==="rusher"?.3:.55));
     move=move.add(side);}
-  if(move.length()>.01){move.normalize();speedNow=e.speed*(e.blindT>0?.35:1)*(isDefuser?1.25:1)*(e.enraged?CP_BOSS.enrageSpeed:1);
+  if(sol.anim.roll>0&&e.rollDir)move=e.rollDir.clone();
+  if(move.length()>.01){move.normalize();speedNow=(sol.anim.roll>0?CP_TACTICS.rollSpeed:e.speed*(e.reloadT>0?.45:1))*(e.blindT>0?.35:1)*(isDefuser?1.25:1)*(e.enraged?CP_BOSS.enrageSpeed:1);
     sol.root.position.addInPlace(move.scale(speedNow*dt));
     collideXZ(sol.root.position,.5,0);}
   const targetYaw=Math.atan2(dir.x,dir.z);
   let dy=targetYaw-sol.root.rotation.y;
   while(dy>Math.PI)dy-=Math.PI*2;while(dy<-Math.PI)dy+=Math.PI*2;
   sol.root.rotation.y+=dy*Math.min(1,dt*6);
+  const atCover=e.coverT>0&&e.cover&&Math.hypot(e.cover[0]-sol.root.position.x,e.cover[1]-sol.root.position.z)<=1.8;
+  sol.anim.crouchT=cpCrouchWant(e.kind,atCover,e.reloadT>0,sees,dist)&&sol.anim.roll<=0?1:0;
   // shooting
   e.shootT-=dt;
-  if(sees&&G.state==="fight"&&dist<T.range){
-    if(e.shootT<=0){e.burst=T.burst+(e.enraged?3:0)+Math.floor(Math.random()*2);e.shootT=(T.cooldown+Math.random()*1.1)*(e.enraged?.6:1);
-      sol.anim.reload=Math.random()<.18?1.4:0;
+  if(sees&&G.state==="fight"&&dist<T.range&&e.reloadT<=0&&sol.anim.roll<=0){
+    if(e.shootT<=0){e.burst=Math.min(T.burst+(e.enraged?3:0)+Math.floor(Math.random()*2),e.mag);e.shootT=(T.cooldown+Math.random()*1.1)*(e.enraged?.6:1);
       if(e.kind==="sniper")beep(1900,.12,"sine",.05);}
     if(e.burst>0){e.burstT=(e.burstT||0)-dt;
-      if(e.burstT<=0){e.burstT=T.burstGap;e.burst--;sol.anim.recoil=1;SFX.eshoot();
+      if(e.burstT<=0){e.burstT=T.burstGap;e.burst--;e.mag--;sol.anim.recoil=1;SFX.eshoot();
+        if(e.mag<=0){e.burst=0;e.reloadT=cpEnemyReload(e.kind);sol.anim.reload=e.reloadT;
+          e.mag=cpEnemyMag(e.kind);e.shootT=Math.max(e.shootT,e.reloadT+.2);}
         const mw=new BABYLON.Vector3();sol.muzzle.computeWorldMatrix(true);
         sol.muzzle.getWorldMatrix().getTranslationToRef(mw);
         const spread=.5+dist*.045+(player.crouch?.5:0);
