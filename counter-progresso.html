@@ -166,7 +166,8 @@ summary{cursor:pointer;font-weight:700;color:#fff}
     <p><b>Negozio permanente 🏪:</b> le <b>Progresso Coins</b> guadagnate morendo ora si <b>spendono</b> nel menu (e a fine run) in 6 potenziamenti <b>permanenti</b>, 5 livelli ciascuno, salvati sul telefono: <b>❤️ Cuore</b> +10 vita massima, <b>👛 Portafoglio</b> +$150 a inizio run, <b>🛡️ Corazza</b> +25 armatura iniziale, <b>🥾 Stivali</b> +3% velocità, <b>🎯 Mira</b> +4% danni, <b>🍀 Fortuna</b> +15% Coins a fine run. Ogni livello costa più del precedente: muori, investi, riparti più forte.</p>
     <p><b>Claymore 🪤:</b> nel buy costa <b>$450</b> (max 3 in tasca, max 3 piazzate): premi <b>H</b> (o 🪤 su touch) e la piazzi <b>davanti a te, rivolta dove guardi</b> — si vedono la piastra curva, le gambe, il <b>LED rosso</b> e i <b>laser</b> che segnano il cono. Dopo ~1,2s è <b>armata</b> (beep): il primo nemico che entra nel cono frontale la fa esplodere con danno <b>direzionale</b> (fortissimo davanti, quasi niente dietro — anche per te: non attraversarla dal davanti). Se sopravvive al round resta piazzata. Mettila dietro un angolo, a difesa di A/B o sulla via di fuga: i rusher la adorano, a modo loro.</p>
     <p><b>Ragdoll 🧸:</b> quando un soldato cade non si spegne come un burattino: il colpo lo <b>spinge nella direzione dello sparo</b> (headshot e AWP lo ribaltano, esplosioni e RPG lo fanno <b>volare e rimbalzare</b>), braccia e gambe si agitano e poi si assestano in una posa diversa ogni volta. Il boss è troppo grosso per volare: crolla e basta.</p>
-    <p><b>Motore:</b> Babylon.js, modelli e animazioni procedurali, ombre dinamiche. Versione 36 del remake.</p>
+    <p><b>Coperture distruttibili 📦🧱:</b> le <b>casse di legno</b> e i <b>muretti di cemento</b> hanno punti vita: a furia di colpi si scuriscono, si inclinano e alla fine <b>crollano in detriti</b>, aprendo la linea di tiro (la cassa impilata sopra cade a terra). Le esplosioni — HE, RPG, barili, kamikaze — le spazzano via in fretta, il coltello le scheggia da vicino. I muretti reggono molto più delle casse. A ogni round l'arena torna intera. Se un nemico si nasconde dietro una cassa, non devi più girarci intorno: <b>distruggila</b>.</p>
+    <p><b>Motore:</b> Babylon.js, modelli e animazioni procedurali, ombre dinamiche. Versione 37 del remake.</p>
   </details>
 </div>
 
@@ -651,6 +652,18 @@ function cpMetaTotals(levels){return {
   dmg:1+.04*cpMetaLevel(levels,"mira"),
   coins:1+.15*cpMetaLevel(levels,"fortuna")};}
 function cpMetaCoinsEarned(base,levels){return Math.round((base||0)*cpMetaTotals(levels).coins);}
+// ---------- coperture distruttibili v37: casse e muretti con HP ----------
+const CP_DESTRUCT={crate:{hp:130,debris:16,ico:"📦"},wallmid:{hp:460,debris:24,ico:"🧱"}};
+function cpDestructKind(name){if(name==="crate")return"crate";
+  if(name&&name.indexOf("wallmid")===0)return"wallmid";return null;}
+function cpDestructHp(kind,size){const d=CP_DESTRUCT[kind];if(!d)return 0;
+  if(kind==="crate")return Math.round(d.hp*Math.pow(Math.max(.5,size||2.2)/2.2,1.6));
+  return d.hp;}
+function cpDestructStage(hp,maxhp){if(hp<=0)return 3;const f=hp/Math.max(1,maxhp);
+  return f>.66?0:f>.33?1:2;}
+function cpDestructBlastDamage(dist,radius,dmg){if(dist>=radius)return 0;
+  return Math.round(dmg*(1-dist/radius));}
+function cpDestructShotDamage(dmg,mul){return Math.max(1,Math.round(dmg*(mul==null?1:mul)));}
 /*ENDPURE*/
 if(typeof module!=="undefined"&&module.exports){module.exports={CP_WEAPONS,CP_UPGRADES,cpKillReward,cpRoundBonus,cpDamage,cpEnemyCount,cpEnemyHp,cpCoins,cpDraftPick,cpEnemyHitScale,cpDamageAngle,CP_ENEMY_TYPES,cpEnemyType,cpShieldDamage,CP_KNIFE,cpPellets,cpFalloff,cpKnifeDamage,CP_BOMB,CP_SITES,cpInSite,cpBombBeep,CP_BOSS,cpBossPhase,cpSlamDamage,CP_DRONE,cpDroneCount,cpDroneDamage,cpDroneInterval,CP_ELITE,cpEliteAffix,cpEliteHp,cpEliteSpeed,cpEliteReward,cpVampHeal,cpExplosiveDamage,CP_CHEST,cpChestReward,CP_STAGES,cpStageForRound,CP_HOSTAGE,cpHostageRound,cpHostageState,CP_PERF,cpPerfScale,cpPerfNextTier,cpParticleCount,cpPerfStartTier,CP_MOVE,cpSlideCanStart,cpSlideSpeedAt,cpLeanTarget,CP_PACT,CP_PACTS,cpPactRound,cpPactOffer,cpPactTotals,CP_SYNERGIES,cpSynergyLevel,cpSynergyTotals,cpSynergyGain,CP_RECOIL,CP_PEN,CP_SURFACE,cpRecoilAt,cpBurstSpread,cpSurfaceOf,cpWallbangFactor,cpWallbangDamage,CP_TACTICS,cpEnemyMag,cpEnemyReload,cpRollCan,cpCrouchWant,CP_FX,cpFxForTier,CP_IMPACT,cpImpactKind,cpImpactFx,CP_WEATHER,cpWeatherForStage,cpWeatherRate,cpLightningDelay,cpStepVolume,CP_ENADE,cpEnemyNadeCan,cpEnemyNadeType,cpEnemyNadeCount,cpEnemyNadeDamage,cpEnemyNadeFlight,cpFlashStrength,CP_MEDIC,cpMedicHealRate,cpMedicPick,cpMedicCanHeal,CP_CONTRACTS,cpContractDef,cpContractPool,cpContractNeed,cpContractReward,cpContractPick,cpContractNew,cpContractApply,cpContractStreakBonus,cpContractText,CP_ROCKET,cpRocketDamage,cpRocketSelfDamage,cpWeaponOrder,cpNextWeapon};}
 </script>
@@ -711,7 +724,8 @@ const colliders=[];const obstacleMeshes=[];
 function box(name,w,h,d,x,y,z,material,opts){const m=BABYLON.MeshBuilder.CreateBox(name,{width:w,height:h,depth:d},scene);
   m.position.set(x,y,z);m.material=material;m.receiveShadows=true;
   if(!opts||opts.shadow!==false)shadows.addShadowCaster(m);
-  if(opts&&opts.collide){colliders.push({minX:x-w/2,maxX:x+w/2,minZ:z-d/2,maxZ:z+d/2,top:y+h/2});obstacleMeshes.push(m);}
+  if(opts&&opts.collide){const col={minX:x-w/2,maxX:x+w/2,minZ:z-d/2,maxZ:z+d/2,top:y+h/2};
+    colliders.push(col);obstacleMeshes.push(m);m.metadata=Object.assign({},m.metadata,{collider:col});}
   return m;}
 const ground=BABYLON.MeshBuilder.CreateGround("ground",{width:120,height:120},scene);
 ground.material=new BABYLON.StandardMaterial("gm",scene);ground.material.diffuseTexture=groundTexture();
@@ -731,12 +745,21 @@ building(-24,-24,16,12,15,0);building(24,-24,16,12,18,1);building(-26,10,13,16,1
 building(26,12,13,15,14,3);building(0,-30,15,9,11,4);building(-8,28,14,10,10,1);building(16,29,12,9,13,0);
 // mid structures / covers
 const crateMat=mat("crate",.62,.47,.3),crateMat2=mat("crate2",.45,.5,.42);
-function crate(x,z,s,y){box("crate",s,s,s,x,(y||0)+s/2,z,Math.random()<.5?crateMat:crateMat2,{collide:true});}
+// coperture distruttibili: registro, detriti con fisica, respawn a inizio round
+const destructibles=[],debrisFx=[];let lastDestructFeed=0;
+function registerDestruct(m,kind,size){m.material=m.material.clone(m.name+"_mat");
+  const hp=cpDestructHp(kind,size);
+  const d={mesh:m,kind,size:size||2.2,hp,maxhp:hp,dead:false,stage:0,
+    pos:m.position.clone(),rotZ:0,fallTo:null,fallV:0,
+    color:m.material.diffuseColor.clone(),collider:m.metadata.collider};
+  m.metadata.destruct=d;destructibles.push(d);return d;}
+function crate(x,z,s,y){const m=box("crate",s,s,s,x,(y||0)+s/2,z,Math.random()<.5?crateMat:crateMat2,{collide:true});
+  registerDestruct(m,"crate",s);}
 crate(-6,-8,2.2);crate(-6,-8,2.2,2.2);crate(7,-4,2.2);crate(0,6,2.6);crate(-14,2,2.2);crate(14,4,2.2);
 crate(-18,-14,2.6);crate(18,-16,2.6);crate(-3,18,2.2);crate(10,20,2.2);crate(-20,22,2.2);crate(4,-18,2.2);
-box("wallmid",10,3.2,1.2,0,1.6,-12,mat("concrete",.66,.66,.64),{collide:true});
-box("wallmid2",1.2,3.2,10,-12,1.6,14,mat("concrete",.66,.66,.64),{collide:true});
-box("wallmid3",1.2,3.2,10,13,1.6,-2,mat("concrete",.66,.66,.64),{collide:true});
+registerDestruct(box("wallmid",10,3.2,1.2,0,1.6,-12,mat("concrete",.66,.66,.64),{collide:true}),"wallmid");
+registerDestruct(box("wallmid2",1.2,3.2,10,-12,1.6,14,mat("concrete",.66,.66,.64),{collide:true}),"wallmid");
+registerDestruct(box("wallmid3",1.2,3.2,10,13,1.6,-2,mat("concrete",.66,.66,.64),{collide:true}),"wallmid");
 // trees
 for(const[tx,tz]of[[-30,-4],[31,-8],[-16,30],[30,26],[8,-26],[-32,26]]){
   const trunk=BABYLON.MeshBuilder.CreateCylinder("trunk",{height:2.6,diameter:.55},scene);
@@ -1720,6 +1743,7 @@ function explodeKamikaze(e){if(e.kamiDone)return;e.kamiDone=true;
   if(TURRET.root&&TURRET.hp>0){const d=BABYLON.Vector3.Distance(TURRET.root.position,pos);
     if(d<CP_KAMI.radius)damageTurret(cpKamiBlastDamage(d));}
   const pdmg=cpKamiDamage(pd0,G.round);if(pdmg>0)hurtPlayer(pdmg,pos);
+  blastDestruct(pos,CP_KAMI.radius,170);
   barrels.forEach(b=>{if(!b.metadata.dead&&BABYLON.Vector3.Distance(b.position,pos)<CP_KAMI.radius)
     setTimeout(()=>explodeBarrel(b),120);});
   setTimeout(()=>{if(!e.sol.root.isDisposed())e.sol.root.dispose();},400);
@@ -1732,8 +1756,65 @@ function explodeBarrel(b){if(b.metadata.dead)return;b.metadata.dead=true;
   G.enemies.forEach(e=>{if(e.hp>0){const d=BABYLON.Vector3.Distance(e.sol.root.position,p);
     if(d<7)damageEnemy(e,Math.round(120*(1-d/7)),"body",e.sol.root.position.add(new BABYLON.Vector3(0,1,0)),false,"boom");}});
   const pd=BABYLON.Vector3.Distance(player.pos,p);if(pd<6)hurtPlayer(Math.round(55*(1-pd/6)),p);
+  blastDestruct(p,7,150);
   barrels.forEach(o=>{if(o!==b&&!o.metadata.dead&&BABYLON.Vector3.Distance(o.position,p)<6)
     setTimeout(()=>explodeBarrel(o),140);});}
+function damageDestruct(d,dmg,point){if(!d||d.dead||dmg<=0)return;
+  d.hp-=dmg;const st=cpDestructStage(d.hp,d.maxhp);
+  const at=point||d.mesh.position;
+  burst(at,d.kind==="crate"?[.72,.55,.34]:[.78,.78,.76],st>d.stage?14:5,2.4,.5,.15,-3);
+  if(st>d.stage&&st<3){d.stage=st;const f=st===1?.72:.48;
+    d.mesh.material.diffuseColor.set(d.color.r*f,d.color.g*f,d.color.b*f);
+    d.mesh.rotation.z=(Math.random()<.5?-1:1)*.03*st;
+    if(d.kind==="crate")d.mesh.scaling.y=1-.07*st;
+    beep(d.kind==="crate"?210:130,.12,"sawtooth",.07,-70);
+    if(st===2)feed(CP_DESTRUCT[d.kind].ico+" Copertura quasi distrutta: un altro po' e crolla!");}
+  if(d.hp<=0)destroyDestruct(d);}
+function destroyDestruct(d){if(d.dead)return;d.dead=true;d.stage=3;
+  const m=d.mesh,p=m.position.clone();
+  const ci=colliders.indexOf(d.collider);if(ci>=0)colliders.splice(ci,1);
+  const oi=obstacleMeshes.indexOf(m);if(oi>=0)obstacleMeshes.splice(oi,1);
+  m.setEnabled(false);
+  const n=cpParticleCount(CP_DESTRUCT[d.kind].debris,PERF.tier);
+  for(let i=0;i<n;i++){const sz=.16+Math.random()*.34;
+    const b=BABYLON.MeshBuilder.CreateBox("debris",{width:sz*(1+Math.random()),height:sz,depth:sz},scene);
+    b.material=m.material;b.isPickable=false;
+    b.position.set(p.x+(Math.random()-.5)*(d.kind==="crate"?d.size:6),
+      Math.max(.3,p.y+(Math.random()-.5)*1.6),p.z+(Math.random()-.5)*(d.kind==="crate"?d.size:2));
+    debrisFx.push({m:b,vel:new BABYLON.Vector3((Math.random()-.5)*6,2.5+Math.random()*4,(Math.random()-.5)*6),
+      spin:new BABYLON.Vector3((Math.random()-.5)*9,(Math.random()-.5)*9,(Math.random()-.5)*9),t:2.6});}
+  burst(p,d.kind==="crate"?[.72,.55,.34]:[.7,.7,.68],26,4.5,.8,.3,-4);
+  beep(d.kind==="crate"?160:90,.3,"sawtooth",.12,-60);G.shake=Math.min(.5,G.shake+.1);
+  const now=performance.now()/1000;
+  if(now-lastDestructFeed>4){lastDestructFeed=now;
+    feed(CP_DESTRUCT[d.kind].ico+" Copertura distrutta: linea di tiro aperta!");}
+  // cassa impilata sopra: cade a terra
+  destructibles.forEach(o=>{if(!o.dead&&o.kind==="crate"&&o!==d&&
+    Math.abs(o.mesh.position.x-p.x)<.6&&Math.abs(o.mesh.position.z-p.z)<.6&&o.mesh.position.y>p.y+.5){
+    o.fallTo=o.size/2;o.fallV=0;}});}
+function blastDestruct(pos,radius,dmg){destructibles.forEach(d=>{if(d.dead)return;
+  const dist=BABYLON.Vector3.Distance(d.mesh.position,pos);
+  const dd=cpDestructBlastDamage(dist,radius,dmg);if(dd>0)damageDestruct(d,dd,d.mesh.position);});}
+function resetDestructibles(){destructibles.forEach(d=>{d.hp=d.maxhp;d.dead=false;d.stage=0;
+    d.fallTo=null;d.fallV=0;const m=d.mesh;m.setEnabled(true);
+    m.position.copyFrom(d.pos);m.rotation.set(0,0,0);m.scaling.set(1,1,1);
+    m.material.diffuseColor.copyFrom(d.color);
+    if(!colliders.includes(d.collider))colliders.push(d.collider);
+    d.collider.top=d.pos.y+(d.kind==="crate"?d.size/2:1.6);
+    if(!obstacleMeshes.includes(m))obstacleMeshes.push(m);});
+  debrisFx.forEach(x=>x.m.dispose());debrisFx.length=0;}
+function updateDestruct(dt){for(let i=debrisFx.length-1;i>=0;i--){const x=debrisFx[i];x.t-=dt;
+    x.vel.y-=13*dt;x.m.position.addInPlace(x.vel.scale(dt));
+    x.m.rotation.x+=x.spin.x*dt;x.m.rotation.y+=x.spin.y*dt;x.m.rotation.z+=x.spin.z*dt;
+    if(x.m.position.y<.14){x.m.position.y=.14;x.vel.y*=-.35;x.vel.x*=.6;x.vel.z*=.6;
+      x.spin.scaleInPlace(.5);}
+    if(x.t<=0){x.m.dispose();debrisFx.splice(i,1);}}
+  destructibles.forEach(d=>{if(d.dead||d.fallTo===null)return;
+    d.fallV+=13*dt;d.mesh.position.y-=d.fallV*dt;
+    if(d.mesh.position.y<=d.fallTo){d.mesh.position.y=d.fallTo;d.fallTo=null;d.fallV=0;
+      d.collider.top=d.mesh.position.y+d.size/2;
+      burst(d.mesh.position.clone(),[.72,.55,.34],10,2.5,.5,.2,-3);
+      beep(150,.15,"sawtooth",.08,-60);}});}
 function hurtPlayer(dmg,from,affix){if((G.state!=="fight"&&G.state!=="buy")||G.hp<=0)return;
   if(from){const dd=$("dmgdir");dd.style.transform="rotate("+cpDamageAngle(player.yaw,from.x-player.pos.x,from.z-player.pos.z)+"deg)";
     dd.style.opacity=1;clearTimeout(dd._t);dd._t=setTimeout(()=>dd.style.opacity=0,700);}
@@ -1787,8 +1868,11 @@ function shoot(){if(G.state!=="fight"&&G.state!=="buy")return;
       if(md&&md.barrel){h.pickedMesh.metadata.hp-=w.dmg*mul;
         burst(h.pickedPoint,[1,.6,.2],8,2,.4,.18);
         if(h.pickedMesh.metadata.hp<=0)explodeBarrel(h.pickedMesh);return true;}
+      if(md&&md.destruct){if(mul!==1)damageDestruct(md.destruct,cpDestructShotDamage(w.dmg,mul),h.pickedPoint);return true;}
       return false;};
-    if(hit&&hit.hit){if(!applyHit(hit,1)){
+    if(hit&&hit.hit){const hitDestruct=hit.pickedMesh.metadata&&hit.pickedMesh.metadata.destruct;
+      if(hitDestruct)damageDestruct(hitDestruct,cpDestructShotDamage(w.dmg,1),hit.pickedPoint);
+      if(!applyHit(hit,1)||hitDestruct){
       impactFx(hit);
       const surf=cpSurfaceOf(hit.pickedMesh.name),factor=cpWallbangFactor(G.weapon,surf);
       if(factor>0){const origin=hit.pickedPoint.add(dir.scale(.15));
@@ -1818,7 +1902,10 @@ function knifeAttack(){if(G.state!=="fight"&&G.state!=="buy")return;
       best.remote.sol.root.position.add(new BABYLON.Vector3(0,1.25,0)));}
   else if(best){SFX.knifeHit();
     damageEnemy(best,cpKnifeDamage(Math.pow(1.15,up("dmg"))*cpPactTotals(G.pacts).dmg*syn().dmg*metaTot().dmg),"knife",
-      best.sol.root.position.add(new BABYLON.Vector3(0,1.25,0)));}}
+      best.sol.root.position.add(new BABYLON.Vector3(0,1.25,0)));}
+  else{const d=destructibles.find(o=>!o.dead&&Math.hypot(o.mesh.position.x-player.pos.x,o.mesh.position.z-player.pos.z)<CP_KNIFE.range+1.4&&
+      ((o.mesh.position.x-player.pos.x)*fx+(o.mesh.position.z-player.pos.z)*fz)>0);
+    if(d){SFX.knifeHit();damageDestruct(d,cpKnifeDamage(1),d.mesh.position.clone());}}}
 function reload(){const w=G.weapon;if(player.reloading>0||(G.ammo[w]??magSize(w))>=magSize(w))return;
   player.reloading=CP_WEAPONS[w].reload*Math.pow(.82,up("reload"))*syn().reload;vmReload=1;SFX.reload();}
 function switchWeapon(w){if(!G.weapons[w]||G.weapon===w)return;G.weapon=w;player.switchT=.35;player.reloading=0;
@@ -1926,6 +2013,7 @@ function detonate(p){const pos=p.m.position.clone();p.m.dispose();
       const dmg=cpRocketDamage(d,p.mult);if(dmg>0)mpHit(r,dmg,"body",r.sol.root.position.add(new BABYLON.Vector3(0,1,0)));}});
     const pd=BABYLON.Vector3.Distance(player.pos,pos),sd=cpRocketSelfDamage(pd);
     if(sd>0)hurtPlayer(sd,pos);
+    blastDestruct(pos,CP_ROCKET.radius,220);
     barrels.forEach(b=>{if(!b.metadata.dead&&BABYLON.Vector3.Distance(b.position,pos)<CP_ROCKET.radius)setTimeout(()=>explodeBarrel(b),120);});
     return;}
   if(p.type==="he"){SFX.boom();G.shake=Math.min(.6,G.shake+.3);
@@ -1935,6 +2023,7 @@ function detonate(p){const pos=p.m.position.clone();p.m.dispose();
     const pd=BABYLON.Vector3.Distance(player.pos,pos);
     if(p.enemy){const ed=cpEnemyNadeDamage(pd);if(ed>0)hurtPlayer(ed,pos);}
     else if(pd<6)hurtPlayer(Math.round(45*(1-pd/6)),pos);
+    blastDestruct(pos,8,160);
     barrels.forEach(b=>{if(!b.metadata.dead&&BABYLON.Vector3.Distance(b.position,pos)<7)setTimeout(()=>explodeBarrel(b),120);});
   }else if(p.type==="smoke"){spawnSmoke(pos);
   }else if(p.type==="molotov"){spawnMolotov(pos);
@@ -2411,7 +2500,7 @@ function startRun(){mpConnect();clearEnemies();const mt=metaTot();Object.assign(
   $("start").style.display="none";$("gameover").style.display="none";$("hud").style.display="block";
   if(isTouch)$("touch").style.display="block";
   nextRound();}
-function nextRound(){G.round++;const stg=applyStage(G.round,true);clearEnemies();clearZones();resetBomb();clearChest(true);clearHostage();clearPact();clearShrine();clearAirdrop();clearShrine();clearAirdrop();syncDrones();G.state="buy";G.phaseT=12;
+function nextRound(){G.round++;const stg=applyStage(G.round,true);resetDestructibles();clearEnemies();clearZones();resetBomb();clearChest(true);clearHostage();clearPact();clearShrine();clearAirdrop();clearShrine();clearAirdrop();syncDrones();G.state="buy";G.phaseT=12;
   spawnChest();spawnPact();spawnShrine();spawnPortals();
   player.pos.set(0,0,26);player.yaw=0;player.slideT=0;player.slideCd=0;player.lean=0;player.pitch=0;
   if(ALLY.sol&&ALLY.hp>0){ALLY.maxhp=Math.max(ALLY.maxhp,cpAllyHp(G.round));
@@ -2982,7 +3071,7 @@ engine.runRenderLoop(()=>{const now=performance.now();const rawDt=(now-last)/100
     p.m.rotation.x+=dt*9;
     if(p.m.position.y<.12){p.m.position.y=.12;p.vel.y*=-.42;p.vel.x*=.7;p.vel.z*=.7;}
     if(p.t<=0||(p.type==="molotov"&&p.m.position.y<=.16&&p.vel.y<0)){detonate(p);projectiles.splice(i,1);}}
-  lerpStage(dt);updateWeather(dt);updateZones(dt);updateBomb(dt);updateDrones(dt);updateChest(dt);updateHostage(dt);updatePact(dt);updateShrine(dt);updateAirdrop(dt);updatePortals(dt);updateAlly(dt);updateTurret(dt);updateClaymores(dt);updateStreak(dt);
+  lerpStage(dt);updateWeather(dt);updateZones(dt);updateBomb(dt);updateDrones(dt);updateChest(dt);updateHostage(dt);updatePact(dt);updateShrine(dt);updateAirdrop(dt);updatePortals(dt);updateAlly(dt);updateTurret(dt);updateClaymores(dt);updateStreak(dt);updateDestruct(dt);
   updateFx(dt);updateLaser();
   for(let i=tracers.length-1;i>=0;i--){tracers[i].t-=dt;
     if(tracers[i].t<=0){tracers[i].m.dispose();tracers.splice(i,1);}}
